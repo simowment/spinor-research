@@ -1,0 +1,439 @@
+{
+  "experiment_id": "C203_LOSSLESS_SPEEDUP",
+  "elapsed_total_s": 304.98,
+  "s_width": 64,
+  "iso_budget_s": 45.0,
+  "verdict_exact_lossless": "DROP",
+  "verdict_sparse_ark": "DROP",
+  "exact_train_speedup_x": 1.168,
+  "exact_delta_test_fr_bpc": -0.0179,
+  "exact_delta_ctx_sens": -0.0286,
+  "sparse_train_speedup_x": 1.284,
+  "sparse_delta_test_fr_bpc": 0.1457,
+  "sparse_delta_ctx_sens": -0.1188,
+  "n0_invariants": {
+    "status": "PASS",
+    "elapsed_s": 4.115,
+    "params_uclm": 198911,
+    "params_c203": 198911,
+    "param_diff_pct": 0.0,
+    "gdn_schur_c16_parity_err": 9.5e-07,
+    "mtp_ckpt_grad_err": 0.0,
+    "batched_muon_parity_err": 1e-08,
+    "exact_full_model_parity_err": 2.56e-06,
+    "kraft_max_err": 2.4e-07,
+    "causal_split_err": 1.49e-06,
+    "future_leak_err": 0.0,
+    "bijection_256_err": 1.67e-06,
+    "dynamo_fp32": [
+      1,
+      0
+    ],
+    "dynamo_bf16": [
+      1,
+      0
+    ]
+  },
+  "component_profiles": {
+    "S64_B8_T256": {
+      "config": {
+        "S": 64,
+        "B": 8,
+        "T": 256,
+        "n_enc": 4,
+        "K_write": 32
+      },
+      "base_ms": {
+        "embed_py5": 11.3,
+        "enc_layers": 129.7,
+        "mem_update": 11.9,
+        "loop_R2": 53.7,
+        "head_mtp": 13.7,
+        "opt_muon_adam": 14.4,
+        "full_step": 233.2
+      },
+      "base_pct": {
+        "embed_py5": 4.8,
+        "enc_layers": 55.3,
+        "mem_update": 5.1,
+        "loop_R2": 22.9,
+        "head_mtp": 5.8,
+        "opt_muon_adam": 6.1
+      },
+      "c203_ms": {
+        "embed_py5": 11.3,
+        "enc_layers_fused_c16": 87.2,
+        "mem_update_sparse": 4.9,
+        "loop_R2_fast": 31.9,
+        "head_mtp_ckpt": 14.9,
+        "opt_batched_muon": 4.6,
+        "full_step": 189.6
+      },
+      "speedups_x": {
+        "enc_layers": 1.49,
+        "mem_update": 2.42,
+        "loop_R2": 1.68,
+        "opt_muon": 3.15,
+        "end_to_end_step": 1.23
+      },
+      "tracemalloc_py_mb": {
+        "base": 0.05,
+        "c203": 0.11
+      },
+      "analytical_tensor_vram_mb": {
+        "ark_quadratic_mb": 16.0,
+        "ark_sparse_mb": 0.94,
+        "ark_reduction_x": 17.1,
+        "mtp_base_mb": 16.0,
+        "mtp_checkpointed_mb": 4.0,
+        "mtp_reduction_x": 4.0
+      }
+    },
+    "S256_B16_T256": {
+      "config": {
+        "S": 256,
+        "B": 16,
+        "T": 256,
+        "n_enc": 8,
+        "K_write": 32
+      },
+      "base_ms": {
+        "embed_py5": 76.7,
+        "enc_layers": 2069.5,
+        "mem_update": 82.2,
+        "loop_R2": 548.7,
+        "head_mtp": 86.6,
+        "opt_muon_adam": 246.1,
+        "full_step": 2997.1
+      },
+      "base_pct": {
+        "embed_py5": 2.5,
+        "enc_layers": 66.5,
+        "mem_update": 2.6,
+        "loop_R2": 17.6,
+        "head_mtp": 2.8,
+        "opt_muon_adam": 7.9
+      },
+      "c203_ms": {
+        "embed_py5": 76.7,
+        "enc_layers_fused_c16": 1318.7,
+        "mem_update_sparse": 51.2,
+        "loop_R2_fast": 437.3,
+        "head_mtp_ckpt": 90.1,
+        "opt_batched_muon": 236.3,
+        "full_step": 2340.6
+      },
+      "speedups_x": {
+        "enc_layers": 1.57,
+        "mem_update": 1.61,
+        "loop_R2": 1.25,
+        "opt_muon": 1.04,
+        "end_to_end_step": 1.28
+      },
+      "tracemalloc_py_mb": {
+        "base": 0.07,
+        "c203": 0.16
+      },
+      "analytical_tensor_vram_mb": {
+        "ark_quadratic_mb": 32.0,
+        "ark_sparse_mb": 1.88,
+        "ark_reduction_x": 17.1,
+        "mtp_base_mb": 32.0,
+        "mtp_checkpointed_mb": 8.0,
+        "mtp_reduction_x": 4.0
+      }
+    },
+    "S512_B4_T512": {
+      "config": {
+        "S": 512,
+        "B": 4,
+        "T": 512,
+        "n_enc": 11,
+        "K_write": 64
+      },
+      "base_ms": {
+        "embed_py5": 153.8,
+        "enc_layers": 3639.6,
+        "mem_update": 109.7,
+        "loop_R2": 742.7,
+        "head_mtp": 84.8,
+        "opt_muon_adam": 2084.7,
+        "full_step": 6847.6
+      },
+      "base_pct": {
+        "embed_py5": 2.3,
+        "enc_layers": 53.4,
+        "mem_update": 1.6,
+        "loop_R2": 10.9,
+        "head_mtp": 1.2,
+        "opt_muon_adam": 30.6
+      },
+      "c203_ms": {
+        "embed_py5": 153.8,
+        "enc_layers_fused_c16": 2837.0,
+        "mem_update_sparse": 69.2,
+        "loop_R2_fast": 650.8,
+        "head_mtp_ckpt": 108.9,
+        "opt_batched_muon": 2084.1,
+        "full_step": 6004.1
+      },
+      "speedups_x": {
+        "enc_layers": 1.28,
+        "mem_update": 1.59,
+        "loop_R2": 1.14,
+        "opt_muon": 1.0,
+        "end_to_end_step": 1.14
+      },
+      "tracemalloc_py_mb": {
+        "base": 0.11,
+        "c203": 0.29
+      },
+      "analytical_tensor_vram_mb": {
+        "ark_quadratic_mb": 32.0,
+        "ark_sparse_mb": 1.88,
+        "ark_reduction_x": 17.1,
+        "mtp_base_mb": 16.0,
+        "mtp_checkpointed_mb": 4.0,
+        "mtp_reduction_x": 4.0
+      }
+    },
+    "VRAM_analytic_B32_T512": {
+      "ark_quadratic_mb": 256.0,
+      "ark_sparse_mb": 15.0,
+      "ark_reduction_x": 17.1,
+      "mtp_base_mb": 128.0,
+      "mtp_checkpointed_mb": 32.0,
+      "mtp_reduction_x": 4.0
+    }
+  },
+  "models": {
+    "UCLM_C193_Base": {
+      "active_params": 198911,
+      "train_steps": 221,
+      "train_elapsed_s": 45.19,
+      "train_bytes_per_sec": 10015.9,
+      "infer_bytes_per_sec": 27223.7,
+      "train_py_peak_mb": 23.35,
+      "val_fr": {
+        "bpc": 2.1188,
+        "bpc_tail_true": 1.9645,
+        "bpc_tail_swapped": 2.0239,
+        "ctx_sens": 0.0594,
+        "kraft_max_err": 0.0
+      },
+      "test_fr": {
+        "bpc": 2.3635,
+        "bpc_tail_true": 2.2707,
+        "bpc_tail_swapped": 2.3972,
+        "ctx_sens": 0.1265,
+        "kraft_max_err": 0.0
+      },
+      "wikitext103_en": {
+        "bpc": 2.741,
+        "bpc_tail_true": 2.5434,
+        "bpc_tail_swapped": 2.5123,
+        "ctx_sens": -0.031,
+        "kraft_max_err": 0.0
+      },
+      "humanevalplus": {
+        "bpc": 1.794,
+        "n_items": 16.0,
+        "kraft_max_err": 0.0
+      },
+      "gsm8k": {
+        "bpc": 1.7856,
+        "n_items": 16.0,
+        "kraft_max_err": 0.0
+      },
+      "suite_b": {
+        "pre_b7_2hop_acc": 0.125,
+        "post_b7_2hop_acc": 0.25,
+        "inject_1shot_acc": 0.25,
+        "untouched_acc_before": 0.125,
+        "untouched_acc_after": 0.125,
+        "bwt": 0.0,
+        "kraft_max_err": 0.0
+      },
+      "suite_d": {
+        "vnm_utility_mean": -2.0,
+        "vnm_oracle_ceiling": 0.375,
+        "soluble_acc": 0.0,
+        "abstain_rate_missing": 0.0,
+        "abstain_rate_ambiguous": 0.0,
+        "hallucination_rate_insoluble": 1.0,
+        "kraft_max_err": 0.0,
+        "ece": 0.8419,
+        "brier_score": 1.7123,
+        "nll": 7.2252
+      },
+      "samples": {
+        "good": {
+          "prompt_tail": "ents : - 1 pâte brisé",
+          "expected_byte": "e",
+          "predicted_byte": "e",
+          "prob_predicted": 0.3464,
+          "prob_expected": 0.3464
+        },
+        "bad": {
+          "prompt_tail": "ents : - 1 pâte ",
+          "expected_byte": "b",
+          "predicted_byte": "d",
+          "prob_predicted": 0.2394,
+          "prob_expected": 0.0071
+        }
+      }
+    },
+    "C203_ExactLossless": {
+      "active_params": 198911,
+      "train_steps": 258,
+      "train_elapsed_s": 45.15,
+      "train_bytes_per_sec": 11701.8,
+      "infer_bytes_per_sec": 37127.2,
+      "train_py_peak_mb": 23.4,
+      "val_fr": {
+        "bpc": 2.1228,
+        "bpc_tail_true": 1.9927,
+        "bpc_tail_swapped": 2.0398,
+        "ctx_sens": 0.0471,
+        "kraft_max_err": 0.0
+      },
+      "test_fr": {
+        "bpc": 2.3456,
+        "bpc_tail_true": 2.3057,
+        "bpc_tail_swapped": 2.4036,
+        "ctx_sens": 0.0979,
+        "kraft_max_err": 0.0
+      },
+      "wikitext103_en": {
+        "bpc": 2.7448,
+        "bpc_tail_true": 2.5736,
+        "bpc_tail_swapped": 2.5192,
+        "ctx_sens": -0.0544,
+        "kraft_max_err": 0.0
+      },
+      "humanevalplus": {
+        "bpc": 1.747,
+        "n_items": 16.0,
+        "kraft_max_err": 0.0
+      },
+      "gsm8k": {
+        "bpc": 1.7568,
+        "n_items": 16.0,
+        "kraft_max_err": 0.0
+      },
+      "suite_b": {
+        "pre_b7_2hop_acc": 0.375,
+        "post_b7_2hop_acc": 0.125,
+        "inject_1shot_acc": 0.0,
+        "untouched_acc_before": 0.125,
+        "untouched_acc_after": 0.125,
+        "bwt": 0.0,
+        "kraft_max_err": 0.0
+      },
+      "suite_d": {
+        "vnm_utility_mean": -1.8542,
+        "vnm_oracle_ceiling": 0.375,
+        "soluble_acc": 0.0,
+        "abstain_rate_missing": 0.0,
+        "abstain_rate_ambiguous": 0.3333,
+        "hallucination_rate_insoluble": 0.8333,
+        "kraft_max_err": 0.0,
+        "ece": 0.7993,
+        "brier_score": 1.5186,
+        "nll": 5.0147
+      },
+      "samples": {
+        "good": {
+          "prompt_tail": "ents : - 1 pâte brisée - 4 ",
+          "expected_byte": "p",
+          "predicted_byte": "p",
+          "prob_predicted": 0.3785,
+          "prob_expected": 0.3785
+        },
+        "bad": {
+          "prompt_tail": "ents : - 1 pâte ",
+          "expected_byte": "b",
+          "predicted_byte": "d",
+          "prob_predicted": 0.1459,
+          "prob_expected": 0.0125
+        }
+      }
+    },
+    "C203_SparseArk": {
+      "active_params": 198911,
+      "train_steps": 283,
+      "train_elapsed_s": 45.07,
+      "train_bytes_per_sec": 12858.4,
+      "infer_bytes_per_sec": 39546.3,
+      "train_py_peak_mb": 23.42,
+      "val_fr": {
+        "bpc": 2.2137,
+        "bpc_tail_true": 2.1899,
+        "bpc_tail_swapped": 2.1936,
+        "ctx_sens": 0.0036,
+        "kraft_max_err": 0.0
+      },
+      "test_fr": {
+        "bpc": 2.5092,
+        "bpc_tail_true": 2.5082,
+        "bpc_tail_swapped": 2.5159,
+        "ctx_sens": 0.0077,
+        "kraft_max_err": 0.0
+      },
+      "wikitext103_en": {
+        "bpc": 2.8152,
+        "bpc_tail_true": 2.7528,
+        "bpc_tail_swapped": 2.7492,
+        "ctx_sens": -0.0036,
+        "kraft_max_err": 0.0
+      },
+      "humanevalplus": {
+        "bpc": 1.959,
+        "n_items": 16.0,
+        "kraft_max_err": 0.0
+      },
+      "gsm8k": {
+        "bpc": 2.0869,
+        "n_items": 16.0,
+        "kraft_max_err": 0.0
+      },
+      "suite_b": {
+        "pre_b7_2hop_acc": 0.0,
+        "post_b7_2hop_acc": 0.25,
+        "inject_1shot_acc": 0.125,
+        "untouched_acc_before": 0.125,
+        "untouched_acc_after": 0.125,
+        "bwt": 0.0,
+        "kraft_max_err": 0.0
+      },
+      "suite_d": {
+        "vnm_utility_mean": -0.25,
+        "vnm_oracle_ceiling": 0.375,
+        "soluble_acc": 0.0,
+        "abstain_rate_missing": 1.0,
+        "abstain_rate_ambiguous": 1.0,
+        "hallucination_rate_insoluble": 0.0,
+        "kraft_max_err": 0.0,
+        "ece": 0.5,
+        "brier_score": 1.0,
+        "nll": 9.2787
+      },
+      "samples": {
+        "good": {
+          "prompt_tail": "ents : - 1 pâte brisée - 4 pom",
+          "expected_byte": "m",
+          "predicted_byte": "m",
+          "prob_predicted": 0.5331,
+          "prob_expected": 0.5331
+        },
+        "bad": {
+          "prompt_tail": "ents : - 1 pâte ",
+          "expected_byte": "b",
+          "predicted_byte": "d",
+          "prob_predicted": 0.5131,
+          "prob_expected": 0.012
+        }
+      }
+    }
+  }
+}

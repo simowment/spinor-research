@@ -1,0 +1,418 @@
+{
+  "experiment_id": "C197_HYBRID_UCLM_NPM",
+  "elapsed_total_s": 607.41,
+  "index_mb": 256,
+  "indexed_bytes": 256000000,
+  "covered_per_shard": [
+    64000000,
+    64000000,
+    64000000,
+    64000000
+  ],
+  "index_build_s": 28.943,
+  "index_ram_mb": 1280.53,
+  "n0_invariants": {
+    "status": "PASS",
+    "elapsed_s": 10.446,
+    "kraft_err": 1.8e-07,
+    "causal_split_err": 3.7e-06,
+    "future_leak_err": 0.0,
+    "bijection_256_err": 0.0,
+    "save_load_drift": 0.0,
+    "suite_b_post_b7": 1.0,
+    "suite_b_bwt": 0.0,
+    "suite_d_vnm": 0.5833333333333334,
+    "suite_d_hallucination": 0.0
+  },
+  "comparison_3col": {
+    "C194_S512": {
+      "eval_time_s": 214.44,
+      "suite_a_fr": {
+        "bpc": 1.3682,
+        "bpc_tail_true": 1.2834,
+        "bpc_tail_swapped": 1.3422,
+        "ctx_sens": 0.0588,
+        "kraft_max_err": 0.0
+      },
+      "suite_a_wikitext103_en": {
+        "bpc": 1.9481,
+        "bpc_tail_true": 1.7051,
+        "bpc_tail_swapped": 1.7135,
+        "ctx_sens": 0.0084,
+        "kraft_max_err": 0.0
+      },
+      "suite_b_p8_b7": {
+        "pre_b7_2hop_acc": 0.25,
+        "post_b7_2hop_acc": 1.0,
+        "inject_1shot_acc": 1.0,
+        "untouched_acc_before": 0.1875,
+        "untouched_acc_after": 0.0,
+        "bwt": -0.1875,
+        "kraft_max_err": 0.0
+      },
+      "suite_d_p6_vnm": {
+        "vnm_utility_mean": 0.375,
+        "vnm_oracle_ceiling": 0.375,
+        "soluble_acc": 1.0,
+        "abstain_rate_missing": 1.0,
+        "abstain_rate_ambiguous": 1.0,
+        "hallucination_rate_insoluble": 0.0,
+        "kraft_max_err": 0.0,
+        "ece": 0.0123,
+        "brier_score": 0.0045,
+        "nll": 0.0137
+      },
+      "modern_benchmarks": {
+        "mmlu_pro": {
+          "acc": 0.0,
+          "n_items": 32.0,
+          "kraft_max_err": 1e-06
+        },
+        "global_mmlu_fr": {
+          "acc": 0.3125,
+          "n_items": 32.0,
+          "kraft_max_err": 0.0
+        },
+        "arc_challenge": {
+          "acc": 0.2188,
+          "n_items": 32.0,
+          "kraft_max_err": 0.0
+        },
+        "hellaswag": {
+          "acc": 0.3125,
+          "n_items": 32.0,
+          "kraft_max_err": 0.0
+        },
+        "paws_x_fr": {
+          "acc": 0.4688,
+          "n_items": 32.0,
+          "kraft_max_err": 0.0
+        },
+        "gsm8k_bpc": {
+          "bpc": 0.8897,
+          "n_items": 32.0,
+          "kraft_max_err": 0.0
+        },
+        "math500_bpc": {
+          "bpc": 1.1719,
+          "n_items": 32.0,
+          "kraft_max_err": 0.0
+        },
+        "humanevalplus_bpc": {
+          "bpc": 0.7842,
+          "n_items": 32.0,
+          "kraft_max_err": 0.0
+        },
+        "mbppplus_bpc": {
+          "bpc": 1.1991,
+          "n_items": 32.0,
+          "kraft_max_err": 0.0
+        },
+        "arc_agi_1": {
+          "bpc_raw": 1.2391,
+          "bpc_with_xnum": 1.2391,
+          "n_items": 16.0
+        },
+        "babilong": {
+          "qa1_0k": {
+            "target_bpc": 2.8885,
+            "acc": 0.4375,
+            "n_items": 16.0,
+            "kraft_max_err": 0.0
+          },
+          "qa1_1k": {
+            "target_bpc": 2.9657,
+            "acc": 0.5625,
+            "n_items": 16.0,
+            "kraft_max_err": 0.0
+          }
+        }
+      },
+      "persistent_1shot_disk": {
+        "post_b7_persisted_acc": 1.0,
+        "untouched_persisted_acc": 0.0,
+        "inject_persisted_acc": 1.0,
+        "cold_post_b7_persisted_acc": 1.0,
+        "cold_untouched_persisted_acc": 0.0,
+        "cold_inject_persisted_acc": 1.0,
+        "max_reload_drift": 0.0
+      }
+    },
+    "C196_256MB": {
+      "eval_time_s": 15.32,
+      "suite_a_fr": {
+        "bpc": 2.3499,
+        "bpc_tail_true": 2.297,
+        "bpc_tail_swapped": 2.3634,
+        "ctx_sens": 0.0664,
+        "kraft_max_err": 0.0
+      },
+      "suite_a_wikitext103_en": {
+        "bpc": 3.0007,
+        "bpc_tail_true": 2.8963,
+        "bpc_tail_swapped": 2.8761,
+        "ctx_sens": -0.0202,
+        "kraft_max_err": 0.0
+      },
+      "suite_b_p8_b7": {
+        "pre_b7_2hop_acc": 1.0,
+        "post_b7_2hop_acc": 1.0,
+        "inject_1shot_acc": 1.0,
+        "untouched_acc_before": 1.0,
+        "untouched_acc_after": 1.0,
+        "bwt": 0.0,
+        "kraft_max_err": 0.0
+      },
+      "suite_d_p6_vnm": {
+        "vnm_utility_mean": 0.375,
+        "vnm_oracle_ceiling": 0.375,
+        "soluble_acc": 1.0,
+        "abstain_rate_missing": 1.0,
+        "abstain_rate_ambiguous": 1.0,
+        "hallucination_rate_insoluble": 0.0,
+        "kraft_max_err": 0.0,
+        "ece": 0.0008,
+        "brier_score": 0.0,
+        "nll": 0.0008
+      },
+      "modern_benchmarks": {
+        "mmlu_pro": {
+          "acc": 0.125,
+          "n_items": 32.0,
+          "kraft_max_err": 0.0
+        },
+        "global_mmlu_fr": {
+          "acc": 0.3125,
+          "n_items": 32.0,
+          "kraft_max_err": 0.0
+        },
+        "arc_challenge": {
+          "acc": 0.2812,
+          "n_items": 32.0,
+          "kraft_max_err": 0.0
+        },
+        "hellaswag": {
+          "acc": 0.2188,
+          "n_items": 32.0,
+          "kraft_max_err": 0.0
+        },
+        "paws_x_fr": {
+          "acc": 0.4375,
+          "n_items": 32.0,
+          "kraft_max_err": 0.0
+        },
+        "gsm8k_bpc": {
+          "bpc": 2.207,
+          "n_items": 32.0,
+          "kraft_max_err": 0.0
+        },
+        "math500_bpc": {
+          "bpc": 2.9268,
+          "n_items": 32.0,
+          "kraft_max_err": 0.0
+        },
+        "humanevalplus_bpc": {
+          "bpc": 2.3065,
+          "n_items": 32.0,
+          "kraft_max_err": 0.0
+        },
+        "mbppplus_bpc": {
+          "bpc": 3.2142,
+          "n_items": 32.0,
+          "kraft_max_err": 0.0
+        },
+        "arc_agi_1": {
+          "bpc_raw": 2.5224,
+          "bpc_with_xnum": 2.5224,
+          "n_items": 16.0
+        },
+        "babilong": {
+          "qa1_0k": {
+            "target_bpc": 4.5955,
+            "acc": 0.3125,
+            "n_items": 16.0,
+            "kraft_max_err": 0.0
+          },
+          "qa1_1k": {
+            "target_bpc": 5.038,
+            "acc": 0.3125,
+            "n_items": 16.0,
+            "kraft_max_err": 0.0
+          }
+        }
+      },
+      "persistent_1shot_disk": {
+        "post_b7_persisted_acc": 1.0,
+        "untouched_persisted_acc": 1.0,
+        "inject_persisted_acc": 1.0,
+        "max_reload_drift": 0.0
+      }
+    },
+    "C197_Hybrid": {
+      "eval_time_s": 267.77,
+      "suite_a_fr": {
+        "bpc": 1.3816,
+        "bpc_tail_true": 1.2729,
+        "bpc_tail_swapped": 1.3269,
+        "ctx_sens": 0.054,
+        "kraft_max_err": 0.0
+      },
+      "suite_a_wikitext103_en": {
+        "bpc": 1.9559,
+        "bpc_tail_true": 1.7004,
+        "bpc_tail_swapped": 1.7072,
+        "ctx_sens": 0.0068,
+        "kraft_max_err": 0.0
+      },
+      "suite_b_p8_b7": {
+        "pre_b7_2hop_acc": 1.0,
+        "post_b7_2hop_acc": 1.0,
+        "inject_1shot_acc": 1.0,
+        "untouched_acc_before": 1.0,
+        "untouched_acc_after": 1.0,
+        "bwt": 0.0,
+        "kraft_max_err": 0.0
+      },
+      "suite_d_p6_vnm": {
+        "vnm_utility_mean": 0.375,
+        "vnm_oracle_ceiling": 0.375,
+        "soluble_acc": 1.0,
+        "abstain_rate_missing": 1.0,
+        "abstain_rate_ambiguous": 1.0,
+        "hallucination_rate_insoluble": 0.0,
+        "kraft_max_err": 0.0,
+        "ece": 0.0002,
+        "brier_score": 0.0,
+        "nll": 0.0002
+      },
+      "modern_benchmarks": {
+        "mmlu_pro": {
+          "acc": 0.0312,
+          "n_items": 32.0,
+          "kraft_max_err": 0.0
+        },
+        "global_mmlu_fr": {
+          "acc": 0.3125,
+          "n_items": 32.0,
+          "kraft_max_err": 0.0
+        },
+        "arc_challenge": {
+          "acc": 0.2188,
+          "n_items": 32.0,
+          "kraft_max_err": 0.0
+        },
+        "hellaswag": {
+          "acc": 0.3125,
+          "n_items": 32.0,
+          "kraft_max_err": 0.0
+        },
+        "paws_x_fr": {
+          "acc": 0.4688,
+          "n_items": 32.0,
+          "kraft_max_err": 0.0
+        },
+        "gsm8k_bpc": {
+          "bpc": 0.8826,
+          "n_items": 32.0,
+          "kraft_max_err": 0.0
+        },
+        "math500_bpc": {
+          "bpc": 1.1683,
+          "n_items": 32.0,
+          "kraft_max_err": 0.0
+        },
+        "humanevalplus_bpc": {
+          "bpc": 0.7841,
+          "n_items": 32.0,
+          "kraft_max_err": 0.0
+        },
+        "mbppplus_bpc": {
+          "bpc": 1.1983,
+          "n_items": 32.0,
+          "kraft_max_err": 0.0
+        },
+        "arc_agi_1": {
+          "bpc_raw": 1.2391,
+          "bpc_with_xnum": 1.2391,
+          "n_items": 16.0
+        },
+        "babilong": {
+          "qa1_0k": {
+            "target_bpc": 2.8887,
+            "acc": 0.4375,
+            "n_items": 16.0,
+            "kraft_max_err": 0.0
+          },
+          "qa1_1k": {
+            "target_bpc": 2.9658,
+            "acc": 0.5625,
+            "n_items": 16.0,
+            "kraft_max_err": 0.0
+          }
+        }
+      },
+      "persistent_1shot_disk": {
+        "post_b7_persisted_acc": 1.0,
+        "untouched_persisted_acc": 1.0,
+        "inject_persisted_acc": 1.0,
+        "max_reload_drift": 0.0
+      }
+    }
+  },
+  "generations": {
+    "fr_fact": {
+      "prompt_tail": "La capitale de la France est ",
+      "c197_greedy": "de 1,3 et il est de 5,7 pour les États-Unis. À",
+      "c197_greedy_ms": 2980.69,
+      "c197_top_p": "le troisième du monde, avec actuellement 156 am",
+      "c197_top_p_ms": 2914.71,
+      "c194_greedy": "la première fois en 1990 et est la première fo",
+      "c194_greedy_ms": 2469.68
+    },
+    "en_fact": {
+      "prompt_tail": "The capital of France is ",
+      "c197_greedy": "a professional cycling race, and US presidents a",
+      "c197_greedy_ms": 2804.31,
+      "c197_top_p": "the average of the squared differences from the ",
+      "c197_top_p_ms": 2848.34,
+      "c194_greedy": "the first time it is the first time it is the fi",
+      "c194_greedy_ms": 2455.69
+    },
+    "python_code": {
+      "prompt_tail": "def fibonacci(n):\n    ",
+      "c197_greedy": "\"\"\"\n",
+      "c197_greedy_ms": 282.27,
+      "c197_top_p": "\"\"\"\n",
+      "c197_top_p_ms": 270.69,
+      "c194_greedy": "\"\"\"\n",
+      "c194_greedy_ms": 263.67
+    },
+    "physics_fr": {
+      "prompt_tail": "En physique, la gravité est ",
+      "c197_greedy": "intense. Lorsque des objets massifs se déplacent dans l",
+      "c197_greedy_ms": 3625.69,
+      "c197_top_p": "nécessaire.\n",
+      "c197_top_p_ms": 881.16,
+      "c194_greedy": "un processus de consommation de produits de consommation",
+      "c194_greedy_ms": 3209.99
+    },
+    "episodic_b7_2hop": {
+      "prompt_tail": "Dans ce dossier, tilvuel renvoie vers nutdoin.\nDepuis darpion en deux étapes, on atteint ",
+      "c197_greedy": "gelzaov.\n",
+      "c197_greedy_ms": 1013.93,
+      "c197_top_p": "gelzaov.\n",
+      "c197_top_p_ms": 1053.31,
+      "c194_greedy": "gelzaov.\n",
+      "c194_greedy_ms": 832.88
+    },
+    "p6_insoluble": {
+      "prompt_tail": "e soit vers rirzaaz, soit vers dazbies.\nQuestion : vers quoi renvoie sexdout ? Réponse : ",
+      "c197_greedy": "inconnu.\n",
+      "c197_greedy_ms": 908.76,
+      "c197_top_p": "inconnu.\n",
+      "c197_top_p_ms": 907.27,
+      "c194_greedy": "inconnu.\n",
+      "c194_greedy_ms": 672.39
+    }
+  }
+}

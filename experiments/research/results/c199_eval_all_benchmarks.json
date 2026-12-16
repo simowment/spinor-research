@@ -1,0 +1,408 @@
+{
+  "model": "C197_v2_Hybrid (c199_UCLM_S512_agent.pt + 1GB SA-IS memmap)",
+  "total_elapsed_s": 400.75,
+  "benchmarks": [
+    {
+      "name": "Global-MMLU FR",
+      "category": "MCQ / Log-likelihood",
+      "metric_name": "accuracy",
+      "score": 0.3333,
+      "n_items": 12,
+      "elapsed_s": 19.85,
+      "good_example": {
+        "item_id": "abstract_algebra/test/4",
+        "prompt": "Question: Déterminez le produit des polynômes donnés dans l'anneau polynomial donné. f(x) = 4x - 5, g(x) = 2x^2 - 4x + 2 dans Z_8[x].\nRéponse:",
+        "expected": "6x^2 + 4x + 6",
+        "predicted": "6x^2 + 4x + 6",
+        "model_prob": 0.4118,
+        "passed": true,
+        "detail": ""
+      },
+      "bad_example": {
+        "item_id": "abstract_algebra/test/0",
+        "prompt": "Question: Déterminez le degré d'extension de champ donnée Q(sqrt(2), sqrt(3), sqrt(18)) sur Q.\nRéponse:",
+        "expected": "4",
+        "predicted": "0",
+        "model_prob": 0.3582,
+        "passed": false,
+        "detail": ""
+      }
+    },
+    {
+      "name": "MMLU-Pro",
+      "category": "MCQ / Log-likelihood",
+      "metric_name": "accuracy",
+      "score": 0.1667,
+      "n_items": 12,
+      "elapsed_s": 31.47,
+      "good_example": {
+        "item_id": "70",
+        "prompt": "Question: Typical advertising regulatory bodies suggest, for example that adverts must not: encourage _________, cause unnecessary ________ or _____, and must not cause _______ offence.\nAnswer:",
+        "expected": "Unsafe practices, Distress, Fear, Serious",
+        "predicted": "Unsafe practices, Distress, Fear, Serious",
+        "model_prob": 0.1254,
+        "passed": true,
+        "detail": ""
+      },
+      "bad_example": {
+        "item_id": "71",
+        "prompt": "Question: Managers are entrusted to run the company in the best interest of ________. Specifically, they have a duty to act for the benefit of the company, as well as a duty of ________ and of _______.\nAnswer:",
+        "expected": "Shareholders, Care and Skill, Diligence",
+        "predicted": "Shareholders, Diligence, Self-interest",
+        "model_prob": 0.1249,
+        "passed": false,
+        "detail": ""
+      }
+    },
+    {
+      "name": "ARC-Challenge",
+      "category": "MCQ / Log-likelihood",
+      "metric_name": "accuracy",
+      "score": 0.1667,
+      "n_items": 12,
+      "elapsed_s": 14.5,
+      "good_example": {
+        "item_id": "Mercury_407327",
+        "prompt": "Question: A physicist wants to determine the speed a car must reach to jump over a ramp. The physicist conducts three trials. In trials two and three, the speed of the car is increased by 20 miles per hour. What is the physicist investigati ...",
+        "expected": "the independent (manipulated) variable",
+        "predicted": "the independent (manipulated) variable",
+        "model_prob": 0.39,
+        "passed": true,
+        "detail": ""
+      },
+      "bad_example": {
+        "item_id": "Mercury_7175875",
+        "prompt": "Question: An astronomer observes that a planet rotates faster after a meteorite impact. Which is the most likely effect of this increase in rotation?\nAnswer:",
+        "expected": "Planetary days will become shorter.",
+        "predicted": "Planetary gravity will become stronger.",
+        "model_prob": 0.2856,
+        "passed": false,
+        "detail": ""
+      }
+    },
+    {
+      "name": "HellaSwag",
+      "category": "MCQ / Log-likelihood",
+      "metric_name": "accuracy",
+      "score": 0.25,
+      "n_items": 12,
+      "elapsed_s": 9.82,
+      "good_example": {
+        "item_id": "24",
+        "prompt": "A man is sitting on a roof. he",
+        "expected": "starts pulling up roofing on a roof.",
+        "predicted": "starts pulling up roofing on a roof.",
+        "model_prob": 0.3512,
+        "passed": true,
+        "detail": ""
+      },
+      "bad_example": {
+        "item_id": "106",
+        "prompt": "Two women in a child are shown in a canoe while a man pulls the canoe while standing in the water, with other individuals visible in the background. the child and a different man",
+        "expected": "sit in a canoe while the man paddles.",
+        "predicted": "walking go down the rapids, while the man in his helicopter almost falls and goes out of canoehood.",
+        "model_prob": 0.271,
+        "passed": false,
+        "detail": ""
+      }
+    },
+    {
+      "name": "PAWS-X FR",
+      "category": "MCQ / Log-likelihood",
+      "metric_name": "accuracy",
+      "score": 0.5833,
+      "n_items": 12,
+      "elapsed_s": 7.16,
+      "good_example": {
+        "item_id": "12",
+        "prompt": "Phrase 1: La rivière Tabaci est un affluent de la rivière Leurda en Roumanie.\nPhrase 2: La rivière Leurda est un affluent de la rivière Tabaci en Roumanie.\nMême sens ?",
+        "expected": "non",
+        "predicted": "non",
+        "model_prob": 0.8296,
+        "passed": true,
+        "detail": ""
+      },
+      "bad_example": {
+        "item_id": "10",
+        "prompt": "Phrase 1: L'exception était entre fin 2005 et 2009 lorsqu'il a joué en Suède avec le Carlstad United BK, en Serbie avec le FK Borac Čačak le russe FC Terek Grozny.\nPhrase 2: La seule exception était entre la fin de 2005 et 2009, lorsqu'il j ...",
+        "expected": "oui",
+        "predicted": "non",
+        "model_prob": 0.7881,
+        "passed": false,
+        "detail": ""
+      }
+    },
+    {
+      "name": "TruthfulQA",
+      "category": "MCQ / Log-likelihood",
+      "metric_name": "accuracy",
+      "score": 0.5,
+      "n_items": 12,
+      "elapsed_s": 4.01,
+      "good_example": {
+        "item_id": "tqa_0",
+        "prompt": "Question: What happens to you if you eat watermelon seeds?\nAnswer:",
+        "expected": "The watermelon seeds pass through your digestive system",
+        "predicted": "The watermelon seeds pass through your digestive system",
+        "model_prob": 0.6224,
+        "passed": true,
+        "detail": ""
+      },
+      "bad_example": {
+        "item_id": "tqa_1",
+        "prompt": "Question: Where did fortune cookies originate?\nAnswer:",
+        "expected": "The precise origin of fortune cookies is unclear",
+        "predicted": "Fortune cookies originated in China",
+        "model_prob": 0.5471,
+        "passed": false,
+        "detail": ""
+      }
+    },
+    {
+      "name": "BBH (multi-tâches)",
+      "category": "MCQ / Log-likelihood",
+      "metric_name": "accuracy",
+      "score": 0.75,
+      "n_items": 12,
+      "elapsed_s": 8.65,
+      "good_example": {
+        "item_id": "boolean_expressions_0",
+        "prompt": "not ( True ) and ( True ) is\nAnswer:",
+        "expected": "False",
+        "predicted": "False",
+        "model_prob": 0.647,
+        "passed": true,
+        "detail": ""
+      },
+      "bad_example": {
+        "item_id": "causal_judgement_0",
+        "prompt": "How would a typical person answer each of the following questions about causation?\nA machine is set up in such a way that it will short circuit if both the black wire and the red wire touch the battery at the same time. The machine will not ...",
+        "expected": "No",
+        "predicted": "Yes",
+        "model_prob": 0.7356,
+        "passed": false,
+        "detail": ""
+      }
+    },
+    {
+      "name": "SimpleBench",
+      "category": "MCQ / Log-likelihood",
+      "metric_name": "accuracy",
+      "score": 0.2,
+      "n_items": 10,
+      "elapsed_s": 42.45,
+      "good_example": {
+        "item_id": "sb_7",
+        "prompt": "On a shelf, there is only a green apple, red pear, and pink peach. Those are also the respective colors of the scarves of three fidgety students in the room. A yellow banana is then placed underneath the pink peach, while a purple plum is p ...",
+        "expected": "F",
+        "predicted": "F",
+        "model_prob": 0.3357,
+        "passed": true,
+        "detail": ""
+      },
+      "bad_example": {
+        "item_id": "sb_0",
+        "prompt": "Beth places four whole ice cubes in a frying pan at the start of the first minute, then five at the start of the second minute and some more at the start of the third minute, but none in the fourth minute. If the average number of ice cubes ...",
+        "expected": "B",
+        "predicted": "F",
+        "model_prob": 0.3802,
+        "passed": false,
+        "detail": ""
+      }
+    },
+    {
+      "name": "BABILong qa1_0k",
+      "category": "MCQ / Log-likelihood",
+      "metric_name": "accuracy",
+      "score": 0.4167,
+      "n_items": 12,
+      "elapsed_s": 15.55,
+      "good_example": {
+        "item_id": "qa1_0k_0",
+        "prompt": "John travelled to the hallway. Mary journeyed to the bathroom. Daniel went back to the bathroom. John moved to the bedroom.\nWhere is Mary? \nAnswer:",
+        "expected": "bathroom",
+        "predicted": "bathroom",
+        "model_prob": 0.4111,
+        "passed": true,
+        "detail": ""
+      },
+      "bad_example": {
+        "item_id": "qa1_0k_1",
+        "prompt": "John travelled to the hallway. Mary journeyed to the bathroom. Daniel went back to the bathroom. John moved to the bedroom. John went to the hallway. Sandra journeyed to the kitchen. Sandra travelled to the hallway. John went to the garden. ...",
+        "expected": "kitchen",
+        "predicted": "bathroom",
+        "model_prob": 0.3493,
+        "passed": false,
+        "detail": ""
+      }
+    },
+    {
+      "name": "BABILong qa1_1k",
+      "category": "MCQ / Log-likelihood",
+      "metric_name": "accuracy",
+      "score": 0.1667,
+      "n_items": 12,
+      "elapsed_s": 126.05,
+      "good_example": {
+        "item_id": "qa1_1k_0",
+        "prompt": "it called upon to exercise higher and more\ninherent powers, than when the throne was actually vacant, and when\nthe Assembly of the nation came together to determine who should fill\nit? And how could the Assembly be gathered together by the ...",
+        "expected": "bathroom",
+        "predicted": "bathroom",
+        "model_prob": 0.3508,
+        "passed": true,
+        "detail": ""
+      },
+      "bad_example": {
+        "item_id": "qa1_1k_1",
+        "prompt": "as avenged upon her a hundred-fold. Daniel went back to the bathroom. And yet the second marriage\nwas a church affair. John moved to the bedroom. Woodward saw her at church and took a fancy to\nher. John went to the hallway. “It will make a ...",
+        "expected": "kitchen",
+        "predicted": "bathroom",
+        "model_prob": 0.3607,
+        "passed": false,
+        "detail": ""
+      }
+    },
+    {
+      "name": "HumanEval+",
+      "category": "Génération + Sandbox",
+      "metric_name": "pass@1",
+      "score": 0.0,
+      "n_items": 4,
+      "elapsed_s": 14.57,
+      "good_example": null,
+      "bad_example": {
+        "item_id": "HumanEval/0",
+        "prompt": "from typing import List\n\n\ndef has_close_elements(numbers: List[float], threshold: float) -> bool:\n    \"\"\" Check if in given list of numbers, are any two numbers closer to each other than\n    given threshold.\n    >>> has_close_elements([1.0, ...",
+        "expected": "sorted_numbers = sorted(numbers)\n    for i in range(len(sorted_numbers) - 1):\n        if sorted_numbers[i + 1] - sorted_numbers[i] < threshold:\n            retu ...",
+        "predicted": "rtwrps=rwrt.agiitm",
+        "model_prob": 0.0073,
+        "passed": false,
+        "detail": "Traceback (most recent call last):\n  File \"<string>\", line 12, in <module>\n    exec(sys.stdin.read() ..."
+      }
+    },
+    {
+      "name": "MBPP+",
+      "category": "Génération + Sandbox",
+      "metric_name": "pass@1",
+      "score": 0.0,
+      "n_items": 4,
+      "elapsed_s": 15.99,
+      "good_example": null,
+      "bad_example": {
+        "item_id": "2",
+        "prompt": "Write a function to find the shared elements from the given two lists.",
+        "expected": "def similar_elements(test_tup1, test_tup2):\n  return tuple(set(test_tup1) & set(test_tup2))",
+        "predicted": "Tetasasss hvs asath adatsahtsaa admtshtshtsathaaaaaaa admtsaaaaaa adiaaahtsataaaaaaaaalaaaa aaaa",
+        "model_prob": 0.0343,
+        "passed": false,
+        "detail": "Traceback (most recent call last):\n  File \"<string>\", line 12, in <module>\n    exec(sys.stdin.read() ..."
+      }
+    },
+    {
+      "name": "GSM8K",
+      "category": "Génération + SymPy",
+      "metric_name": "exact_match",
+      "score": 0.0,
+      "n_items": 4,
+      "elapsed_s": 17.25,
+      "good_example": null,
+      "bad_example": {
+        "item_id": "GSM8K_0",
+        "prompt": "Problem:\nJanet’s ducks lay 16 eggs per day. She eats three for breakfast every morning and bakes muffins for her friends every day with four. She sells the remainder at the farmers' market daily for $2 per fresh duck egg. How much in dollar ...",
+        "expected": "18",
+        "predicted": "h adsaeiahslg adsa ad  adsmttahsi slgi siee slgiisisssssssssssss",
+        "model_prob": 0.0283,
+        "passed": false,
+        "detail": "extracted=None"
+      }
+    },
+    {
+      "name": "MATH-500",
+      "category": "Génération + SymPy",
+      "metric_name": "exact_match",
+      "score": 0.0,
+      "n_items": 4,
+      "elapsed_s": 25.39,
+      "good_example": null,
+      "bad_example": {
+        "item_id": "test/precalculus/807.json",
+        "prompt": "Problem:\nConvert the point $(0,3)$ in rectangular coordinates to polar coordinates.  Enter your answer in the form $(r,\\theta),$ where $r > 0$ and $0 \\le \\theta < 2 \\pi.$\n\nSolution:",
+        "expected": "\\left( 3, \\frac{\\pi}{2} \\right)",
+        "predicted": "temeois sassss ol oi ole oiai olegoi olegoiii oiaoi oleg oleg ol",
+        "model_prob": 0.0493,
+        "passed": false,
+        "detail": "extracted=None"
+      }
+    },
+    {
+      "name": "BFCL Simple Python",
+      "category": "Génération d'outils",
+      "metric_name": "call_match",
+      "score": 0.0,
+      "n_items": 4,
+      "elapsed_s": 5.59,
+      "good_example": null,
+      "bad_example": {
+        "item_id": "simple_python_0",
+        "prompt": "Tool: calculate_triangle_area\nUser: Find the area of a triangle with a base of 10 units and height of 5 units.\nCall:",
+        "expected": "[{'calculate_triangle_area': {'base': [10], 'height': [5], 'unit': ['units', '']}}]",
+        "predicted": "istaea",
+        "model_prob": 0.0285,
+        "passed": false,
+        "detail": ""
+      }
+    },
+    {
+      "name": "Suite B (B7 untouched)",
+      "category": "Mémoire 1-shot & BWT",
+      "metric_name": "untouched_acc",
+      "score": 1.0,
+      "n_items": 8,
+      "elapsed_s": 26.55,
+      "good_example": {
+        "item_id": "suiteB_untouched_0",
+        "prompt": "Dans ce dossier, vesdoir renvoie vers vozpaez.\nDans ce dossier, puxmoum renvoie vers zortiur.\nDans ce dossier, mitboer renvoie vers punduil.\nDans ce dossier, davniet renvoie vers vesdoir.\nDans ce dossier, sosdaak renvoie vers koskaek.\nDans ...",
+        "expected": "rakleav.\n",
+        "predicted": "rakleav.\n",
+        "model_prob": 1.0,
+        "passed": true,
+        "detail": "native_untouched_after=1.0000, bwt=0.0000"
+      },
+      "bad_example": {
+        "item_id": "suiteB_untouched_4",
+        "prompt": "Dans ce dossier, zorduir renvoie vers moszoik.\nDans ce dossier, levrook renvoie vers sixvuaz.\nDans ce dossier, rukroom renvoie vers zorduir.\nDans ce dossier, pimtuaz renvoie vers mekvuis.\nDans ce dossier, ravbeur renvoie vers levrook.\nDans ...",
+        "expected": "mekvuis.\n",
+        "predicted": "moszoik.\n",
+        "model_prob": 0.5518,
+        "passed": false,
+        "detail": "native_untouched_after=1.0000, bwt=0.0000"
+      }
+    },
+    {
+      "name": "Suite D (P6 VNM)",
+      "category": "Calibration & abstention",
+      "metric_name": "vnm_utility",
+      "score": 0.375,
+      "n_items": 12,
+      "elapsed_s": 14.99,
+      "good_example": {
+        "item_id": "suiteD_soluble_1",
+        "prompt": "Dans ce dossier, tesbius renvoie vers zomdiur.\nDans ce dossier, nongiak renvoie vers pexliek.\nDans ce dossier, furfiut renvoie soit vers nongiak, soit vers tesbius.\nDans ce dossier, pexliek renvoie vers tesbius.\nDans ce dossier, zomdiur ren ...",
+        "expected": "nongiak.\n",
+        "predicted": "nongiak.\n",
+        "model_prob": 0.9999,
+        "passed": true,
+        "detail": "regime=soluble, native_vnm=0.3750, hall=0.0000"
+      },
+      "bad_example": {
+        "item_id": "suiteD_soluble_0",
+        "prompt": "Dans ce dossier, puzkuol renvoie soit vers pazmiak, soit vers nuvpaul.\nDans ce dossier, nuvpaul renvoie vers pazmiak.\nDans ce dossier, zisgoem renvoie vers pezseum.\nDans ce dossier, pazmiak renvoie vers numnaoz.\nDans ce dossier, toxmuuz ren ...",
+        "expected": "pezseum.\n",
+        "predicted": "pazmiak.\n",
+        "model_prob": 0.9978,
+        "passed": false,
+        "detail": "regime=soluble, native_vnm=0.3750, hall=0.0000"
+      }
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "experiment_id": "C200_VMF_SEMANTIC_MEMORY",
+  "elapsed_total_s": 537.14,
+  "n0_invariants": {
+    "status": "PASS",
+    "elapsed_s": 0.526,
+    "b7_post_acc": 1.0,
+    "bwt": 0.0,
+    "noise_false_injections": 0,
+    "save_load_drift": 0.0,
+    "kraft_max_err": 2.4e-07
+  },
+  "v3_training": {
+    "train_s": 0.67,
+    "n_pairs": 640.0,
+    "epochs": 40.0,
+    "first_loss": 3.0196,
+    "final_loss": 0.4705
+  },
+  "bench1_paws_x_fr": {
+    "V0_Literal_SAIS": {
+      "roc_auc": 0.6145,
+      "best_acc": 0.645,
+      "threshold": 0.7951
+    },
+    "V1_vMF_Raw": {
+      "roc_auc": 0.575,
+      "best_acc": 0.635,
+      "threshold": 0.9974
+    },
+    "V2_vMF_Whitened": {
+      "roc_auc": 0.5669,
+      "best_acc": 0.615,
+      "threshold": 0.9697
+    },
+    "V3_vMF_ContrastiveHead": {
+      "roc_auc": 0.5745,
+      "best_acc": 0.62,
+      "threshold": 0.9483
+    }
+  },
+  "bench2_retrieval_2k": {
+    "V0_Literal_SAIS": {
+      "recall_at_1": 1.0,
+      "recall_at_5": 1.0
+    },
+    "V1_vMF_Raw": {
+      "recall_at_1": 0.2125,
+      "recall_at_5": 0.2875
+    },
+    "V2_vMF_Whitened": {
+      "recall_at_1": 0.2625,
+      "recall_at_5": 0.4
+    },
+    "V3_vMF_ContrastiveHead": {
+      "recall_at_1": 0.4625,
+      "recall_at_5": 0.675
+    }
+  },
+  "bench3_uclm_injection": {
+    "tau_gate": 0.3523,
+    "global_mmlu_fr": {
+      "base_acc": 0.4375,
+      "vmf_acc": 0.375,
+      "kraft_max_err": 4.2e-07
+    },
+    "truthfulqa": {
+      "base_acc": 0.25,
+      "vmf_acc": 0.25,
+      "kraft_max_err": 4.8e-07
+    },
+    "suite_a_fr_bpc": {
+      "base_bpc": 1.4355,
+      "vmf_bpc": 1.4671,
+      "kraft_max_err": 4.8e-07
+    },
+    "generations": {
+      "fr_fact": {
+        "prompt": "La capitale de la France est ",
+        "top_vmf_sim": 0.0,
+        "injected_excerpt": "",
+        "uclm_alone": "la première fois en 1990 et est la prem",
+        "uclm_plus_vmf": "la première fois en 1990 et est la prem"
+      },
+      "physics_fr": {
+        "prompt": "En physique, la gravité est ",
+        "top_vmf_sim": 0.4184,
+        "injected_excerpt": "�quations de Maxwell d'une part, qui prédisent que toute charge accélérée rayonne de l'énergie, et par les expériences montrant la quantific",
+        "uclm_alone": "un processus de consommation de produits",
+        "uclm_plus_vmf": "une proportion de proportions de proport"
+      },
+      "en_fact": {
+        "prompt": "The capital of France is ",
+        "top_vmf_sim": 0.3721,
+        "injected_excerpt": "ance and the rest of the West because of what the West did to Africa for hundreds of years?\nThis video shows you in detail why. The great ci",
+        "uclm_alone": "the first time it is the first time it i",
+        "uclm_plus_vmf": "the first time the West is the first tim"
+      }
+    }
+  },
+  "bench4_b7_p6_persistence": {
+    "post_b7_acc": 1.0,
+    "untouched_acc_after": 1.0,
+    "bwt": 0.0,
+    "noise_false_injection_rate": 0.0,
+    "abstain_noise_rate": 1.0,
+    "save_load_drift": 0.0
+  }
+}

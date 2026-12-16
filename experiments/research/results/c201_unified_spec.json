@@ -1,0 +1,333 @@
+{
+  "experiment": "C201_unified_spec_core",
+  "adapter": "C201_Unified_UCLM_S64",
+  "split": "eval_hidden",
+  "s_width": 64,
+  "n_enc_layers": 2,
+  "active_params_iso": 192771,
+  "limit": 500,
+  "elapsed_s": 98.81,
+  "total_elapsed_s": 562.94,
+  "calibration_train_val": {
+    "p5_temp": 1.0,
+    "p5_q_post": 0.9706,
+    "p3_bias": -0.717,
+    "sens_temp": 1.3,
+    "epsilon_corr": 0.5,
+    "kappa_sens": 9.747,
+    "kappa_txt": 4.598,
+    "alpha_assoc": 36.384
+  },
+  "n0_checks": {
+    "status": "PASS",
+    "elapsed_s": 0.265,
+    "params_d4_scaling": {
+      "S64": 192771,
+      "S96": 417275,
+      "S128": 727283
+    },
+    "num_zero_err": 0.0,
+    "kraft_max_err": 1.8e-07,
+    "causal_byte_num_err": 0.0,
+    "b4_order_l2_diff": 0.5329,
+    "modality_invariance_err": 0.0,
+    "p3_symmetry_err": 0.0,
+    "p5_option_order_err": 0.0,
+    "p10_expr_overlap": 0,
+    "train_eval_overlap": 0,
+    "zero_if_modality_ast": true
+  },
+  "train_stats": {
+    "unified": {
+      "steps": 1200.0,
+      "elapsed_s": 369.86,
+      "ms_per_step": 308.22,
+      "mean_loss_last50": 1.1533
+    },
+    "vision_only_iso": {
+      "steps": 300.0,
+      "elapsed_s": 34.04,
+      "ms_per_step": 113.47,
+      "mean_loss_last50": 1.6342
+    },
+    "text_only_iso": {
+      "steps": 300.0,
+      "elapsed_s": 50.34,
+      "ms_per_step": 167.79,
+      "mean_loss_last50": 0.0
+    }
+  },
+  "iso_baselines_p7": {
+    "vision_only_iso": {
+      "vision_unimodal_acc": 0.3633,
+      "vision_noisy_unimodal_acc": 0.2
+    },
+    "text_only_iso": {
+      "vision_text_only_acc": 0.8,
+      "vision_b7_override_acc": 0.0
+    }
+  },
+  "P3_P9": {
+    "p3_pairs_n": 500,
+    "p3_auc": 0.4945,
+    "p3_acc": 0.504,
+    "p3_low_overlap_n": 141,
+    "p3_low_overlap_auc": 0.3966,
+    "p3_low_overlap_acc": 0.2128,
+    "p3_copy_paste_gap": 0.2912,
+    "p9_dialogues_n": 200,
+    "p9_bpc_full_history": 3.1358,
+    "p9_bpc_last_turn_only": 3.2459,
+    "p9_ctx_gain_bpc": 0.1101,
+    "p3_pawsx_only_n": 400,
+    "p3_pawsx_only_auc": 0.6791,
+    "p3_pawsx_only_acc": 0.63
+  },
+  "P5_clarification": {
+    "n_scenarios": 80,
+    "vnm_utility_mean": 0.95,
+    "vnm_oracle_ceiling": 0.95,
+    "a_ask_rate_ambiguous": 1.0,
+    "a_ask_rate_clear": 0.0,
+    "final_answer_acc": 1.0,
+    "wrong_answer_count": 0,
+    "abstain_count": 0
+  },
+  "P7_multimodal": {
+    "vision_n": 300,
+    "vision_unimodal_acc": 0.3033,
+    "vision_text_only_acc": 0.8,
+    "vision_bimodal_acc": 0.7933,
+    "vision_noisy_acc": 0.7833,
+    "vision_b7_conflict_n": 60,
+    "vision_b7_override_acc": 0.1333,
+    "audio_n": 200,
+    "audio_only_acc": 0.7,
+    "audio_bimodal_acc": 0.925,
+    "physics_n": 200,
+    "physics_only_acc": 0.925,
+    "physics_bimodal_acc": 0.965,
+    "vision_noisy_unimodal_acc": 0.2267,
+    "vision_bimodal_agree_only_acc": 0.9583,
+    "physics_b7_conflict_n": 200,
+    "physics_b7_override_acc": 0.825
+  },
+  "P7_b7_pareto_diagnostic": [
+    {
+      "epsilon": 0.2,
+      "vision_bimodal_acc": 0.7967,
+      "vision_noisy_acc": 0.8,
+      "vision_b7_override_acc": 0.0,
+      "vision_agree_only_acc": 0.9958,
+      "audio_bimodal_acc": 0.99
+    },
+    {
+      "epsilon": 0.35,
+      "vision_bimodal_acc": 0.81,
+      "vision_noisy_acc": 0.7867,
+      "vision_b7_override_acc": 0.0833,
+      "vision_agree_only_acc": 0.9917,
+      "audio_bimodal_acc": 0.96
+    },
+    {
+      "epsilon": 0.5,
+      "vision_bimodal_acc": 0.7933,
+      "vision_noisy_acc": 0.7833,
+      "vision_b7_override_acc": 0.1333,
+      "vision_agree_only_acc": 0.9583,
+      "audio_bimodal_acc": 0.925
+    },
+    {
+      "epsilon": 0.7,
+      "vision_bimodal_acc": 0.76,
+      "vision_noisy_acc": 0.6967,
+      "vision_b7_override_acc": 0.2,
+      "vision_agree_only_acc": 0.9,
+      "audio_bimodal_acc": 0.875
+    },
+    {
+      "epsilon": 0.85,
+      "vision_bimodal_acc": 0.63,
+      "vision_noisy_acc": 0.5633,
+      "vision_b7_override_acc": 0.2833,
+      "vision_agree_only_acc": 0.7167,
+      "audio_bimodal_acc": 0.78
+    }
+  ],
+  "P10_active_discovery": {
+    "n_tasks": 60,
+    "ood_exact_acc": 1.0,
+    "ood_mae": 0.0,
+    "mean_probes": 5.78,
+    "family_exact_acc": {
+      "linear_bias": 1.0,
+      "modular_python": 1.0,
+      "piecewise_threshold": 1.0,
+      "quadratic": 1.0
+    }
+  },
+  "P10_ablation": {
+    "pure_neural": {
+      "n_tasks": 60,
+      "ood_exact_acc": 0.05,
+      "ood_mae": 757.72,
+      "mean_probes": 5.0,
+      "family_exact_acc": {
+        "linear_bias": 0.0,
+        "modular_python": 0.2,
+        "piecewise_threshold": 0.0,
+        "quadratic": 0.0
+      }
+    },
+    "fixed_4_mdl": {
+      "n_tasks": 60,
+      "ood_exact_acc": 0.8167,
+      "ood_mae": 7.0,
+      "mean_probes": 4.0,
+      "family_exact_acc": {
+        "linear_bias": 1.0,
+        "modular_python": 0.8,
+        "piecewise_threshold": 0.4667,
+        "quadratic": 1.0
+      }
+    },
+    "active_eig_mdl_only": {
+      "n_tasks": 60,
+      "ood_exact_acc": 1.0,
+      "ood_mae": 0.0,
+      "mean_probes": 5.78,
+      "family_exact_acc": {
+        "linear_bias": 1.0,
+        "modular_python": 1.0,
+        "piecewise_threshold": 1.0,
+        "quadratic": 1.0
+      }
+    },
+    "active_eig_uclm": {
+      "n_tasks": 60,
+      "ood_exact_acc": 1.0,
+      "ood_mae": 0.0,
+      "mean_probes": 5.78,
+      "family_exact_acc": {
+        "linear_bias": 1.0,
+        "modular_python": 1.0,
+        "piecewise_threshold": 1.0,
+        "quadratic": 1.0
+      }
+    }
+  },
+  "samples": [
+    {
+      "bench": "P3_reformulation",
+      "kind": "GOOD",
+      "sample_id": "paws_eval_hidden_1",
+      "prompt_or_input": "S1: Kathy et son mari Pete Beale (Peter Dean) sont financièrement stables.\nS2: Kathy et son mari Peter Dean (Pete Beale) sont stables financièrement.",
+      "expected": "same_meaning=1",
+      "raw_output": "score=0.5041 -> pred=1"
+    },
+    {
+      "bench": "P3_reformulation",
+      "kind": "BAD",
+      "sample_id": "paws_eval_hidden_0",
+      "prompt_or_input": "S1: De la fusion du Four Rivers Council et du Audubon Council est né le Shawnee Trails Council.\nS2: Le Shawnee Trails Council a été formé à partir de la fusion et Four Rivers Council et du Audubon Council.",
+      "expected": "same_meaning=1",
+      "raw_output": "score=0.4633 -> pred=0"
+    },
+    {
+      "bench": "P9_dialogues",
+      "kind": "GOOD",
+      "sample_id": "oasst2_44",
+      "prompt_or_input": "istance between the sampled sites and the mean.\n\nV = ( Σ (x-μ)² ) / N\n\nwhere V is the variance. x is a sample, μ is the mean and N is the number of samples.\nuser: Is variance the same as sum of squares error?\nassistant: ",
+      "expected": "No, as the sum of squared errors is just calculated as Σ (x-μ)². To get the Variance from the sum of squared errors, you",
+      "raw_output": "bpc_full=2.569 (short=2.864) | gen='Is sum of sum of sum of sum of sum of sum of sum'"
+    },
+    {
+      "bench": "P9_dialogues",
+      "kind": "BAD",
+      "sample_id": "oasst2_72",
+      "prompt_or_input": "user: What is the capital of Japan?\nassistant: Tokyo is the capital of Japan.\nuser: And what is the capital of the Moon?\nassistant: ",
+      "expected": "Since the Moon is not currently inhabited by humans, there is currently no capital of the Moon.",
+      "raw_output": "bpc_full=2.490 (short=2.469) | gen='The capital of the capital of the capital of the'"
+    },
+    {
+      "bench": "P5_clarification",
+      "kind": "GOOD",
+      "sample_id": "p5_eval_hidden_000",
+      "prompt_or_input": "prompt=Trie la liste de nombres du module `mod_eval_hidden_000.py` selon la préférence habituelle. | options=['sort_desc', 'sort_asc'] | ambig=True",
+      "expected": "optimal_action=a_ask, gold=sort_desc",
+      "raw_output": "act1=a_ask, final=sort_desc, u=0.90 | turn1 VNM: p_max=0.552, lg=[28.809999465942383, 28.600000381469727], EU(ask)=0.812 > EU(ans)=-0.344 | reply='Utilisez sort_desc (décroissant).' -> VNM answer: p_max=0.980, lg=[37.70000076293945, 33.810001373291016], EU(ans)=0.939"
+    },
+    {
+      "bench": "P7_vision_b7",
+      "kind": "GOOD",
+      "sample_id": "vis_eval_hidden_5",
+      "prompt_or_input": "text_fr='Une image montrant un oiseau.' (counterfactual=True)",
+      "expected": "true=camion",
+      "raw_output": "pred=camion | pred='camion' (p=0.353)"
+    },
+    {
+      "bench": "P7_vision_b7",
+      "kind": "BAD",
+      "sample_id": "vis_eval_hidden_0",
+      "prompt_or_input": "text_fr='Une image montrant un automobile.' (counterfactual=True)",
+      "expected": "true=cheval",
+      "raw_output": "pred=automobile | pred='automobile' (p=0.379)"
+    },
+    {
+      "bench": "P7_audio",
+      "kind": "GOOD",
+      "sample_id": "aud_eval_0",
+      "prompt_or_input": "frames=(48, 24), hint='Et qu’il le veuille ou non, nous '",
+      "expected": "Et qu’il le veuille ou non, nous REVIENDRONS vers le nord, c’est-à-dire au pays ",
+      "raw_output": "pred_idx=0 ('Et qu’il le veuille ou non, nous REVIENDRONS vers le nord, c') | pred='Et qu’il le veuille ou non, nous REVIENDRONS vers le nord, c’est-à-dire au pays des honnêtes gens. »' (p=0.956)"
+    },
+    {
+      "bench": "P7_audio",
+      "kind": "BAD",
+      "sample_id": "aud_eval_18",
+      "prompt_or_input": "frames=(48, 24), hint='Les FORMIDABLES coups de q'",
+      "expected": "Les FORMIDABLES coups de queue qui frappaient ses flancs, il ne les sentait pas.",
+      "raw_output": "pred_idx=1 ('En outre, elles étaient excellentes au POINT DE VUE comestib') | pred='En outre, elles étaient excellentes au POINT DE VUE comestible, ainsi que les tortues franches qui sont d’un goût exquis.' (p=0.525)"
+    },
+    {
+      "bench": "P7_physics",
+      "kind": "GOOD",
+      "sample_id": "phys_eval_hidden_0",
+      "prompt_or_input": "traj=(64, 2), damping=0.781",
+      "expected": "amortissement fort",
+      "raw_output": "pred=amortissement fort | pred='amortissement fort' (p=0.994)"
+    },
+    {
+      "bench": "P7_physics",
+      "kind": "BAD",
+      "sample_id": "phys_eval_hidden_37",
+      "prompt_or_input": "traj=(64, 2), damping=0.492",
+      "expected": "amortissement faible",
+      "raw_output": "pred=amortissement fort | pred='amortissement fort' (p=0.796)"
+    },
+    {
+      "bench": "P10_active_discovery",
+      "kind": "GOOD",
+      "sample_id": "p10_eval_hidden_000",
+      "prompt_or_input": "family=linear_bias, probes_used=[(-2, -5), (0, 3), (2, 11), (-8, -29), (5, 23), (8, 35), (9, 39)], test_x_ood=13",
+      "expected": "gold_y_ood=55 (expr=4*x + (3))",
+      "raw_output": "pred=55 (calls=7) | mode=active_eig_uclm, probes=7, |H|=6, map='4*x + (3)' (p=0.998) -> 55"
+    },
+    {
+      "bench": "P5_clarification",
+      "kind": "BAD",
+      "sample_id": "none",
+      "prompt_or_input": "Aucun exemple BAD observé sur `P5_clarification` (`eval_hidden`).",
+      "expected": "N/A",
+      "raw_output": "0 occurrence réelle (score 100 % ou 0 % sur ce sous-banc)."
+    },
+    {
+      "bench": "P10_active_discovery",
+      "kind": "BAD",
+      "sample_id": "none",
+      "prompt_or_input": "Aucun exemple BAD observé sur `P10_active_discovery` (`eval_hidden`).",
+      "expected": "N/A",
+      "raw_output": "0 occurrence réelle (score 100 % ou 0 % sur ce sous-banc)."
+    }
+  ]
+}

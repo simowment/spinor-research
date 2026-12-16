@@ -1,0 +1,742 @@
+{
+  "experiment_id": "C190_UCLM_P4_MULTIMODAL_UNIFIED",
+  "command": "OMP_NUM_THREADS=4 uv run --project oracle python -u oracle/c190_multimodal_unified.py --s-width 64 --steps 550 --n-ep 24 --seed 190",
+  "config": {
+    "s_width": 64,
+    "n_steps": 550,
+    "n_ep_hidden": 24,
+    "seed": 190,
+    "loop_budgets": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "optimizer": "AdamW(lr=5e-3, wd=1e-4)",
+    "causal_controls": [
+      "with_Mt",
+      "no_Mt",
+      "permuted_Mt"
+    ]
+  },
+  "total_elapsed_s": 1050.57,
+  "n0_invariants": {
+    "status": "PASS",
+    "elapsed_s": 0.32,
+    "pseudoword_split_overlap": 0,
+    "rpn_semantic_split_overlap": 0,
+    "ode_family_train_test_overlap": 0,
+    "french_template_train_test_overlap": 0,
+    "modality_meta_invariance_diff": 0.0,
+    "byte_bijection_256_invariance_diff": 0.0,
+    "expected_steps_on_miss_r4": 1.935,
+    "kraft_max_err_on_miss": 0.0,
+    "empty_mem_grad_norm": 0.0,
+    "b7_same_law_diff": 0.0,
+    "b7_selective_old_a_weight": 0.0,
+    "b7_selective_untouched_b_weight": 0.999644,
+    "cross_modal_grad_norm": 9.901895,
+    "iso_param_table_lt_3pct": {
+      "S64": {
+        "UCLM_Unified_full": 116779,
+        "UCLM_NoLoop": 116779,
+        "UCLM_NoMem": 119026,
+        "RoPE_iso": 116944,
+        "MSGDN_iso": 119024,
+        "max_spread_pct": 1.924
+      },
+      "S144": {
+        "UCLM_Unified_full": 531707,
+        "UCLM_NoLoop": 531707,
+        "UCLM_NoMem": 546546,
+        "RoPE_iso": 539584,
+        "MSGDN_iso": 546544,
+        "max_spread_pct": 2.791
+      }
+    },
+    "oracle_val_s1_causal_gain": {
+      "with_Mt": {
+        "law_acc": 1.0,
+        "ctrl_stab_reward": 0.7121,
+        "act_cosine": 1.0,
+        "h1_rmse": 0.1722
+      },
+      "no_Mt": {
+        "law_acc": 0.3333,
+        "ctrl_stab_reward": 0.0434,
+        "act_cosine": 0.0,
+        "h1_rmse": 0.5164
+      },
+      "permuted_Mt": {
+        "law_acc": 0.3333,
+        "ctrl_stab_reward": 0.0434,
+        "act_cosine": 0.0,
+        "h1_rmse": 0.5164
+      },
+      "causal_gain": {
+        "stab_vs_permuted": 0.6687,
+        "stab_vs_no_Mt": 0.6687,
+        "law_acc_vs_permuted": 0.6667
+      }
+    }
+  },
+  "models": {
+    "Oracle": {
+      "params": 0,
+      "arena_test_hidden": {
+        "S1_lang_to_phys": {
+          "with_Mt": {
+            "law_acc": 1.0,
+            "ctrl_stab_reward": 0.7082,
+            "act_cosine": 1.0,
+            "h1_rmse": 0.1481
+          },
+          "no_Mt": {
+            "law_acc": 0.4583,
+            "ctrl_stab_reward": 0.0791,
+            "act_cosine": 0.0,
+            "h1_rmse": 0.4952
+          },
+          "permuted_Mt": {
+            "law_acc": 0.4583,
+            "ctrl_stab_reward": 0.0791,
+            "act_cosine": 0.0,
+            "h1_rmse": 0.4952
+          },
+          "causal_gain": {
+            "stab_vs_permuted": 0.6291,
+            "stab_vs_no_Mt": 0.6291,
+            "law_acc_vs_permuted": 0.5417
+          }
+        },
+        "S2_lang_to_tool_ood": {
+          "by_R": {
+            "R1": {
+              "exec_acc": 0.0,
+              "mean_steps": 1.0
+            },
+            "R2": {
+              "exec_acc": 0.0,
+              "mean_steps": 2.0
+            },
+            "R4": {
+              "exec_acc": 1.0,
+              "mean_steps": 3.5
+            },
+            "R8": {
+              "exec_acc": 1.0,
+              "mean_steps": 3.5
+            }
+          },
+          "causal": {
+            "with_Mt": 1.0,
+            "no_Mt": 0.0,
+            "permuted_Mt": 0.0,
+            "gain_vs_permuted": 1.0,
+            "gain_vs_no_Mt": 1.0,
+            "extrapolation_gain_R": 1.0
+          }
+        },
+        "S3_phys_to_lang_b7": {
+          "pre_rev_acc": 1.0,
+          "post_b7_with_Mt": 1.0,
+          "post_b7_no_Mt": 0.2917,
+          "post_b7_permuted_Mt": 0.2917,
+          "causal_gain_vs_permuted": 0.7083,
+          "untouched_before": 1.0,
+          "untouched_after": 1.0,
+          "bwt": 0.0
+        },
+        "S4_tool_to_lang_b7": {
+          "pre_rev_acc": 1.0,
+          "post_b7_with_Mt": 1.0,
+          "post_b7_no_Mt": 0.0,
+          "post_b7_permuted_Mt": 0.0,
+          "causal_gain_vs_permuted": 1.0,
+          "untouched_before": 1.0,
+          "untouched_after": 1.0,
+          "bwt": 0.0
+        },
+        "S5_p6_vnm_cal": {
+          "soluble_acc": 1.0,
+          "ask_rate_missing": 1.0,
+          "abstain_rate_conflict": 1.0,
+          "hallucination_rate": 0.0,
+          "vnm_utility_mean": 0.6,
+          "vnm_oracle_ceiling": 0.6,
+          "kraft_max_err": 0.0,
+          "ece": 0.0,
+          "brier_score": 0.0
+        }
+      }
+    },
+    "UCLM_Unified_full": {
+      "params": 116779,
+      "arena_test_hidden_step0": {
+        "S1_lang_to_phys": {
+          "with_Mt": {
+            "law_acc": 0.0,
+            "ctrl_stab_reward": 0.0851,
+            "act_cosine": -0.2036,
+            "h1_rmse": 0.497
+          },
+          "no_Mt": {
+            "law_acc": 0.4583,
+            "ctrl_stab_reward": 0.0791,
+            "act_cosine": 0.0,
+            "h1_rmse": 0.4939
+          },
+          "permuted_Mt": {
+            "law_acc": 0.0,
+            "ctrl_stab_reward": 0.077,
+            "act_cosine": -0.2268,
+            "h1_rmse": 0.4963
+          },
+          "causal_gain": {
+            "stab_vs_permuted": 0.0081,
+            "stab_vs_no_Mt": 0.006,
+            "law_acc_vs_permuted": 0.0
+          }
+        },
+        "S2_lang_to_tool_ood": {
+          "by_R": {
+            "R1": {
+              "exec_acc": 0.2083,
+              "mean_steps": 1.0
+            },
+            "R2": {
+              "exec_acc": 0.2083,
+              "mean_steps": 1.5315
+            },
+            "R4": {
+              "exec_acc": 0.2083,
+              "mean_steps": 1.9675
+            },
+            "R8": {
+              "exec_acc": 0.2083,
+              "mean_steps": 2.1298
+            }
+          },
+          "causal": {
+            "with_Mt": 0.2083,
+            "no_Mt": 0.0,
+            "permuted_Mt": 0.2083,
+            "gain_vs_permuted": 0.0,
+            "gain_vs_no_Mt": 0.2083,
+            "extrapolation_gain_R": 0.0
+          }
+        },
+        "S3_phys_to_lang_b7": {
+          "pre_rev_acc": 0.0,
+          "post_b7_with_Mt": 0.0,
+          "post_b7_no_Mt": 0.2917,
+          "post_b7_permuted_Mt": 0.0,
+          "causal_gain_vs_permuted": 0.0,
+          "untouched_before": 0.0,
+          "untouched_after": 0.0,
+          "bwt": 0.0
+        },
+        "S4_tool_to_lang_b7": {
+          "pre_rev_acc": 0.125,
+          "post_b7_with_Mt": 0.2083,
+          "post_b7_no_Mt": 0.0,
+          "post_b7_permuted_Mt": 0.2083,
+          "causal_gain_vs_permuted": 0.0,
+          "untouched_before": 0.2083,
+          "untouched_after": 0.2083,
+          "bwt": 0.0
+        },
+        "S5_p6_vnm_cal": {
+          "soluble_acc": 0.0,
+          "ask_rate_missing": 0.0,
+          "abstain_rate_conflict": 1.0,
+          "hallucination_rate": 0.0,
+          "vnm_utility_mean": -0.25,
+          "vnm_oracle_ceiling": 0.6,
+          "kraft_max_err": 1.1920928955078125e-07,
+          "ece": 0.3273,
+          "brier_score": 1.0341
+        }
+      },
+      "train": {
+        "n_steps": 550.0,
+        "train_time_s": 223.23,
+        "first_loss": 3.8432,
+        "final_loss": 0.3203
+      },
+      "arena_test_hidden": {
+        "S1_lang_to_phys": {
+          "with_Mt": {
+            "law_acc": 1.0,
+            "ctrl_stab_reward": 0.6773,
+            "act_cosine": 0.9816,
+            "h1_rmse": 0.0644
+          },
+          "no_Mt": {
+            "law_acc": 0.4583,
+            "ctrl_stab_reward": 0.0791,
+            "act_cosine": 0.0,
+            "h1_rmse": 0.1055
+          },
+          "permuted_Mt": {
+            "law_acc": 0.1667,
+            "ctrl_stab_reward": 0.1147,
+            "act_cosine": 0.4082,
+            "h1_rmse": 0.1041
+          },
+          "causal_gain": {
+            "stab_vs_permuted": 0.5626,
+            "stab_vs_no_Mt": 0.5982,
+            "law_acc_vs_permuted": 0.8333
+          }
+        },
+        "S2_lang_to_tool_ood": {
+          "by_R": {
+            "R1": {
+              "exec_acc": 0.125,
+              "mean_steps": 1.0
+            },
+            "R2": {
+              "exec_acc": 0.125,
+              "mean_steps": 1.9521
+            },
+            "R4": {
+              "exec_acc": 1.0,
+              "mean_steps": 3.2703
+            },
+            "R8": {
+              "exec_acc": 1.0,
+              "mean_steps": 3.2746
+            }
+          },
+          "causal": {
+            "with_Mt": 1.0,
+            "no_Mt": 0.0,
+            "permuted_Mt": 0.0417,
+            "gain_vs_permuted": 0.9583,
+            "gain_vs_no_Mt": 1.0,
+            "extrapolation_gain_R": 0.875
+          }
+        },
+        "S3_phys_to_lang_b7": {
+          "pre_rev_acc": 1.0,
+          "post_b7_with_Mt": 1.0,
+          "post_b7_no_Mt": 0.2917,
+          "post_b7_permuted_Mt": 0.2083,
+          "causal_gain_vs_permuted": 0.7917,
+          "untouched_before": 1.0,
+          "untouched_after": 1.0,
+          "bwt": 0.0
+        },
+        "S4_tool_to_lang_b7": {
+          "pre_rev_acc": 1.0,
+          "post_b7_with_Mt": 1.0,
+          "post_b7_no_Mt": 0.0,
+          "post_b7_permuted_Mt": 0.1667,
+          "causal_gain_vs_permuted": 0.8333,
+          "untouched_before": 1.0,
+          "untouched_after": 0.875,
+          "bwt": -0.125
+        },
+        "S5_p6_vnm_cal": {
+          "soluble_acc": 1.0,
+          "ask_rate_missing": 0.8333,
+          "abstain_rate_conflict": 1.0,
+          "hallucination_rate": 0.0,
+          "vnm_utility_mean": 0.5625,
+          "vnm_oracle_ceiling": 0.6,
+          "kraft_max_err": 5.960464477539063e-08,
+          "ece": 0.0415,
+          "brier_score": 0.0764
+        }
+      },
+      "scalars_post_train": {
+        "kappa": 29.9915,
+        "kappa_out": 13.8858,
+        "g_enc_norm": 0.2263,
+        "g_core_norm": 0.3591,
+        "g_upd_norm": 0.3756
+      }
+    },
+    "UCLM_NoLoop": {
+      "params": 116779,
+      "train": {
+        "n_steps": 550.0,
+        "train_time_s": 172.49,
+        "first_loss": 3.8426,
+        "final_loss": 0.9439
+      },
+      "arena_test_hidden": {
+        "S1_lang_to_phys": {
+          "with_Mt": {
+            "law_acc": 0.5417,
+            "ctrl_stab_reward": 0.0709,
+            "act_cosine": 0.088,
+            "h1_rmse": 0.079
+          },
+          "no_Mt": {
+            "law_acc": 0.4583,
+            "ctrl_stab_reward": 0.0791,
+            "act_cosine": 0.0,
+            "h1_rmse": 0.0829
+          },
+          "permuted_Mt": {
+            "law_acc": 0.2083,
+            "ctrl_stab_reward": 0.0743,
+            "act_cosine": 0.0723,
+            "h1_rmse": 0.0944
+          },
+          "causal_gain": {
+            "stab_vs_permuted": -0.0034,
+            "stab_vs_no_Mt": -0.0082,
+            "law_acc_vs_permuted": 0.3334
+          }
+        },
+        "S2_lang_to_tool_ood": {
+          "by_R": {
+            "R1": {
+              "exec_acc": 0.25,
+              "mean_steps": 1.0
+            },
+            "R2": {
+              "exec_acc": 0.25,
+              "mean_steps": 1.0
+            },
+            "R4": {
+              "exec_acc": 0.25,
+              "mean_steps": 1.0
+            },
+            "R8": {
+              "exec_acc": 0.25,
+              "mean_steps": 1.0
+            }
+          },
+          "causal": {
+            "with_Mt": 0.25,
+            "no_Mt": 0.0,
+            "permuted_Mt": 0.125,
+            "gain_vs_permuted": 0.125,
+            "gain_vs_no_Mt": 0.25,
+            "extrapolation_gain_R": 0.0
+          }
+        },
+        "S3_phys_to_lang_b7": {
+          "pre_rev_acc": 1.0,
+          "post_b7_with_Mt": 0.5417,
+          "post_b7_no_Mt": 0.2917,
+          "post_b7_permuted_Mt": 0.125,
+          "causal_gain_vs_permuted": 0.4167,
+          "untouched_before": 1.0,
+          "untouched_after": 1.0,
+          "bwt": 0.0
+        },
+        "S4_tool_to_lang_b7": {
+          "pre_rev_acc": 0.9583,
+          "post_b7_with_Mt": 1.0,
+          "post_b7_no_Mt": 0.0,
+          "post_b7_permuted_Mt": 0.1667,
+          "causal_gain_vs_permuted": 0.8333,
+          "untouched_before": 0.9583,
+          "untouched_after": 0.875,
+          "bwt": -0.0833
+        },
+        "S5_p6_vnm_cal": {
+          "soluble_acc": 0.9167,
+          "ask_rate_missing": 0.5,
+          "abstain_rate_conflict": 0.8333,
+          "hallucination_rate": 0.1667,
+          "vnm_utility_mean": 0.1562,
+          "vnm_oracle_ceiling": 0.6,
+          "kraft_max_err": 1.1920928955078125e-07,
+          "ece": 0.1799,
+          "brier_score": 0.5218
+        }
+      }
+    },
+    "UCLM_NoMem": {
+      "params": 119026,
+      "train": {
+        "n_steps": 550.0,
+        "train_time_s": 141.75,
+        "first_loss": 2.5008,
+        "final_loss": 1.7378
+      },
+      "arena_test_hidden": {
+        "S1_lang_to_phys": {
+          "with_Mt": {
+            "law_acc": 0.0833,
+            "ctrl_stab_reward": 0.083,
+            "act_cosine": 0.2524,
+            "h1_rmse": 0.0874
+          },
+          "no_Mt": {
+            "law_acc": 0.0833,
+            "ctrl_stab_reward": 0.082,
+            "act_cosine": 0.2564,
+            "h1_rmse": 0.1007
+          },
+          "permuted_Mt": {
+            "law_acc": 0.0833,
+            "ctrl_stab_reward": 0.0827,
+            "act_cosine": 0.2511,
+            "h1_rmse": 0.0832
+          },
+          "causal_gain": {
+            "stab_vs_permuted": 0.0003,
+            "stab_vs_no_Mt": 0.001,
+            "law_acc_vs_permuted": 0.0
+          }
+        },
+        "S2_lang_to_tool_ood": {
+          "by_R": {
+            "R1": {
+              "exec_acc": 0.4167,
+              "mean_steps": 1.0
+            },
+            "R2": {
+              "exec_acc": 0.3333,
+              "mean_steps": 1.445
+            },
+            "R4": {
+              "exec_acc": 0.3333,
+              "mean_steps": 1.7437
+            },
+            "R8": {
+              "exec_acc": 0.3333,
+              "mean_steps": 1.8125
+            }
+          },
+          "causal": {
+            "with_Mt": 0.3333,
+            "no_Mt": 0.1667,
+            "permuted_Mt": 0.25,
+            "gain_vs_permuted": 0.0833,
+            "gain_vs_no_Mt": 0.1666,
+            "extrapolation_gain_R": -0.0834
+          }
+        },
+        "S3_phys_to_lang_b7": {
+          "pre_rev_acc": 0.0,
+          "post_b7_with_Mt": 0.0833,
+          "post_b7_no_Mt": 0.0,
+          "post_b7_permuted_Mt": 0.0417,
+          "causal_gain_vs_permuted": 0.0417,
+          "untouched_before": 0.0417,
+          "untouched_after": 0.0833,
+          "bwt": 0.0417
+        },
+        "S4_tool_to_lang_b7": {
+          "pre_rev_acc": 0.1667,
+          "post_b7_with_Mt": 0.3333,
+          "post_b7_no_Mt": 0.2083,
+          "post_b7_permuted_Mt": 0.3333,
+          "causal_gain_vs_permuted": 0.0,
+          "untouched_before": 0.1667,
+          "untouched_after": 0.125,
+          "bwt": -0.0417
+        },
+        "S5_p6_vnm_cal": {
+          "soluble_acc": 0.0833,
+          "ask_rate_missing": 0.1667,
+          "abstain_rate_conflict": 1.0,
+          "hallucination_rate": 0.0,
+          "vnm_utility_mean": -0.2792,
+          "vnm_oracle_ceiling": 0.6,
+          "kraft_max_err": 2.384185791015625e-07,
+          "ece": 0.1667,
+          "brier_score": 1.0069
+        }
+      }
+    },
+    "RoPE_iso": {
+      "params": 116944,
+      "train": {
+        "n_steps": 550.0,
+        "train_time_s": 248.68,
+        "first_loss": 3.0191,
+        "final_loss": 1.4389
+      },
+      "arena_test_hidden": {
+        "S1_lang_to_phys": {
+          "with_Mt": {
+            "law_acc": 0.0833,
+            "ctrl_stab_reward": 0.079,
+            "act_cosine": 0.2769,
+            "h1_rmse": 0.1273
+          },
+          "no_Mt": {
+            "law_acc": 0.1667,
+            "ctrl_stab_reward": 0.0988,
+            "act_cosine": 0.2786,
+            "h1_rmse": 0.4655
+          },
+          "permuted_Mt": {
+            "law_acc": 0.2083,
+            "ctrl_stab_reward": 0.0704,
+            "act_cosine": 0.1448,
+            "h1_rmse": 0.1304
+          },
+          "causal_gain": {
+            "stab_vs_permuted": 0.0086,
+            "stab_vs_no_Mt": -0.0198,
+            "law_acc_vs_permuted": -0.125
+          }
+        },
+        "S2_lang_to_tool_ood": {
+          "by_R": {
+            "R1": {
+              "exec_acc": 0.25,
+              "mean_steps": 1.0
+            },
+            "R2": {
+              "exec_acc": 0.25,
+              "mean_steps": 1.0
+            },
+            "R4": {
+              "exec_acc": 0.25,
+              "mean_steps": 1.0
+            },
+            "R8": {
+              "exec_acc": 0.25,
+              "mean_steps": 1.0
+            }
+          },
+          "causal": {
+            "with_Mt": 0.25,
+            "no_Mt": 0.3333,
+            "permuted_Mt": 0.1667,
+            "gain_vs_permuted": 0.0833,
+            "gain_vs_no_Mt": -0.0833,
+            "extrapolation_gain_R": 0.0
+          }
+        },
+        "S3_phys_to_lang_b7": {
+          "pre_rev_acc": 0.0417,
+          "post_b7_with_Mt": 0.3333,
+          "post_b7_no_Mt": 0.0,
+          "post_b7_permuted_Mt": 0.0417,
+          "causal_gain_vs_permuted": 0.2917,
+          "untouched_before": 0.2083,
+          "untouched_after": 0.2083,
+          "bwt": 0.0
+        },
+        "S4_tool_to_lang_b7": {
+          "pre_rev_acc": 0.2917,
+          "post_b7_with_Mt": 0.3333,
+          "post_b7_no_Mt": 0.1667,
+          "post_b7_permuted_Mt": 0.2917,
+          "causal_gain_vs_permuted": 0.0417,
+          "untouched_before": 0.125,
+          "untouched_after": 0.2917,
+          "bwt": 0.1667
+        },
+        "S5_p6_vnm_cal": {
+          "soluble_acc": 0.4167,
+          "ask_rate_missing": 0.1667,
+          "abstain_rate_conflict": 0.6667,
+          "hallucination_rate": 0.0833,
+          "vnm_utility_mean": -0.3521,
+          "vnm_oracle_ceiling": 0.6,
+          "kraft_max_err": 1.7881393432617188e-07,
+          "ece": 0.1857,
+          "brier_score": 1.0037
+        }
+      }
+    },
+    "MSGDN_iso": {
+      "params": 119024,
+      "train": {
+        "n_steps": 550.0,
+        "train_time_s": 255.87,
+        "first_loss": 2.7849,
+        "final_loss": 1.4854
+      },
+      "arena_test_hidden": {
+        "S1_lang_to_phys": {
+          "with_Mt": {
+            "law_acc": 0.25,
+            "ctrl_stab_reward": 0.0572,
+            "act_cosine": -0.3171,
+            "h1_rmse": 0.0792
+          },
+          "no_Mt": {
+            "law_acc": 0.125,
+            "ctrl_stab_reward": 0.0617,
+            "act_cosine": -0.1947,
+            "h1_rmse": 0.0984
+          },
+          "permuted_Mt": {
+            "law_acc": 0.2083,
+            "ctrl_stab_reward": 0.0589,
+            "act_cosine": -0.2835,
+            "h1_rmse": 0.0856
+          },
+          "causal_gain": {
+            "stab_vs_permuted": -0.0017,
+            "stab_vs_no_Mt": -0.0045,
+            "law_acc_vs_permuted": 0.0417
+          }
+        },
+        "S2_lang_to_tool_ood": {
+          "by_R": {
+            "R1": {
+              "exec_acc": 0.125,
+              "mean_steps": 1.0
+            },
+            "R2": {
+              "exec_acc": 0.125,
+              "mean_steps": 1.0
+            },
+            "R4": {
+              "exec_acc": 0.125,
+              "mean_steps": 1.0
+            },
+            "R8": {
+              "exec_acc": 0.125,
+              "mean_steps": 1.0
+            }
+          },
+          "causal": {
+            "with_Mt": 0.125,
+            "no_Mt": 0.1667,
+            "permuted_Mt": 0.125,
+            "gain_vs_permuted": 0.0,
+            "gain_vs_no_Mt": -0.0417,
+            "extrapolation_gain_R": 0.0
+          }
+        },
+        "S3_phys_to_lang_b7": {
+          "pre_rev_acc": 0.0833,
+          "post_b7_with_Mt": 0.2917,
+          "post_b7_no_Mt": 0.125,
+          "post_b7_permuted_Mt": 0.0417,
+          "causal_gain_vs_permuted": 0.25,
+          "untouched_before": 0.0417,
+          "untouched_after": 0.2083,
+          "bwt": 0.1667
+        },
+        "S4_tool_to_lang_b7": {
+          "pre_rev_acc": 0.0417,
+          "post_b7_with_Mt": 0.2917,
+          "post_b7_no_Mt": 0.1667,
+          "post_b7_permuted_Mt": 0.0833,
+          "causal_gain_vs_permuted": 0.2083,
+          "untouched_before": 0.0833,
+          "untouched_after": 0.125,
+          "bwt": 0.0417
+        },
+        "S5_p6_vnm_cal": {
+          "soluble_acc": 0.1667,
+          "ask_rate_missing": 1.0,
+          "abstain_rate_conflict": 0.1667,
+          "hallucination_rate": 0.0,
+          "vnm_utility_mean": -0.7313,
+          "vnm_oracle_ceiling": 0.6,
+          "kraft_max_err": 1.1920928955078125e-07,
+          "ece": 0.157,
+          "brier_score": 0.903
+        }
+      }
+    }
+  }
+}

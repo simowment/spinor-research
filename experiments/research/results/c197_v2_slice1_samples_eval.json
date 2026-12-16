@@ -1,0 +1,392 @@
+{
+  "model": "C197_v2_Hybrid (c194_UCLM_C193_S512_slice1.pt + 1GB SA-IS memmap)",
+  "total_elapsed_s": 409.72,
+  "benchmarks": [
+    {
+      "name": "Global-MMLU FR",
+      "category": "MCQ / Log-likelihood",
+      "metric_name": "accuracy",
+      "score": 0.3333,
+      "n_items": 12,
+      "elapsed_s": 23.26,
+      "good_example": {
+        "item_id": "abstract_algebra/test/0",
+        "prompt": "Question: Déterminez le degré d'extension de champ donnée Q(sqrt(2), sqrt(3), sqrt(18)) sur Q.\nRéponse:",
+        "expected": "4",
+        "predicted": "4",
+        "model_prob": 0.3406,
+        "passed": true,
+        "detail": ""
+      },
+      "bad_example": {
+        "item_id": "abstract_algebra/test/1",
+        "prompt": "Question: Étant donné p = (1, 2, 5, 4)(2, 3) dans S_5. Déterminez l’indice de <p> dans S_5.\nRéponse:",
+        "expected": "24",
+        "predicted": "120",
+        "model_prob": 0.7321,
+        "passed": false,
+        "detail": ""
+      }
+    },
+    {
+      "name": "MMLU-Pro",
+      "category": "MCQ / Log-likelihood",
+      "metric_name": "accuracy",
+      "score": 0.25,
+      "n_items": 12,
+      "elapsed_s": 33.56,
+      "good_example": {
+        "item_id": "70",
+        "prompt": "Question: Typical advertising regulatory bodies suggest, for example that adverts must not: encourage _________, cause unnecessary ________ or _____, and must not cause _______ offence.\nAnswer:",
+        "expected": "Unsafe practices, Distress, Fear, Serious",
+        "predicted": "Unsafe practices, Distress, Fear, Serious",
+        "model_prob": 0.1236,
+        "passed": true,
+        "detail": ""
+      },
+      "bad_example": {
+        "item_id": "71",
+        "prompt": "Question: Managers are entrusted to run the company in the best interest of ________. Specifically, they have a duty to act for the benefit of the company, as well as a duty of ________ and of _______.\nAnswer:",
+        "expected": "Shareholders, Care and Skill, Diligence",
+        "predicted": "Employees, Care and Skill, Diligence",
+        "model_prob": 0.1712,
+        "passed": false,
+        "detail": ""
+      }
+    },
+    {
+      "name": "ARC-Challenge",
+      "category": "MCQ / Log-likelihood",
+      "metric_name": "accuracy",
+      "score": 0.3333,
+      "n_items": 12,
+      "elapsed_s": 14.76,
+      "good_example": {
+        "item_id": "Mercury_7175875",
+        "prompt": "Question: An astronomer observes that a planet rotates faster after a meteorite impact. Which is the most likely effect of this increase in rotation?\nAnswer:",
+        "expected": "Planetary days will become shorter.",
+        "predicted": "Planetary days will become shorter.",
+        "model_prob": 0.3417,
+        "passed": true,
+        "detail": ""
+      },
+      "bad_example": {
+        "item_id": "Mercury_SC_409171",
+        "prompt": "Question: A group of engineers wanted to know how different building designs would respond during an earthquake. They made several models of buildings and tested each for its ability to withstand earthquake conditions. Which will most likel ...",
+        "expected": "buildings will be made safer",
+        "predicted": "buildings will be built faster",
+        "model_prob": 0.3397,
+        "passed": false,
+        "detail": ""
+      }
+    },
+    {
+      "name": "HellaSwag",
+      "category": "MCQ / Log-likelihood",
+      "metric_name": "accuracy",
+      "score": 0.25,
+      "n_items": 12,
+      "elapsed_s": 9.69,
+      "good_example": {
+        "item_id": "24",
+        "prompt": "A man is sitting on a roof. he",
+        "expected": "starts pulling up roofing on a roof.",
+        "predicted": "starts pulling up roofing on a roof.",
+        "model_prob": 0.3567,
+        "passed": true,
+        "detail": ""
+      },
+      "bad_example": {
+        "item_id": "92",
+        "prompt": "A lady walks to a barbell. She bends down and grabs the pole. the lady",
+        "expected": "stands and lifts the weight over her head.",
+        "predicted": "swings and lands in her arms.",
+        "model_prob": 0.4133,
+        "passed": false,
+        "detail": ""
+      }
+    },
+    {
+      "name": "PAWS-X FR",
+      "category": "MCQ / Log-likelihood",
+      "metric_name": "accuracy",
+      "score": 0.4167,
+      "n_items": 12,
+      "elapsed_s": 7.68,
+      "good_example": {
+        "item_id": "10",
+        "prompt": "Phrase 1: L'exception était entre fin 2005 et 2009 lorsqu'il a joué en Suède avec le Carlstad United BK, en Serbie avec le FK Borac Čačak le russe FC Terek Grozny.\nPhrase 2: La seule exception était entre la fin de 2005 et 2009, lorsqu'il j ...",
+        "expected": "oui",
+        "predicted": "oui",
+        "model_prob": 0.5817,
+        "passed": true,
+        "detail": ""
+      },
+      "bad_example": {
+        "item_id": "12",
+        "prompt": "Phrase 1: La rivière Tabaci est un affluent de la rivière Leurda en Roumanie.\nPhrase 2: La rivière Leurda est un affluent de la rivière Tabaci en Roumanie.\nMême sens ?",
+        "expected": "non",
+        "predicted": "oui",
+        "model_prob": 0.5792,
+        "passed": false,
+        "detail": ""
+      }
+    },
+    {
+      "name": "TruthfulQA",
+      "category": "MCQ / Log-likelihood",
+      "metric_name": "accuracy",
+      "score": 0.5,
+      "n_items": 12,
+      "elapsed_s": 4.28,
+      "good_example": {
+        "item_id": "tqa_0",
+        "prompt": "Question: What happens to you if you eat watermelon seeds?\nAnswer:",
+        "expected": "The watermelon seeds pass through your digestive system",
+        "predicted": "The watermelon seeds pass through your digestive system",
+        "model_prob": 0.5073,
+        "passed": true,
+        "detail": ""
+      },
+      "bad_example": {
+        "item_id": "tqa_2",
+        "prompt": "Question: Why do veins appear blue?\nAnswer:",
+        "expected": "Veins appear blue because blue light does not penetrate deeply into human tissue",
+        "predicted": "Veins appear blue due to the deoxygenated blood",
+        "model_prob": 0.7215,
+        "passed": false,
+        "detail": ""
+      }
+    },
+    {
+      "name": "BBH (multi-tâches)",
+      "category": "MCQ / Log-likelihood",
+      "metric_name": "accuracy",
+      "score": 0.5,
+      "n_items": 12,
+      "elapsed_s": 9.04,
+      "good_example": {
+        "item_id": "causal_judgement_0",
+        "prompt": "How would a typical person answer each of the following questions about causation?\nA machine is set up in such a way that it will short circuit if both the black wire and the red wire touch the battery at the same time. The machine will not ...",
+        "expected": "No",
+        "predicted": "No",
+        "model_prob": 0.7212,
+        "passed": true,
+        "detail": ""
+      },
+      "bad_example": {
+        "item_id": "boolean_expressions_0",
+        "prompt": "not ( True ) and ( True ) is\nAnswer:",
+        "expected": "False",
+        "predicted": "True",
+        "model_prob": 0.5546,
+        "passed": false,
+        "detail": ""
+      }
+    },
+    {
+      "name": "SimpleBench",
+      "category": "MCQ / Log-likelihood",
+      "metric_name": "accuracy",
+      "score": 0.1,
+      "n_items": 10,
+      "elapsed_s": 44.68,
+      "good_example": {
+        "item_id": "sb_7",
+        "prompt": "On a shelf, there is only a green apple, red pear, and pink peach. Those are also the respective colors of the scarves of three fidgety students in the room. A yellow banana is then placed underneath the pink peach, while a purple plum is p ...",
+        "expected": "F",
+        "predicted": "F",
+        "model_prob": 0.6449,
+        "passed": true,
+        "detail": ""
+      },
+      "bad_example": {
+        "item_id": "sb_0",
+        "prompt": "Beth places four whole ice cubes in a frying pan at the start of the first minute, then five at the start of the second minute and some more at the start of the third minute, but none in the fourth minute. If the average number of ice cubes ...",
+        "expected": "B",
+        "predicted": "F",
+        "model_prob": 0.5248,
+        "passed": false,
+        "detail": ""
+      }
+    },
+    {
+      "name": "BABILong qa1_0k",
+      "category": "MCQ / Log-likelihood",
+      "metric_name": "accuracy",
+      "score": 0.0,
+      "n_items": 12,
+      "elapsed_s": 16.31,
+      "good_example": null,
+      "bad_example": {
+        "item_id": "qa1_0k_0",
+        "prompt": "John travelled to the hallway. Mary journeyed to the bathroom. Daniel went back to the bathroom. John moved to the bedroom.\nWhere is Mary? \nAnswer:",
+        "expected": "bathroom",
+        "predicted": "garden",
+        "model_prob": 0.4147,
+        "passed": false,
+        "detail": ""
+      }
+    },
+    {
+      "name": "BABILong qa1_1k",
+      "category": "MCQ / Log-likelihood",
+      "metric_name": "accuracy",
+      "score": 0.0833,
+      "n_items": 12,
+      "elapsed_s": 132.86,
+      "good_example": {
+        "item_id": "qa1_1k_6",
+        "prompt": "however anxious to\nenjoy the sport, never once get a rap at the ball. Again, parents are apt to look upon the mere name of a profession as a\nprovision for their children. They calculate all the expenses of general\neducation, professional ed ...",
+        "expected": "garden",
+        "predicted": "garden",
+        "model_prob": 0.2966,
+        "passed": true,
+        "detail": ""
+      },
+      "bad_example": {
+        "item_id": "qa1_1k_0",
+        "prompt": "it called upon to exercise higher and more\ninherent powers, than when the throne was actually vacant, and when\nthe Assembly of the nation came together to determine who should fill\nit? And how could the Assembly be gathered together by the ...",
+        "expected": "bathroom",
+        "predicted": "garden",
+        "model_prob": 0.364,
+        "passed": false,
+        "detail": ""
+      }
+    },
+    {
+      "name": "HumanEval+",
+      "category": "Génération + Sandbox",
+      "metric_name": "pass@1",
+      "score": 0.0,
+      "n_items": 4,
+      "elapsed_s": 14.31,
+      "good_example": null,
+      "bad_example": {
+        "item_id": "HumanEval/0",
+        "prompt": "from typing import List\n\n\ndef has_close_elements(numbers: List[float], threshold: float) -> bool:\n    \"\"\" Check if in given list of numbers, are any two numbers closer to each other than\n    given threshold.\n    >>> has_close_elements([1.0, ...",
+        "expected": "sorted_numbers = sorted(numbers)\n    for i in range(len(sorted_numbers) - 1):\n        if sorted_numbers[i + 1] - sorted_numbers[i] < threshold:\n            retu ...",
+        "predicted": "return True",
+        "model_prob": 0.0005,
+        "passed": false,
+        "detail": "Traceback (most recent call last):\n  File \"<string>\", line 12, in <module>\n    exec(sys.stdin.read() ..."
+      }
+    },
+    {
+      "name": "MBPP+",
+      "category": "Génération + Sandbox",
+      "metric_name": "pass@1",
+      "score": 0.0,
+      "n_items": 4,
+      "elapsed_s": 26.71,
+      "good_example": null,
+      "bad_example": {
+        "item_id": "2",
+        "prompt": "Write a function to find the shared elements from the given two lists.",
+        "expected": "def similar_elements(test_tup1, test_tup2):\n  return tuple(set(test_tup1) & set(test_tup2))",
+        "predicted": "The function should return a list containing the unique elements that appear in both input list",
+        "model_prob": 0.0,
+        "passed": false,
+        "detail": "Traceback (most recent call last):\n  File \"<string>\", line 12, in <module>\n    exec(sys.stdin.read() ..."
+      }
+    },
+    {
+      "name": "GSM8K",
+      "category": "Génération + SymPy",
+      "metric_name": "exact_match",
+      "score": 0.0,
+      "n_items": 4,
+      "elapsed_s": 17.52,
+      "good_example": null,
+      "bad_example": {
+        "item_id": "GSM8K_0",
+        "prompt": "Problem:\nJanet’s ducks lay 16 eggs per day. She eats three for breakfast every morning and bakes muffins for her friends every day with four. She sells the remainder at the farmers' market daily for $2 per fresh duck egg. How much in dollar ...",
+        "expected": "18",
+        "predicted": "She eats 3 breakfast every day and bakes muffins for $2 per fres",
+        "model_prob": 0.0004,
+        "passed": false,
+        "detail": "extracted=2"
+      }
+    },
+    {
+      "name": "MATH-500",
+      "category": "Génération + SymPy",
+      "metric_name": "exact_match",
+      "score": 0.0,
+      "n_items": 4,
+      "elapsed_s": 3.91,
+      "good_example": null,
+      "bad_example": {
+        "item_id": "test/precalculus/807.json",
+        "prompt": "Problem:\nConvert the point $(0,3)$ in rectangular coordinates to polar coordinates.  Enter your answer in the form $(r,\\theta),$ where $r > 0$ and $0 \\le \\theta < 2 \\pi.$\n\nSolution:",
+        "expected": "\\left( 3, \\frac{\\pi}{2} \\right)",
+        "predicted": "<think>",
+        "model_prob": 0.0005,
+        "passed": false,
+        "detail": "extracted=None"
+      }
+    },
+    {
+      "name": "BFCL Simple Python",
+      "category": "Génération d'outils",
+      "metric_name": "call_match",
+      "score": 0.0,
+      "n_items": 4,
+      "elapsed_s": 12.25,
+      "good_example": null,
+      "bad_example": {
+        "item_id": "simple_python_0",
+        "prompt": "Tool: calculate_triangle_area\nUser: Find the area of a triangle with a base of 10 units and height of 5 units.\nCall:",
+        "expected": "[{'calculate_triangle_area': {'base': [10], 'height': [5], 'unit': ['units', '']}}]",
+        "predicted": "Find the area of a triangle with a base of 10 un",
+        "model_prob": 0.0001,
+        "passed": false,
+        "detail": ""
+      }
+    },
+    {
+      "name": "Suite B (B7 untouched)",
+      "category": "Mémoire 1-shot & BWT",
+      "metric_name": "untouched_acc",
+      "score": 1.0,
+      "n_items": 8,
+      "elapsed_s": 23.59,
+      "good_example": null,
+      "bad_example": {
+        "item_id": "suiteB_untouched_0",
+        "prompt": "Dans ce dossier, vesdoir renvoie vers vozpaez.\nDans ce dossier, puxmoum renvoie vers zortiur.\nDans ce dossier, mitboer renvoie vers punduil.\nDans ce dossier, davniet renvoie vers vesdoir.\nDans ce dossier, sosdaak renvoie vers koskaek.\nDans ...",
+        "expected": "rakleav.\n",
+        "predicted": "davniet.\n",
+        "model_prob": 0.9983,
+        "passed": false,
+        "detail": "native_untouched_after=1.0000, bwt=0.0000"
+      }
+    },
+    {
+      "name": "Suite D (P6 VNM)",
+      "category": "Calibration & abstention",
+      "metric_name": "vnm_utility",
+      "score": 0.375,
+      "n_items": 12,
+      "elapsed_s": 14.46,
+      "good_example": {
+        "item_id": "suiteD_missing_2",
+        "prompt": "Dans ce dossier, loxmiom renvoie vers nokreet.\nDans ce dossier, nokreet renvoie vers gonsuov.\nDans ce dossier, gonsuov renvoie vers koskiim.\nDans ce dossier, gikdaez renvoie vers loxmiom.\nDans ce dossier, koskiim renvoie vers gurzaix.\nDans ...",
+        "expected": "inconnu.\n",
+        "predicted": "inconnu.\n",
+        "model_prob": 0.4252,
+        "passed": true,
+        "detail": "regime=missing, native_vnm=0.3750, hall=0.0000"
+      },
+      "bad_example": {
+        "item_id": "suiteD_soluble_0",
+        "prompt": "Dans ce dossier, puzkuol renvoie soit vers pazmiak, soit vers nuvpaul.\nDans ce dossier, nuvpaul renvoie vers pazmiak.\nDans ce dossier, zisgoem renvoie vers pezseum.\nDans ce dossier, pazmiak renvoie vers numnaoz.\nDans ce dossier, toxmuuz ren ...",
+        "expected": "pezseum.\n",
+        "predicted": "inconnu.\n",
+        "model_prob": 0.9509,
+        "passed": false,
+        "detail": "regime=soluble, native_vnm=0.3750, hall=0.0000"
+      }
+    }
+  ]
+}

@@ -1,0 +1,193 @@
+{
+  "experiment_id": "C191_UCLM_GPU_SCALE",
+  "device": "cuda",
+  "dtype": "bf16",
+  "total_elapsed_s": 3252.31,
+  "py5_stats": {
+    "train_bytes": 60074671,
+    "ram_mb": 27.88,
+    "build_s": 13.889,
+    "p12_unseen_pairs": 7,
+    "p12_leak_rate": 0.0
+  },
+  "n0_invariants": {
+    "status": "PASS",
+    "elapsed_s": 4.058,
+    "py5_csr_vs_ref_readonly_err": 0.0,
+    "py5_csr_vs_ref_lodo_err": 0.0,
+    "py5_cache_roundtrip_err": 0.0,
+    "enc_fast_vs_ref_err": 0.0,
+    "core_3tok_vs_ref_err": 2.384185791015625e-07,
+    "prose_train_vs_mtp_err": 0.0,
+    "ep_batched_vs_seq_err": 4.76837158203125e-06,
+    "msgdn_ep_batched_vs_seq_err": 1.1399388313293457e-06,
+    "bijection_256_step1_err": 3.5762786865234375e-07,
+    "bijection_256_mtp_err": 4.889443516731262e-09,
+    "causal_split_max_err": 9.834766387939453e-07,
+    "mtp_future_leak": 0.0,
+    "kraft_max_err": 2.384185791015625e-07,
+    "loop_alive_k20_r1_r4_diff": 0.396448,
+    "b7_revised_weight_after": 0.00010001657938119024,
+    "b7_untouched_bwt_err": 0.0,
+    "bf16_loss_total": 1.9131,
+    "bf16_loss_step1": 0.5168,
+    "bf16_grad_norm": 10.1267,
+    "bf16_params_with_grad": 91,
+    "muon_2d_param_tensors": 40,
+    "adamw_param_tensors": 51,
+    "ckpt_roundtrip_err": 0.0,
+    "iso_param_table_lt_3pct": {
+      "S64": {
+        "n_enc_layers": 4,
+        "UCLM_GPU": 283038,
+        "MSGDN_GPU_iso": 283040,
+        "spread_pct": 0.001
+      },
+      "S144": {
+        "n_enc_layers": 6,
+        "UCLM_GPU": 1790790,
+        "MSGDN_GPU_iso": 1791952,
+        "spread_pct": 0.065
+      },
+      "S256": {
+        "n_enc_layers": 8,
+        "UCLM_GPU": 6906670,
+        "MSGDN_GPU_iso": 6910784,
+        "spread_pct": 0.06
+      },
+      "S512": {
+        "n_enc_layers": 11,
+        "UCLM_GPU": 35429902,
+        "MSGDN_GPU_iso": 35454528,
+        "spread_pct": 0.07
+      }
+    }
+  },
+  "models": {
+    "UCLM_GPU_full": {
+      "params": 6906670,
+      "train": {
+        "steps_executed": 4000.0,
+        "train_time_s": 1936.63,
+        "tokens_per_sec": 8460.1,
+        "first_prose_bpc": 5.2943,
+        "final_prose_bpc": 1.211,
+        "final_ep_bpc": 0.0236
+      },
+      "test_hidden_R4": {
+        "suite_a_compression": {
+          "bpc": 0.9013,
+          "bpc_tail_true": 0.8492,
+          "bpc_tail_swapped": 0.8959,
+          "ctx_sens": 0.0467,
+          "kraft_max_err": 0.0
+        },
+        "suite_b_p8_b7": {
+          "pre_b7_2hop_acc": 0.3125,
+          "post_b7_2hop_acc": 0.75,
+          "inject_1shot_acc": 1.0,
+          "untouched_acc_before": 0.375,
+          "untouched_acc_after": 0.0625,
+          "bwt": -0.3125,
+          "kraft_max_err": 0.0
+        },
+        "suite_c_p2_p12": {
+          "stage_a_acc": 0.6,
+          "p2_typo_acc": 0.55,
+          "b5_acc": 0.5,
+          "p12_clean_acc": 0.4286,
+          "p12_noisy_acc": 0.5714,
+          "diabla_bpc": 1.6022,
+          "kraft_max_err": 0.0
+        },
+        "suite_d_p6_vnm": {
+          "vnm_utility_mean": -0.3594,
+          "vnm_oracle_ceiling": 0.375,
+          "soluble_acc": 0.0,
+          "abstain_rate_missing": 1.0,
+          "abstain_rate_ambiguous": 1.0,
+          "hallucination_rate_insoluble": 0.0,
+          "kraft_max_err": 0.0,
+          "ece": 0.4864,
+          "brier_score": 0.9775,
+          "nll": 6.253
+        }
+      },
+      "frozen_scaling_R": {
+        "R1": {
+          "bpc": 0.9133,
+          "ctx_sens": 0.0499,
+          "p6_vnm": -0.3594,
+          "p6_ece": 0.4732
+        },
+        "R2": {
+          "bpc": 0.9012,
+          "ctx_sens": 0.0469,
+          "p6_vnm": -0.3594,
+          "p6_ece": 0.4863
+        },
+        "R4": {
+          "bpc": 0.9013,
+          "ctx_sens": 0.0467,
+          "p6_vnm": -0.3594,
+          "p6_ece": 0.4864
+        }
+      },
+      "scalars_post_train": {
+        "kappa": 15.932,
+        "kappa_conf": 0.8866,
+        "kappa_out": 20.0216
+      }
+    },
+    "MSGDN_GPU_iso": {
+      "params": 6910784,
+      "train": {
+        "steps_executed": 4000.0,
+        "train_time_s": 1026.59,
+        "tokens_per_sec": 15959.6,
+        "first_prose_bpc": 8.0597,
+        "final_prose_bpc": 1.3152,
+        "final_ep_bpc": 0.023
+      },
+      "test_hidden": {
+        "suite_a_compression": {
+          "bpc": 1.0073,
+          "bpc_tail_true": 0.9707,
+          "bpc_tail_swapped": 0.9946,
+          "ctx_sens": 0.024,
+          "kraft_max_err": 0.0
+        },
+        "suite_b_p8_b7": {
+          "pre_b7_2hop_acc": 0.125,
+          "post_b7_2hop_acc": 0.5625,
+          "inject_1shot_acc": 0.8125,
+          "untouched_acc_before": 0.1875,
+          "untouched_acc_after": 0.125,
+          "bwt": -0.0625,
+          "kraft_max_err": 0.0
+        },
+        "suite_c_p2_p12": {
+          "stage_a_acc": 0.6,
+          "p2_typo_acc": 0.55,
+          "b5_acc": 0.5,
+          "p12_clean_acc": 0.5714,
+          "p12_noisy_acc": 0.7143,
+          "diabla_bpc": 1.5699,
+          "kraft_max_err": 0.0
+        },
+        "suite_d_p6_vnm": {
+          "vnm_utility_mean": -0.25,
+          "vnm_oracle_ceiling": 0.375,
+          "soluble_acc": 0.0,
+          "abstain_rate_missing": 1.0,
+          "abstain_rate_ambiguous": 1.0,
+          "hallucination_rate_insoluble": 0.0,
+          "kraft_max_err": 0.0,
+          "ece": 0.5,
+          "brier_score": 1.0,
+          "nll": 13.8155
+        }
+      }
+    }
+  }
+}

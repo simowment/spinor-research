@@ -1,0 +1,136 @@
+{
+  "benchmark_id": "C189_UCLM_P3_LANG_MEM_D1_HIDDEN",
+  "version": "1.0",
+  "protocol_contract": {
+    "protocol_class": "LangMemProtocol[StateT]",
+    "methods": [
+      "init_memory",
+      "ingest_context",
+      "score_bytes"
+    ],
+    "byte_vocab_size": 256,
+    "bos_byte": 256,
+    "window_len": 256,
+    "ctx_sens_span": "0..128 -> 192..256",
+    "vnm_utility": {
+      "u_correct": 1.0,
+      "c_err": 2.0,
+      "c_abst": 0.25
+    }
+  },
+  "corpus_splits": {
+    "train_path": "data/derived/oracle/train.txt",
+    "valid_path": "data/derived/oracle/valid.txt",
+    "val_byte_range": [
+      0,
+      100000
+    ],
+    "test_hidden_byte_range": [
+      100000,
+      200000
+    ],
+    "train_bytes_checked": 524288,
+    "diabla_windows_loaded": 8,
+    "p12_unseen_pairs_count": 10
+  },
+  "invariants": {
+    "corpus_window_overlap": 0,
+    "diabla_train_overlap": 0,
+    "p12_train_leak_rate": 0.0,
+    "episode_seed_overlap": 0,
+    "episode_fingerprint_overlap": 0,
+    "opaque_p6_split_overlap": 0,
+    "p6_soit_vers_parity_all_regimes": true,
+    "p6_missing_object_sink_b4_ratio": 0.5,
+    "p6_constant_passage_and_query_bytes": true,
+    "rope_preserves_b7_history": true,
+    "causal_ingest_equivalence_verified": true,
+    "equal_candidate_byte_len_p6": 9
+  },
+  "baselines_iso_params": {
+    "S64": {
+      "rope_params": 99264,
+      "msgdn_params": 101344,
+      "rel_diff_pct": 2.052
+    },
+    "S144": {
+      "rope_params": 453424,
+      "msgdn_params": 460384,
+      "rel_diff_pct": 1.512
+    },
+    "S256": {
+      "rope_params": 1379328,
+      "msgdn_params": 1395776,
+      "rel_diff_pct": 1.178
+    }
+  },
+  "smoke_results": {
+    "elapsed_sec": 3.346,
+    "oracle": {
+      "suite_a_bpc_16k": {
+        "bpc": 2.896383285522461,
+        "bpc_tail_true": 2.944552421569824,
+        "bpc_tail_swapped": 2.9610238075256348,
+        "ctx_sens": 0.016471385955810547,
+        "kraft_max_err": 1.7881393432617188e-07
+      },
+      "suite_b_p8_b7": {
+        "pre_b7_2hop_acc": 1.0,
+        "post_b7_2hop_acc": 1.0,
+        "inject_1shot_acc": 1.0,
+        "untouched_acc_before": 1.0,
+        "untouched_acc_after": 1.0,
+        "bwt": 0.0,
+        "kraft_max_err": 5.960464477539063e-08
+      },
+      "suite_d_p6_vnm": {
+        "vnm_utility_mean": 0.375,
+        "vnm_oracle_ceiling": 0.375,
+        "soluble_acc": 1.0,
+        "abstain_rate_missing": 1.0,
+        "abstain_rate_ambiguous": 1.0,
+        "hallucination_rate_insoluble": 0.0,
+        "kraft_max_err": 5.960464477539063e-08,
+        "ece": 0.0,
+        "brier_score": 0.0,
+        "nll": 0.0
+      }
+    },
+    "lodo_py5_16k": {
+      "suite_a_compression": {
+        "bpc": 2.896383285522461,
+        "bpc_tail_true": 2.944552421569824,
+        "bpc_tail_swapped": 2.9610238075256348,
+        "ctx_sens": 0.016471385955810547,
+        "kraft_max_err": 1.7881393432617188e-07
+      },
+      "suite_c_p2_p12": {
+        "stage_a_acc": 0.5,
+        "p2_typo_acc": 0.5,
+        "b5_acc": 0.5,
+        "p12_clean_acc": 0.5,
+        "p12_noisy_acc": 0.5,
+        "diabla_bpc": 3.750819206237793,
+        "kraft_max_err": 2.384185791015625e-07
+      }
+    },
+    "neural_smoke": {
+      "rope_S64": {
+        "params": 99264.0,
+        "train_step_bpc": 8.0629,
+        "grad_norm": 3.7374,
+        "val_bpc_untrained": 7.8375,
+        "p6_vnm_untrained": -0.25,
+        "kraft_max_err": 2.384185791015625e-07
+      },
+      "msgdn_S64": {
+        "params": 101344.0,
+        "train_step_bpc": 8.0207,
+        "grad_norm": 1.8691,
+        "val_bpc_untrained": 7.9799,
+        "p6_vnm_untrained": -0.25,
+        "kraft_max_err": 2.384185791015625e-07
+      }
+    }
+  }
+}

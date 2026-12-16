@@ -1,0 +1,36 @@
+{
+  "experiment_id": "C199_AGENT_SFT_GRPO_LOOROLL",
+  "device": "cuda",
+  "smoke_cpu": false,
+  "loaded_ckpt": true,
+  "s_width": 512,
+  "goal_overlap": 0,
+  "kraft_err_after": 2.4e-07,
+  "phase1_sft": {
+    "steps": 2000.0,
+    "first_bpc": 12.1098,
+    "final_bpc": 0.9254,
+    "agent_row_share": 0.6875,
+    "elapsed_s": 2066.803
+  },
+  "phase2_grpo_rlvr": {
+    "steps": 40.0,
+    "eval_pass1_before": 0.7692,
+    "eval_pass1_after": 0.6923,
+    "final_train_expected_r": 0.3809,
+    "peak_act_kb": 63173.1,
+    "elapsed_s": 132.045
+  },
+  "phase3_looroll_p6": {
+    "steps": 24.0,
+    "backward_calls": 0.0,
+    "vnm_before": -0.0156,
+    "vnm_after": -0.0156,
+    "soluble_after": 0.375,
+    "hallucination_after": 0.0,
+    "soluble_before": 0.375,
+    "hallucination_before": 0.0,
+    "elapsed_s": 395.7
+  },
+  "total_elapsed_s": 2607.935
+}

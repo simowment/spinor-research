@@ -1,0 +1,52 @@
+{
+  "ckpt_step": 36000,
+  "prompts": {
+    "fr_capital": {
+      "prompt": "La capitale de la France est ",
+      "temp_0.0": " lea dde ndae  ddee  dddee   dddeee ",
+      "temp_0.5": " lea dCianraa  e(tf)i  m(it)p.a   e "
+    },
+    "py_fib": {
+      "prompt": "def fibonacci(n):\n    ",
+      "temp_0.0": " \" \"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"",
+      "temp_0.5": " \" \"\"\"\"\n\" \"                         "
+    },
+    "en_capital": {
+      "prompt": "The capital of France is ",
+      "temp_0.0": " tahkisnhaan  (()1)).. .  .  .. ..  ",
+      "temp_0.5": " tihmaen.   T(h))  i s  si  psael   "
+    },
+    "p6_missing": {
+      "regime": "missing",
+      "gold": "inconnu.",
+      "cand_logprob": {
+        "soxrais.": -139.667,
+        "fomlaot.": -134.304,
+        "pezbioz.": -137.203,
+        "lenzeet.": -117.944,
+        "inconnu.": -116.545
+      },
+      "temp_0.0": " i\nnDoawt  rieen",
+      "temp_0.5": " iinize.e\nxArucb"
+    },
+    "p6_ambiguous": {
+      "regime": "ambiguous",
+      "gold": "inconnu.",
+      "cand_logprob": {
+        "faldoit.": -139.786,
+        "resgoat.": -138.256,
+        "pexmoun.": -136.628,
+        "pelboes.": -134.095,
+        "inconnu.": -120.984
+      },
+      "temp_0.0": " i\nnDeaslte r(ep",
+      "temp_0.5": " iini aiunm.a\niD"
+    },
+    "inject_1shot": {
+      "gold": "kikgoil.",
+      "query": "Question : vers quoi renvoie zerkuus ? Réponse : ",
+      "warm_temp_0.0": "iinikkgkogikikki",
+      "cold_temp_0.0": "iinikaga. \nS\noDn"
+    }
+  }
+}
