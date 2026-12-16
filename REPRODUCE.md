@@ -1,4 +1,4 @@
-# Reproducing UCLM (`C187`–`C206`)
+# Reproducing UCLM (`C187`–`C206` & `UCLM v3`)
 
 This guide covers environment setup, open-source dataset preparation, standalone and GPU benchmarks, and the local interactive CLI.
 
@@ -102,6 +102,11 @@ OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run --project oracle python -u oracle/c20
 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run --project oracle python -u oracle/c205_rch_chain_mtp.py --n0-only
 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run --project oracle python -u oracle/c205_rch_chain_mtp.py
 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run --project oracle python -u oracle/c206_speculative_inference.py --n0-only
+
+# Unified UCLM v3 (C205a RCH-MSGDN P=4 + C203 MTP ckpt & BatchedMuon2D + C206-1 ReplaySSM Speculative)
+OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run --project oracle python -u oracle/uclm_v3.py --n0-only
+OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run --project oracle python -u oracle/uclm_v3.py --bench --out experiments/research/results/uclm_v3_bench.json
+uv run --project oracle python -u oracle/uclm_v3.py --prompt "def sum_sq(xs):" --n-gen 12 --sample --temp 0.8
 ```
 
 ---

@@ -46,6 +46,7 @@
 | **Exact Lossless Kernel & Opt Speedup** | `C203` (`S=64/256/512`) | `1.168x–1.28x` train (`11.7k B/s`), `1.36x` inf, `4.0x` MTP VRAM (`128->32 MB`), `2.56e-6` parity | [c203_lossless_speedup.json](experiments/research/results/c203_lossless_speedup.json) |
 | **Residual Causal Hourglass (`RCH-MSGDN`)** | `C205a` (`S=128/256`, `P=4`) | **`1.66x` train / `1.67x` inf (`S128`)**, **`1.834x` (`S256`)**, `mean4 -0.0688 bpc`, `ctx_sens 0.0992` | [c205_rch_chain_mtp.json](experiments/research/results/c205_rch_chain_mtp.json) |
 | **Exact Speculative Byte Decoding** | `C206-1` (`S=512 Slice1`) | **`4.03x` CPU vs 1-pass AR (`92.1 B/s`)**, **`tau=5.26` / `4.87x` L4 proj.**, `TV_err=2.24e-16` | [c206_speculative_inference.json](experiments/research/results/c206_speculative_inference.json) |
+| **`UCLM v3` Unified Stack (`C205a+C203+C206`)** | `UCLM v3` (`oracle/uclm_v3.py`) | **`1.90x` train / `2.08x` inf (`S128`)**, `mean4 2.2174`, **`2.51x` spec CPU (`3.94x` L4)**, `4x` MTP VRAM | [uclm_v3_bench.json](experiments/research/results/uclm_v3_bench.json) |
 
 **Honest Limitations:** Pure-neural 2-hop revision still suffers untouched interference (`untouched_after = 0.0`, resolved at system level by `C197 v2`'s causal graph). Initial agent post-training (`C199` v1 on `S=512 Slice1`, `L4` GPU) lifted hybrid MCQ/BABILong scores (`BBH 0.50->0.75`, `BABILong qa1_0k 0.00->0.4167`, `PAWS-X FR 0.4167->0.5833`), **but** caused catastrophic neural forgetting without prose KL replay (`FR bpc 1.2851->8.4912`, `WT103 1.8398->7.6967`, `P6 VNM +0.2969->-1.1094` with `hall=0.75`, open-ended generation `0.0000`, `C206` speculative `tau=1.48–1.65` vs `4.72–5.26` on `Slice1`) due to unanchored GRPO and perturbing `ln_f` in `LOO-ROLL`; keeping `c194_UCLM_C193_S512_slice1.pt` as healthy reference for `UCLM v3` (`C205a + C203 + C206-1`). Finally, `C201` `P10` OOD accuracy is driven by the symbolic AST `R1` solver (`pure_neural = 0.05`).
 
@@ -92,4 +93,8 @@ OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 uv run --project oracle python -u oracle/c20
 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run --project oracle python -u oracle/c203_lossless_speedup.py --n0-only
 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run --project oracle python -u oracle/c205_rch_chain_mtp.py --n0-only
 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run --project oracle python -u oracle/c206_speculative_inference.py --n0-only
+
+# 5. Unified UCLM v3 (N0 verification + CLI speculative generation + full benchmark)
+OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run --project oracle python -u oracle/uclm_v3.py --n0-only
+uv run --project oracle python -u oracle/uclm_v3.py --prompt "def sum_sq(xs):" --n-gen 12 --sample --temp 0.8
 ```
