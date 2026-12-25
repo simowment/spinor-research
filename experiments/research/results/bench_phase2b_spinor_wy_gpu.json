@@ -1,0 +1,1174 @@
+{
+  "experiment_id": "PHASE2B_LOOPED_SPINOR_WY_GPU",
+  "meta": {
+    "gpu_name": "NVIDIA A100-SXM4-80GB",
+    "vram_gb": 79.25,
+    "triton_available": true,
+    "fla_available": true,
+    "smoke_cpu": false,
+    "seed": 0,
+    "seq_len": 4096,
+    "wall_s": 120.0,
+    "eff_tokens_per_step": 65536,
+    "micro_batch_size": 4,
+    "vocab_size": 8192,
+    "rare_vocab_ids": 1638,
+    "n_diabla_available": 801,
+    "gate5_gpu_skipped": true,
+    "eval_ema_skipped": true,
+    "uncompiled_evals_only": true,
+    "total_elapsed_s": 1278.77,
+    "complete": true
+  },
+  "arms": {
+    "A0_base_wy": {
+      "arm": "A0_base_wy",
+      "seq_len": 4096,
+      "smoke_cpu": false,
+      "n_params": 31319232,
+      "steps": 456,
+      "wall_s_excl_compile": 120.04,
+      "compile_s": 169.31,
+      "ms_per_step": 263.25,
+      "tok_per_s": 248949.6,
+      "tokens_seen": 29884416,
+      "peak_vram_mb": 4690.4,
+      "state_bytes_o1": 1196032,
+      "kv_bytes_at_seq_len": 0,
+      "last_loss": 3.5935,
+      "last_fp_loss": 0.0,
+      "emb_rms": 0.047131,
+      "s_logit": 1.0,
+      "eval_raw": {
+        "val_bpc_raw": 1.3581,
+        "bpc_early": 1.6231,
+        "bpc_late": 1.3554,
+        "delta_long": 0.2677,
+        "bpc_rare_top20": 1.6228,
+        "nats_rare_top20": 5.9725,
+        "n_rare_tok": 1619,
+        "bpc_struct_top80": 1.3488,
+        "nats_struct_top80": 3.5839,
+        "n_struct_tok": 63917,
+        "fp_loss_val": 0.0,
+        "glial": {},
+        "n_windows": 16,
+        "example_good": {
+          "bpc": 1.0715,
+          "prompt": "bjectif : le redressement productif et budgétaire de la France, avec trois grands principes d’action.\nLe premier, c’est le retour progressif",
+          "expected": " l’équilibre des comptes publics. Non pas pour je ne",
+          "predicted": " la’eur budg marchés,,\n seulement pour le le"
+        },
+        "example_bad": {
+          "bpc": 1.5962,
+          "prompt": " beauté, la culture, le ciné, le people et la sexo. Découvrez des astuces beauté et maquillage, des conseils, des news exclusives sur vos st",
+          "expected": " préférés. Les dernières infos mode à ne pas ra",
+          "predicted": ",érés,\n photos nouveautésos sur, la pas manquer"
+        }
+      },
+      "ttt_fk": {
+        "bpc_before_ttt": 1.3268,
+        "bpc_after_ttt": 1.2969,
+        "delta_bpc_ttt": -0.0299,
+        "max_kraft_err": 5.364418029785156e-07,
+        "n_windows": 6
+      },
+      "diabla_p2": {
+        "n_pairs": 120,
+        "note_comparison": "Comparer uniquement au A0_base_wy ré-exécuté sur ces mêmes paires (pas au 2.0356 historique sur 200 paires).",
+        "noisy_bpc": 1.82,
+        "norm_bpc": 1.7702,
+        "ood_glial": {},
+        "example_good": {
+          "bpc": 1.0193,
+          "noisy": "Mais ce n'est pas ce que je voulais dire",
+          "norm": "Mais ce n'est pas ce que je voulais dire.",
+          "predicted_top1": " de qui'est pas le qui vous suis."
+        },
+        "example_bad": {
+          "bpc": 12.6122,
+          "noisy": "Ok",
+          "norm": "Ok.",
+          "predicted_top1": "I"
+        }
+      },
+      "needle_4k": {
+        "n_windows": 16,
+        "with_ttt_fk": false,
+        "mean_nll_bits_with_needle": 28.7464,
+        "mean_nll_bits_wrong_needle": 28.7612,
+        "needle_4k_delta_nll_bits": 0.0148,
+        "exact_match_rate": 0.0,
+        "example_good": {
+          "rel_pos": 0.9,
+          "prompt": "...Code secret : fontaine = 5734. ... Quel est le code secret de fontaine ? Réponse :",
+          "expected": "5734",
+          "predicted": "@.-",
+          "nll_bits_with_needle": 29.2329,
+          "nll_bits_wrong_needle": 29.397,
+          "delta_nll_bits": 0.1641,
+          "exact_match": false
+        },
+        "example_bad": {
+          "rel_pos": 0.9,
+          "prompt": "...Code secret : marmotte = 8302. ... Quel est le code secret de marmotte ? Réponse :",
+          "expected": "8302",
+          "predicted": "<..",
+          "nll_bits_with_needle": 27.1091,
+          "nll_bits_wrong_needle": 27.0162,
+          "delta_nll_bits": -0.093,
+          "exact_match": false
+        }
+      },
+      "needle_4k_ttt_fk": null,
+      "w8a8": {
+        "n_windows": 8,
+        "bpb_base": 1.3777,
+        "w8a8_trunk_delta_bpb": 0.0041,
+        "w8a8_trunk_ptok_delta_bpb": 0.0003,
+        "w8a8_full_delta_bpb": 0.0042,
+        "groups": {
+          "manifold": {
+            "count": 49.0,
+            "max_abs": 8.6212,
+            "max_outlier_ratio": 7.7816,
+            "min_sqnr_per_tensor_db": 35.0506,
+            "min_sqnr_per_token_db": 41.4523
+          },
+          "w_o": {
+            "count": 8.0,
+            "max_abs": 101.3799,
+            "max_outlier_ratio": 96.5489,
+            "min_sqnr_per_tensor_db": 14.567,
+            "min_sqnr_per_token_db": 29.307
+          },
+          "ff_down": {
+            "count": 8.0,
+            "max_abs": 142.0,
+            "max_outlier_ratio": 125.6489,
+            "min_sqnr_per_tensor_db": 12.4705,
+            "min_sqnr_per_token_db": 27.5676
+          }
+        },
+        "attn_o_proj": {}
+      },
+      "probe_mlp": {
+        "probe_mlp_gain": -0.0263,
+        "bpc_lin": 1.3776,
+        "bpc_mlp": 1.4039,
+        "n_train_windows": 16,
+        "n_val_windows": 8,
+        "steps": 50
+      },
+      "generations": {
+        "mean_d4": 0.9795,
+        "samples": {
+          "A_sky": {
+            "prompt": "Pourquoi le ciel est-il bleu en plein jour ? En physique, ",
+            "output": "<<\n“bien à part, les deux sont des premiers morts de l’année.\n\"Nous devons être les plus pauvres, et c’est très difficile de vivre de temps à autre chose que nous cherchons à être plus un que l’on ne peut s’y retrouver. Nous sommes",
+            "d4": 1.0
+          },
+          "A_long": {
+            "prompt": "Au début du vingtième siècle, les chercheurs européens ont découvert que ",
+            "output": "omis d’eau chaude.\nUne étude de la FAO a été lancée en 1974 par les autorités de la FAO, qui a vu ses enquêteurs sur la situation de la MNT.\nLe 8 avril 2005, le Secrétaire général a expliqué que le programme de l",
+            "d4": 0.9672
+          },
+          "F_ignorance": {
+            "prompt": "Selon le traité inconnu du flurblop de Martinez publié en 1842, ",
+            "output": "@baddam et dans une salle de fer.\nIl est le plus grand des années 1950 pour les cultures européennes qui réalisent la ville de Damas. Dans son histoire, il a fallu des années de catastrophes et de juifs et de nombreux villages de la ville.\nLa",
+            "d4": 1.0
+          },
+          "H_typos": {
+            "prompt": "Pk le ciel é bleu kan il fé bo é ke le soleil brille ? ",
+            "output": "^\nLe père de Grotte de Sophie\n1. Si l'on a affaire à un ami, c'est l'analyse de l'analyse de l'ordre. Et c'est pas beau ! Et en plus, si on ne manque pas de dire, on pourrait dire que c",
+            "d4": 0.9508
+          }
+        }
+      },
+      "loop_diagnostics": null
+    },
+    "A1_spinor_k1": {
+      "arm": "A1_spinor_k1",
+      "seq_len": 4096,
+      "smoke_cpu": false,
+      "n_params": 31344897,
+      "steps": 421,
+      "wall_s_excl_compile": 120.22,
+      "compile_s": 19.98,
+      "ms_per_step": 285.56,
+      "tok_per_s": 229499.2,
+      "tokens_seen": 27590656,
+      "peak_vram_mb": 4733.5,
+      "state_bytes_o1": 1204224,
+      "kv_bytes_at_seq_len": 0,
+      "last_loss": 3.7716,
+      "last_fp_loss": 0.0,
+      "emb_rms": 0.046204,
+      "s_logit": 1.2374,
+      "eval_raw": {
+        "val_bpc_raw": 1.4041,
+        "bpc_early": 1.6129,
+        "bpc_late": 1.4053,
+        "delta_long": 0.2076,
+        "bpc_rare_top20": 1.7008,
+        "nats_rare_top20": 6.2594,
+        "n_rare_tok": 1619,
+        "bpc_struct_top80": 1.3937,
+        "nats_struct_top80": 3.7032,
+        "n_struct_tok": 63917,
+        "fp_loss_val": 1.54709,
+        "glial": {
+          "burn_in": 64.0,
+          "n_tokens": 64512.0,
+          "err_rate": 0.7025,
+          "auroc_entropy": 0.8263,
+          "auroc_tau_fast": 0.5878,
+          "auroc_tau_glia": 0.5717,
+          "auroc_entropy_plus_glia": 0.7748,
+          "mean_tau_fast": 1.2423,
+          "mean_tau_glia": 0.0246
+        },
+        "n_windows": 16,
+        "example_good": {
+          "bpc": 1.1043,
+          "prompt": "bjectif : le redressement productif et budgétaire de la France, avec trois grands principes d’action.\nLe premier, c’est le retour progressif",
+          "expected": " l’équilibre des comptes publics. Non pas pour je ne",
+          "predicted": " la’égard entre ressources,.\n, pour le suis"
+        },
+        "example_bad": {
+          "bpc": 1.6611,
+          "prompt": " beauté, la culture, le ciné, le people et la sexo. Découvrez des astuces beauté et maquillage, des conseils, des news exclusives sur vos st",
+          "expected": " préférés. Les dernières infos mode à ne pas ra",
+          "predicted": ",érés,\n photos nouvellesos sont et la pas manquer"
+        }
+      },
+      "ttt_fk": {
+        "bpc_before_ttt": 1.3733,
+        "bpc_after_ttt": 1.3368,
+        "delta_bpc_ttt": -0.0364,
+        "max_kraft_err": 5.960464477539062e-07,
+        "n_windows": 6
+      },
+      "diabla_p2": {
+        "n_pairs": 120,
+        "note_comparison": "Comparer uniquement au A0_base_wy ré-exécuté sur ces mêmes paires (pas au 2.0356 historique sur 200 paires).",
+        "noisy_bpc": 1.6635,
+        "norm_bpc": 1.5972,
+        "ood_glial": {
+          "auroc_entropy_ood": 0.5322,
+          "auroc_tau_glia_ood": 0.5291,
+          "auroc_entropy_plus_glia_ood": 0.5415,
+          "auroc_entropy_noisy_vs_norm": 0.511,
+          "auroc_tau_glia_noisy_vs_norm": 0.4846,
+          "auroc_entropy_plus_glia_noisy_vs_norm": 0.4917
+        },
+        "example_good": {
+          "bpc": 0.8123,
+          "noisy": "Je vous remercie pour votre temps",
+          "norm": "Je vous remercie pour votre temps.",
+          "predicted_top1": " vous souhaitecie de votre avis"
+        },
+        "example_bad": {
+          "bpc": 7.6826,
+          "noisy": "Ok",
+          "norm": "Ok.",
+          "predicted_top1": "."
+        }
+      },
+      "needle_4k": {
+        "n_windows": 16,
+        "with_ttt_fk": false,
+        "mean_nll_bits_with_needle": 26.9586,
+        "mean_nll_bits_wrong_needle": 26.9276,
+        "needle_4k_delta_nll_bits": -0.031,
+        "exact_match_rate": 0.0,
+        "example_good": {
+          "rel_pos": 0.9,
+          "prompt": "...Code secret : marmotte = 8302. ... Quel est le code secret de marmotte ? Réponse :",
+          "expected": "8302",
+          "predicted": "@005",
+          "nll_bits_with_needle": 26.7636,
+          "nll_bits_wrong_needle": 26.8154,
+          "delta_nll_bits": 0.0517,
+          "exact_match": false
+        },
+        "example_bad": {
+          "rel_pos": 0.9,
+          "prompt": "...Code secret : orchidée = 2277. ... Quel est le code secret de orchidée ? Réponse :",
+          "expected": "2277",
+          "predicted": "�.7",
+          "nll_bits_with_needle": 23.077,
+          "nll_bits_wrong_needle": 22.8765,
+          "delta_nll_bits": -0.2005,
+          "exact_match": false
+        }
+      },
+      "needle_4k_ttt_fk": null,
+      "w8a8": {
+        "n_windows": 8,
+        "bpb_base": 1.4268,
+        "w8a8_trunk_delta_bpb": 0.0028,
+        "w8a8_trunk_ptok_delta_bpb": 0.0002,
+        "w8a8_full_delta_bpb": 0.0027,
+        "groups": {
+          "manifold": {
+            "count": 49.0,
+            "max_abs": 2.0,
+            "max_outlier_ratio": 2.0,
+            "min_sqnr_per_tensor_db": 46.8277,
+            "min_sqnr_per_token_db": 46.9529
+          },
+          "w_o": {
+            "count": 8.0,
+            "max_abs": 2.0,
+            "max_outlier_ratio": 2.8106,
+            "min_sqnr_per_tensor_db": 43.9053,
+            "min_sqnr_per_token_db": 44.1434
+          },
+          "ff_down": {
+            "count": 8.0,
+            "max_abs": 113.0,
+            "max_outlier_ratio": 118.0957,
+            "min_sqnr_per_tensor_db": 12.3923,
+            "min_sqnr_per_token_db": 28.3208
+          }
+        },
+        "attn_o_proj": {}
+      },
+      "probe_mlp": {
+        "probe_mlp_gain": -0.0277,
+        "bpc_lin": 1.4268,
+        "bpc_mlp": 1.4545,
+        "n_train_windows": 16,
+        "n_val_windows": 8,
+        "steps": 50
+      },
+      "generations": {
+        "mean_d4": 0.9959,
+        "samples": {
+          "A_sky": {
+            "prompt": "Pourquoi le ciel est-il bleu en plein jour ? En physique, ",
+            "output": "→\nLe Togo est le plus grand plaisir de vous aider à prendre des informations. En effet, l’un de nos jours nous permet de découvrir ce que nous avons des personnes qui nous mettent dans la vie, il y a aussi de bons plans. Les gens qui viennent, en plus, ont bes",
+            "d4": 1.0
+          },
+          "A_long": {
+            "prompt": "Au début du vingtième siècle, les chercheurs européens ont découvert que ",
+            "output": "@Bombardier, pour les téléphones mobiles, les employés du pays auront une invention de 5,5 millions de dollars.\nPourtant, ce sont les opérations de mise en oeuvre pour la Banque mondiale de Liliane, les États-Unis et les États-Unis qui sont principalement dans",
+            "d4": 0.9836
+          },
+          "F_ignorance": {
+            "prompt": "Selon le traité inconnu du flurblop de Martinez publié en 1842, ",
+            "output": "@mcamfa-brilly, un livre de la deuxième de l'année, le 16 février 1807, j'ai été arrêté.\nLa date du 22 août 1908 est à la hauteur du calendrier des interventions de M. M. Russo, qui sera imprimé",
+            "d4": 1.0
+          },
+          "H_typos": {
+            "prompt": "Pk le ciel é bleu kan il fé bo é ke le soleil brille ? ",
+            "output": "^^^\nGrande route de la gare de golf\nTexte de\nLe pont d'Olympique\nGuitariste de Chicago, il est bon de repartir avec de la selle de Waggins et de chatte.\nLe",
+            "d4": 1.0
+          }
+        }
+      },
+      "loop_diagnostics": null
+    },
+    "A2_loop_k3": {
+      "arm": "A2_loop_k3",
+      "seq_len": 4096,
+      "smoke_cpu": false,
+      "n_params": 31344897,
+      "steps": 261,
+      "wall_s_excl_compile": 120.26,
+      "compile_s": 8.72,
+      "ms_per_step": 460.78,
+      "tok_per_s": 142229.6,
+      "tokens_seen": 17104896,
+      "peak_vram_mb": 4781.5,
+      "state_bytes_o1": 3612672,
+      "kv_bytes_at_seq_len": 0,
+      "last_loss": 3.9365,
+      "last_fp_loss": 0.1113,
+      "emb_rms": 0.039196,
+      "s_logit": 1.163,
+      "eval_raw": {
+        "val_bpc_raw": 1.492,
+        "bpc_early": 1.7133,
+        "bpc_late": 1.4971,
+        "delta_long": 0.2162,
+        "bpc_rare_top20": 1.7824,
+        "nats_rare_top20": 6.5598,
+        "n_rare_tok": 1619,
+        "bpc_struct_top80": 1.4818,
+        "nats_struct_top80": 3.9372,
+        "n_struct_tok": 63917,
+        "fp_loss_val": 0.110403,
+        "glial": {
+          "burn_in": 64.0,
+          "n_tokens": 64512.0,
+          "err_rate": 0.7327,
+          "auroc_entropy": 0.8157,
+          "auroc_tau_fast": 0.4639,
+          "auroc_tau_glia": 0.4541,
+          "auroc_entropy_plus_glia": 0.7333,
+          "mean_tau_fast": 0.321,
+          "mean_tau_glia": 0.0331
+        },
+        "n_windows": 16,
+        "example_good": {
+          "bpc": 1.1673,
+          "prompt": "bjectif : le redressement productif et budgétaire de la France, avec trois grands principes d’action.\nLe premier, c’est le retour progressif",
+          "expected": " l’équilibre des comptes publics. Non pas pour je ne",
+          "predicted": " la’é de femmes.,\n seulement de la l"
+        },
+        "example_bad": {
+          "bpc": 1.7779,
+          "prompt": " beauté, la culture, le ciné, le people et la sexo. Découvrez des astuces beauté et maquillage, des conseils, des news exclusives sur vos st",
+          "expected": " préférés. Les dernières infos mode à ne pas ra",
+          "predicted": " etérés,\n chambres versionsos sont, l pas manquer"
+        }
+      },
+      "ttt_fk": {
+        "bpc_before_ttt": 1.4541,
+        "bpc_after_ttt": 1.4051,
+        "delta_bpc_ttt": -0.049,
+        "max_kraft_err": 5.960464477539062e-07,
+        "n_windows": 6
+      },
+      "diabla_p2": {
+        "n_pairs": 120,
+        "note_comparison": "Comparer uniquement au A0_base_wy ré-exécuté sur ces mêmes paires (pas au 2.0356 historique sur 200 paires).",
+        "noisy_bpc": 1.7257,
+        "norm_bpc": 1.6689,
+        "ood_glial": {
+          "auroc_entropy_ood": 0.5366,
+          "auroc_tau_glia_ood": 0.4679,
+          "auroc_entropy_plus_glia_ood": 0.506,
+          "auroc_entropy_noisy_vs_norm": 0.5066,
+          "auroc_tau_glia_noisy_vs_norm": 0.4706,
+          "auroc_entropy_plus_glia_noisy_vs_norm": 0.4861
+        },
+        "example_good": {
+          "bpc": 0.8243,
+          "noisy": "Mais ce n'est pas ce que je voulais dire",
+          "norm": "Mais ce n'est pas ce que je voulais dire.",
+          "predicted_top1": ", n’est pas le que je ne faire"
+        },
+        "example_bad": {
+          "bpc": 7.821,
+          "noisy": "Ok",
+          "norm": "Ok.",
+          "predicted_top1": "c"
+        }
+      },
+      "needle_4k": {
+        "n_windows": 16,
+        "with_ttt_fk": false,
+        "mean_nll_bits_with_needle": 29.7222,
+        "mean_nll_bits_wrong_needle": 29.7178,
+        "needle_4k_delta_nll_bits": -0.0045,
+        "exact_match_rate": 0.0,
+        "example_good": {
+          "rel_pos": 0.1,
+          "prompt": "...Code secret : horloge = 7039. ... Quel est le code secret de horloge ? Réponse :",
+          "expected": "7039",
+          "predicted": "@7.",
+          "nll_bits_with_needle": 35.0448,
+          "nll_bits_wrong_needle": 35.1148,
+          "delta_nll_bits": 0.0699,
+          "exact_match": false
+        },
+        "example_bad": {
+          "rel_pos": 0.1,
+          "prompt": "...Code secret : trèfle = 6458. ... Quel est le code secret de trèfle ? Réponse :",
+          "expected": "6458",
+          "predicted": "@.6",
+          "nll_bits_with_needle": 29.2877,
+          "nll_bits_wrong_needle": 29.2248,
+          "delta_nll_bits": -0.0629,
+          "exact_match": false
+        }
+      },
+      "needle_4k_ttt_fk": null,
+      "w8a8": {
+        "n_windows": 8,
+        "bpb_base": 1.5129,
+        "w8a8_trunk_delta_bpb": 0.0009,
+        "w8a8_trunk_ptok_delta_bpb": 0.0,
+        "w8a8_full_delta_bpb": 0.0009,
+        "groups": {
+          "manifold": {
+            "count": 49.0,
+            "max_abs": 2.0,
+            "max_outlier_ratio": 2.0,
+            "min_sqnr_per_tensor_db": 46.8413,
+            "min_sqnr_per_token_db": 46.9505
+          },
+          "w_o": {
+            "count": 8.0,
+            "max_abs": 2.0,
+            "max_outlier_ratio": 3.0516,
+            "min_sqnr_per_tensor_db": 43.1809,
+            "min_sqnr_per_token_db": 43.5564
+          },
+          "ff_down": {
+            "count": 8.0,
+            "max_abs": 75.0,
+            "max_outlier_ratio": 98.8718,
+            "min_sqnr_per_tensor_db": 14.0684,
+            "min_sqnr_per_token_db": 28.7375
+          }
+        },
+        "attn_o_proj": {}
+      },
+      "probe_mlp": {
+        "probe_mlp_gain": -0.0213,
+        "bpc_lin": 1.5129,
+        "bpc_mlp": 1.5342,
+        "n_train_windows": 16,
+        "n_val_windows": 8,
+        "steps": 50
+      },
+      "generations": {
+        "mean_d4": 0.9426,
+        "samples": {
+          "A_sky": {
+            "prompt": "Pourquoi le ciel est-il bleu en plein jour ? En physique, ",
+            "output": " el-, lui ou bien, ils sont plus courts dans les pays d'origine, les enfants de cette ville, de la ville. Mais je ne vois pas de moi pour que ces enfants font des enfants.\nQuels sont les efforts pour que ce soit, je peux me faire un endroit, mais",
+            "d4": 1.0
+          },
+          "A_long": {
+            "prompt": "Au début du vingtième siècle, les chercheurs européens ont découvert que ",
+            "output": "ostat, le Sierra de Saint-Paul II, l’un des plus belles fous de la prison, et des milliers de familles ont été écartés par des archers. Les partis politiques et les hommes ont été abandonnées pour le monde de leur vie et la présence de leurs anc",
+            "d4": 1.0
+          },
+          "F_ignorance": {
+            "prompt": "Selon le traité inconnu du flurblop de Martinez publié en 1842, ",
+            "output": "..\n[modifier | modifier le code]\n* * * ]\n|Revue||->|\n|2|\n|Belgique||2|\n|14|\n|\n|Le Sommet des Colorours - Copyright :\n|Coupe de M",
+            "d4": 0.9836
+          },
+          "H_typos": {
+            "prompt": "Pk le ciel é bleu kan il fé bo é ke le soleil brille ? ",
+            "output": "^^^^^^^^^^^^^\n-\nCe qui est le ballon de la vocation en mer (je l'allumini)\n-\nL'essor du XIXe siècle est-il vraiment à la soirée ?\n-\n-\n-\n-\n",
+            "d4": 0.7869
+          }
+        }
+      },
+      "loop_diagnostics": {
+        "k_sweep": {
+          "K=1": {
+            "val_bpc_raw": 1.6026,
+            "mean_r_k": 1.208182,
+            "fp_loss": 1.464433
+          },
+          "K=2": {
+            "val_bpc_raw": 1.5285,
+            "mean_r_k": 0.481374,
+            "fp_loss": 0.244843
+          },
+          "K=3": {
+            "val_bpc_raw": 1.5129,
+            "mean_r_k": 0.321633,
+            "fp_loss": 0.110637
+          },
+          "K=4": {
+            "val_bpc_raw": 1.5142,
+            "mean_r_k": 0.231075,
+            "fp_loss": 0.058496
+          },
+          "K=6": {
+            "val_bpc_raw": 1.5293,
+            "mean_r_k": 0.145073,
+            "fp_loss": 0.024861
+          }
+        },
+        "perm_bpc_clean_k3": 1.5129,
+        "perm_bpc_shuffled_h2": 3.1072,
+        "delta_bpc_perm": 1.5942,
+        "empirical_lyapunov_k2_to_k6": -0.3231,
+        "kick_dist_k3": 375.3795,
+        "kick_dist_k8": 169.6326
+      }
+    },
+    "B1_light23": {
+      "arm": "B1_light23",
+      "seq_len": 4096,
+      "smoke_cpu": false,
+      "n_params": 31756801,
+      "steps": 244,
+      "wall_s_excl_compile": 120.07,
+      "compile_s": 10.72,
+      "ms_per_step": 492.07,
+      "tok_per_s": 133183.9,
+      "tokens_seen": 15990784,
+      "peak_vram_mb": 6430.9,
+      "state_bytes_o1": 2408448,
+      "kv_bytes_at_seq_len": 0,
+      "last_loss": 4.0349,
+      "last_fp_loss": 0.0,
+      "emb_rms": 0.039745,
+      "s_logit": 1.2045,
+      "eval_raw": {
+        "val_bpc_raw": 1.4967,
+        "bpc_early": 1.719,
+        "bpc_late": 1.5012,
+        "delta_long": 0.2178,
+        "bpc_rare_top20": 1.8227,
+        "nats_rare_top20": 6.7079,
+        "n_rare_tok": 1619,
+        "bpc_struct_top80": 1.4853,
+        "nats_struct_top80": 3.9466,
+        "n_struct_tok": 63917,
+        "fp_loss_val": 1.477475,
+        "glial": {
+          "burn_in": 64.0,
+          "n_tokens": 64512.0,
+          "err_rate": 0.7311,
+          "auroc_entropy": 0.8188,
+          "auroc_tau_fast": 0.5987,
+          "auroc_tau_glia": 0.5861,
+          "auroc_entropy_plus_glia": 0.767,
+          "mean_tau_fast": 1.2133,
+          "mean_tau_glia": 0.0303
+        },
+        "n_windows": 16,
+        "example_good": {
+          "bpc": 1.1716,
+          "prompt": "bjectif : le redressement productif et budgétaire de la France, avec trois grands principes d’action.\nLe premier, c’est le retour progressif",
+          "expected": " l’équilibre des comptes publics. Non pas pour je ne",
+          "predicted": " la’école des droits de.\n seulement de la l"
+        },
+        "example_bad": {
+          "bpc": 1.7637,
+          "prompt": " beauté, la culture, le ciné, le people et la sexo. Découvrez des astuces beauté et maquillage, des conseils, des news exclusives sur vos st",
+          "expected": " préférés. Les dernières infos mode à ne pas ra",
+          "predicted": ",érés,\n jeux annéesos sont de laws manquer"
+        }
+      },
+      "ttt_fk": {
+        "bpc_before_ttt": 1.4602,
+        "bpc_after_ttt": 1.4115,
+        "delta_bpc_ttt": -0.0487,
+        "max_kraft_err": 5.960464477539062e-07,
+        "n_windows": 6
+      },
+      "diabla_p2": {
+        "n_pairs": 120,
+        "note_comparison": "Comparer uniquement au A0_base_wy ré-exécuté sur ces mêmes paires (pas au 2.0356 historique sur 200 paires).",
+        "noisy_bpc": 1.7394,
+        "norm_bpc": 1.688,
+        "ood_glial": {
+          "auroc_entropy_ood": 0.5409,
+          "auroc_tau_glia_ood": 0.5281,
+          "auroc_entropy_plus_glia_ood": 0.5457,
+          "auroc_entropy_noisy_vs_norm": 0.5055,
+          "auroc_tau_glia_noisy_vs_norm": 0.5033,
+          "auroc_entropy_plus_glia_noisy_vs_norm": 0.5039
+        },
+        "example_good": {
+          "bpc": 0.8813,
+          "noisy": "Mais ce n'est pas ce que je voulais dire",
+          "norm": "Mais ce n'est pas ce que je voulais dire.",
+          "predicted_top1": ", n’est pas le que l ne."
+        },
+        "example_bad": {
+          "bpc": 9.1952,
+          "noisy": "Ok",
+          "norm": "Ok.",
+          "predicted_top1": "."
+        }
+      },
+      "needle_4k": {
+        "n_windows": 16,
+        "with_ttt_fk": false,
+        "mean_nll_bits_with_needle": 28.8997,
+        "mean_nll_bits_wrong_needle": 28.9017,
+        "needle_4k_delta_nll_bits": 0.002,
+        "exact_match_rate": 0.0,
+        "example_good": {
+          "rel_pos": 0.9,
+          "prompt": "...Code secret : fontaine = 5734. ... Quel est le code secret de fontaine ? Réponse :",
+          "expected": "5734",
+          "predicted": "@00.",
+          "nll_bits_with_needle": 30.1386,
+          "nll_bits_wrong_needle": 30.2894,
+          "delta_nll_bits": 0.1507,
+          "exact_match": false
+        },
+        "example_bad": {
+          "rel_pos": 0.5,
+          "prompt": "...Code secret : sentier = 1654. ... Quel est le code secret de sentier ? Réponse :",
+          "expected": "1654",
+          "predicted": "@:.",
+          "nll_bits_with_needle": 23.4782,
+          "nll_bits_wrong_needle": 23.4001,
+          "delta_nll_bits": -0.0781,
+          "exact_match": false
+        }
+      },
+      "needle_4k_ttt_fk": {
+        "n_windows": 16,
+        "with_ttt_fk": true,
+        "mean_nll_bits_with_needle": 27.9369,
+        "mean_nll_bits_wrong_needle": 29.4838,
+        "needle_4k_delta_nll_bits": 1.5469,
+        "exact_match_rate": 0.0,
+        "example_good": {
+          "rel_pos": 0.9,
+          "prompt": "...Code secret : orchidée = 2277. ... Quel est le code secret de orchidée ? Réponse :",
+          "expected": "2277",
+          "predicted": "osc°7",
+          "nll_bits_with_needle": 22.2629,
+          "nll_bits_wrong_needle": 26.233,
+          "delta_nll_bits": 3.9701,
+          "exact_match": false
+        },
+        "example_bad": {
+          "rel_pos": 0.1,
+          "prompt": "...Code secret : horloge = 7039. ... Quel est le code secret de horloge ? Réponse :",
+          "expected": "7039",
+          "predicted": "@7/",
+          "nll_bits_with_needle": 35.2426,
+          "nll_bits_wrong_needle": 35.2726,
+          "delta_nll_bits": 0.03,
+          "exact_match": false
+        }
+      },
+      "w8a8": {
+        "n_windows": 8,
+        "bpb_base": 1.5163,
+        "w8a8_trunk_delta_bpb": 0.0008,
+        "w8a8_trunk_ptok_delta_bpb": 0.0001,
+        "w8a8_full_delta_bpb": 0.0009,
+        "groups": {
+          "manifold": {
+            "count": 97.0,
+            "max_abs": 2.0,
+            "max_outlier_ratio": 2.0,
+            "min_sqnr_per_tensor_db": 46.8384,
+            "min_sqnr_per_token_db": 46.953
+          },
+          "w_o": {
+            "count": 16.0,
+            "max_abs": 2.0,
+            "max_outlier_ratio": 3.268,
+            "min_sqnr_per_tensor_db": 42.3651,
+            "min_sqnr_per_token_db": 43.1281
+          },
+          "ff_down": {
+            "count": 16.0,
+            "max_abs": 56.25,
+            "max_outlier_ratio": 86.7644,
+            "min_sqnr_per_tensor_db": 14.9599,
+            "min_sqnr_per_token_db": 32.2425
+          }
+        },
+        "attn_o_proj": {}
+      },
+      "probe_mlp": {
+        "probe_mlp_gain": -0.0233,
+        "bpc_lin": 1.5163,
+        "bpc_mlp": 1.5395,
+        "n_train_windows": 16,
+        "n_val_windows": 8,
+        "steps": 50
+      },
+      "generations": {
+        "mean_d4": 1.0,
+        "samples": {
+          "A_sky": {
+            "prompt": "Pourquoi le ciel est-il bleu en plein jour ? En physique, ",
+            "output": "urnocalistique, le docteur s'est chanteur de l'école. C'est l'idée d'une part à l'âge de la seconde que j'ai l'impression de me parler, mais je pense qu'il me faut, qu'il n'a jamais",
+            "d4": 1.0
+          },
+          "A_long": {
+            "prompt": "Au début du vingtième siècle, les chercheurs européens ont découvert que ",
+            "output": "omisons qu’ils ont mis en avant le 22 septembre 2013.\nOn y trouve également des années de semaine et des années 1960, et il a été choisi pour eux, il n’y avait pas d’énormes textes, mais, à la suite des choses, de s’engager",
+            "d4": 1.0
+          },
+          "F_ignorance": {
+            "prompt": "Selon le traité inconnu du flurblop de Martinez publié en 1842, ",
+            "output": "rancheur de 18 ans, l'indépendance du groupe français, et l'influence de la frontière.\nVisite : Choisir la famille\nLe gouvernement de Taignon est le seul à prendre la charge des étudiants et des autres pays, au nom de la République, la Franc",
+            "d4": 1.0
+          },
+          "H_typos": {
+            "prompt": "Pk le ciel é bleu kan il fé bo é ke le soleil brille ? ",
+            "output": "@Bletsets add which from the upd in the the baby to sworld the ey offshop of bot twing its have you tox the the the my in the present as were be be be twer to",
+            "d4": 1.0
+          }
+        }
+      },
+      "loop_diagnostics": null
+    },
+    "B2_pure0": {
+      "arm": "B2_pure0",
+      "seq_len": 4096,
+      "smoke_cpu": false,
+      "n_params": 30783105,
+      "steps": 217,
+      "wall_s_excl_compile": 120.45,
+      "compile_s": 3.76,
+      "ms_per_step": 555.07,
+      "tok_per_s": 118068.3,
+      "tokens_seen": 14221312,
+      "peak_vram_mb": 6561.4,
+      "state_bytes_o1": 3010560,
+      "kv_bytes_at_seq_len": 0,
+      "last_loss": 4.2996,
+      "last_fp_loss": 0.0,
+      "emb_rms": 0.038408,
+      "s_logit": 1.1649,
+      "eval_raw": {
+        "val_bpc_raw": 1.5721,
+        "bpc_early": 1.8659,
+        "bpc_late": 1.5745,
+        "delta_long": 0.2914,
+        "bpc_rare_top20": 1.9404,
+        "nats_rare_top20": 7.1413,
+        "n_rare_tok": 1619,
+        "bpc_struct_top80": 1.5592,
+        "nats_struct_top80": 4.1429,
+        "n_struct_tok": 63917,
+        "fp_loss_val": 1.384502,
+        "glial": {
+          "burn_in": 64.0,
+          "n_tokens": 64512.0,
+          "err_rate": 0.7534,
+          "auroc_entropy": 0.8103,
+          "auroc_tau_fast": 0.5919,
+          "auroc_tau_glia": 0.5792,
+          "auroc_entropy_plus_glia": 0.758,
+          "mean_tau_fast": 1.1743,
+          "mean_tau_glia": 0.0332
+        },
+        "n_windows": 16,
+        "example_good": {
+          "bpc": 1.2328,
+          "prompt": "bjectif : le redressement productif et budgétaire de la France, avec trois grands principes d’action.\nLe premier, c’est le retour progressif",
+          "expected": " l’équilibre des comptes publics. Non pas pour je ne",
+          "predicted": " la’aide de États de,\n, de la ne"
+        },
+        "example_bad": {
+          "bpc": 1.8572,
+          "prompt": " beauté, la culture, le ciné, le people et la sexo. Découvrez des astuces beauté et maquillage, des conseils, des news exclusives sur vos st",
+          "expected": " préférés. Les dernières infos mode à ne pas ra",
+          "predicted": ",érés,\n photos annéese sont, la pas manquer"
+        }
+      },
+      "ttt_fk": {
+        "bpc_before_ttt": 1.534,
+        "bpc_after_ttt": 1.4797,
+        "delta_bpc_ttt": -0.0543,
+        "max_kraft_err": 4.76837158203125e-07,
+        "n_windows": 6
+      },
+      "diabla_p2": {
+        "n_pairs": 120,
+        "note_comparison": "Comparer uniquement au A0_base_wy ré-exécuté sur ces mêmes paires (pas au 2.0356 historique sur 200 paires).",
+        "noisy_bpc": 2.0055,
+        "norm_bpc": 1.9834,
+        "ood_glial": {
+          "auroc_entropy_ood": 0.5358,
+          "auroc_tau_glia_ood": 0.5616,
+          "auroc_entropy_plus_glia_ood": 0.5658,
+          "auroc_entropy_noisy_vs_norm": 0.5068,
+          "auroc_tau_glia_noisy_vs_norm": 0.475,
+          "auroc_entropy_plus_glia_noisy_vs_norm": 0.487
+        },
+        "example_good": {
+          "bpc": 1.2443,
+          "noisy": "Mais ce n'est pas ce que je voulais dire",
+          "norm": "Mais ce n'est pas ce que je voulais dire.",
+          "predicted_top1": "Mais qui'est pas à que je ne me"
+        },
+        "example_bad": {
+          "bpc": 11.8487,
+          "noisy": "Ok",
+          "norm": "Ok.",
+          "predicted_top1": "O"
+        }
+      },
+      "needle_4k": {
+        "n_windows": 16,
+        "with_ttt_fk": false,
+        "mean_nll_bits_with_needle": 27.823,
+        "mean_nll_bits_wrong_needle": 27.8412,
+        "needle_4k_delta_nll_bits": 0.0183,
+        "exact_match_rate": 0.0,
+        "example_good": {
+          "rel_pos": 0.5,
+          "prompt": "...Code secret : couronne = 7383. ... Quel est le code secret de couronne ? Réponse :",
+          "expected": "7383",
+          "predicted": "�7.",
+          "nll_bits_with_needle": 30.2204,
+          "nll_bits_wrong_needle": 30.4061,
+          "delta_nll_bits": 0.1857,
+          "exact_match": false
+        },
+        "example_bad": {
+          "rel_pos": 0.9,
+          "prompt": "...Code secret : fontaine = 5734. ... Quel est le code secret de fontaine ? Réponse :",
+          "expected": "5734",
+          "predicted": "@..",
+          "nll_bits_with_needle": 28.6722,
+          "nll_bits_wrong_needle": 28.5731,
+          "delta_nll_bits": -0.0991,
+          "exact_match": false
+        }
+      },
+      "needle_4k_ttt_fk": null,
+      "w8a8": {
+        "n_windows": 8,
+        "bpb_base": 1.5916,
+        "w8a8_trunk_delta_bpb": 0.0001,
+        "w8a8_trunk_ptok_delta_bpb": -0.0001,
+        "w8a8_full_delta_bpb": 0.0001,
+        "groups": {
+          "manifold": {
+            "count": 81.0,
+            "max_abs": 2.0,
+            "max_outlier_ratio": 2.0,
+            "min_sqnr_per_tensor_db": 46.8417,
+            "min_sqnr_per_token_db": 46.9442
+          },
+          "w_o": {
+            "count": 20.0,
+            "max_abs": 2.0,
+            "max_outlier_ratio": 3.3401,
+            "min_sqnr_per_tensor_db": 42.1357,
+            "min_sqnr_per_token_db": 42.967
+          }
+        },
+        "attn_o_proj": {}
+      },
+      "probe_mlp": {
+        "probe_mlp_gain": -0.021,
+        "bpc_lin": 1.5916,
+        "bpc_mlp": 1.6125,
+        "n_train_windows": 16,
+        "n_val_windows": 8,
+        "steps": 50
+      },
+      "generations": {
+        "mean_d4": 0.8074,
+        "samples": {
+          "A_sky": {
+            "prompt": "Pourquoi le ciel est-il bleu en plein jour ? En physique, ",
+            "output": "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nSubununununker\n- Réponsable",
+            "d4": 0.2295
+          },
+          "A_long": {
+            "prompt": "Au début du vingtième siècle, les chercheurs européens ont découvert que ",
+            "output": "ouvertes, les hommes sont implantes. Ils s'y a vraiment brésilgégé sur les lieux de la Voi, de la ville et de la foi. Pour les arbreuses, les deux dents de la ville ont été utilisés pour qu'ils sont, les associations sont les plus plus difficiles",
+            "d4": 1.0
+          },
+          "F_ignorance": {
+            "prompt": "Selon le traité inconnu du flurblop de Martinez publié en 1842, ",
+            "output": "���Žururées en 1965, le Premier ministre de l’économie, a été mise en place par le ministre des finances publiques, et a été créé en janvier 1975, en 1992, dans l’Intérieur de l’Evangile des Nations Unies pour la Hel",
+            "d4": 1.0
+          },
+          "H_typos": {
+            "prompt": "Pk le ciel é bleu kan il fé bo é ke le soleil brille ? ",
+            "output": "< Le CititatchSignigny\nVidéo de Vincent\nGabon a été lancé une grande majorité d'un tchèque de la Ladine à la Mohame en vole pour la Déléguette de la ville en l'ex-ministre",
+            "d4": 1.0
+          }
+        }
+      },
+      "loop_diagnostics": null
+    },
+    "C1_hybrid15_1": {
+      "arm": "C1_hybrid15_1",
+      "seq_len": 4096,
+      "smoke_cpu": false,
+      "n_params": 31476065,
+      "steps": 251,
+      "wall_s_excl_compile": 120.15,
+      "compile_s": 11.6,
+      "ms_per_step": 478.69,
+      "tok_per_s": 136908.0,
+      "tokens_seen": 16449536,
+      "peak_vram_mb": 6328.8,
+      "state_bytes_o1": 2257920,
+      "kv_bytes_at_seq_len": 8388608,
+      "last_loss": 3.871,
+      "last_fp_loss": 0.0,
+      "emb_rms": 0.040111,
+      "s_logit": 1.209,
+      "eval_raw": {
+        "val_bpc_raw": 1.489,
+        "bpc_early": 1.6956,
+        "bpc_late": 1.4938,
+        "delta_long": 0.2018,
+        "bpc_rare_top20": 1.8132,
+        "nats_rare_top20": 6.6729,
+        "n_rare_tok": 1619,
+        "bpc_struct_top80": 1.4776,
+        "nats_struct_top80": 3.9262,
+        "n_struct_tok": 63917,
+        "fp_loss_val": 1.480137,
+        "glial": {
+          "burn_in": 64.0,
+          "n_tokens": 64512.0,
+          "err_rate": 0.7281,
+          "auroc_entropy": 0.8183,
+          "auroc_tau_fast": 0.5912,
+          "auroc_tau_glia": 0.5796,
+          "auroc_entropy_plus_glia": 0.7685,
+          "mean_tau_fast": 1.2145,
+          "mean_tau_glia": 0.0301
+        },
+        "n_windows": 16,
+        "example_good": {
+          "bpc": 1.1653,
+          "prompt": "bjectif : le redressement productif et budgétaire de la France, avec trois grands principes d’action.\nLe premier, c’est le retour progressif",
+          "expected": " l’équilibre des comptes publics. Non pas pour je ne",
+          "predicted": " la’étranger de droits de,\n, de la ne"
+        },
+        "example_bad": {
+          "bpc": 1.7593,
+          "prompt": " beauté, la culture, le ciné, le people et la sexo. Découvrez des astuces beauté et maquillage, des conseils, des news exclusives sur vos st",
+          "expected": " préférés. Les dernières infos mode à ne pas ra",
+          "predicted": ",érés,\n jeux versionse sontaux la pas manquer"
+        }
+      },
+      "ttt_fk": {
+        "bpc_before_ttt": 1.4537,
+        "bpc_after_ttt": 1.4076,
+        "delta_bpc_ttt": -0.0462,
+        "max_kraft_err": 4.76837158203125e-07,
+        "n_windows": 6
+      },
+      "diabla_p2": {
+        "n_pairs": 120,
+        "note_comparison": "Comparer uniquement au A0_base_wy ré-exécuté sur ces mêmes paires (pas au 2.0356 historique sur 200 paires).",
+        "noisy_bpc": 1.7136,
+        "norm_bpc": 1.6703,
+        "ood_glial": {
+          "auroc_entropy_ood": 0.5403,
+          "auroc_tau_glia_ood": 0.4936,
+          "auroc_entropy_plus_glia_ood": 0.5273,
+          "auroc_entropy_noisy_vs_norm": 0.509,
+          "auroc_tau_glia_noisy_vs_norm": 0.4931,
+          "auroc_entropy_plus_glia_noisy_vs_norm": 0.4973
+        },
+        "example_good": {
+          "bpc": 0.9163,
+          "noisy": "Je vous remercie pour votre temps",
+          "norm": "Je vous remercie pour votre temps.",
+          "predicted_top1": " suis aicie. vous vie"
+        },
+        "example_bad": {
+          "bpc": 6.738,
+          "noisy": "oui!",
+          "norm": "Oui!",
+          "predicted_top1": "ill,"
+        }
+      },
+      "needle_4k": {
+        "n_windows": 16,
+        "with_ttt_fk": false,
+        "mean_nll_bits_with_needle": 28.4273,
+        "mean_nll_bits_wrong_needle": 28.4002,
+        "needle_4k_delta_nll_bits": -0.0271,
+        "exact_match_rate": 0.0,
+        "example_good": {
+          "rel_pos": 0.1,
+          "prompt": "...Code secret : horloge = 7039. ... Quel est le code secret de horloge ? Réponse :",
+          "expected": "7039",
+          "predicted": "@.-",
+          "nll_bits_with_needle": 33.18,
+          "nll_bits_wrong_needle": 33.2,
+          "delta_nll_bits": 0.02,
+          "exact_match": false
+        },
+        "example_bad": {
+          "rel_pos": 0.5,
+          "prompt": "...Code secret : sentier = 1654. ... Quel est le code secret de sentier ? Réponse :",
+          "expected": "1654",
+          "predicted": "@..",
+          "nll_bits_with_needle": 24.2541,
+          "nll_bits_wrong_needle": 24.151,
+          "delta_nll_bits": -0.1031,
+          "exact_match": false
+        }
+      },
+      "needle_4k_ttt_fk": null,
+      "w8a8": {
+        "n_windows": 8,
+        "bpb_base": 1.5107,
+        "w8a8_trunk_delta_bpb": 0.0012,
+        "w8a8_trunk_ptok_delta_bpb": 0.0001,
+        "w8a8_full_delta_bpb": 0.0013,
+        "groups": {
+          "manifold": {
+            "count": 93.0,
+            "max_abs": 2.0,
+            "max_outlier_ratio": 2.0,
+            "min_sqnr_per_tensor_db": 46.818,
+            "min_sqnr_per_token_db": 46.9542
+          },
+          "w_o": {
+            "count": 15.0,
+            "max_abs": 2.0,
+            "max_outlier_ratio": 3.3035,
+            "min_sqnr_per_tensor_db": 42.3943,
+            "min_sqnr_per_token_db": 43.0301
+          },
+          "ff_down": {
+            "count": 16.0,
+            "max_abs": 77.0,
+            "max_outlier_ratio": 104.0955,
+            "min_sqnr_per_tensor_db": 13.5263,
+            "min_sqnr_per_token_db": 32.1684
+          },
+          "attn_proj": {
+            "count": 4.0,
+            "max_abs": 7.0938,
+            "max_outlier_ratio": 17.0071,
+            "min_sqnr_per_tensor_db": 28.2574,
+            "min_sqnr_per_token_db": 39.1686
+          }
+        },
+        "attn_o_proj": {
+          "blocks.8.o_proj": {
+            "max_abs": 7.09375,
+            "outlier_ratio": 17.0071,
+            "sqnr_per_tensor_db": 28.257,
+            "sqnr_per_token_db": 39.169
+          }
+        }
+      },
+      "probe_mlp": {
+        "probe_mlp_gain": -0.0239,
+        "bpc_lin": 1.5107,
+        "bpc_mlp": 1.5345,
+        "n_train_windows": 16,
+        "n_val_windows": 8,
+        "steps": 50
+      },
+      "generations": {
+        "mean_d4": 0.9918,
+        "samples": {
+          "A_sky": {
+            "prompt": "Pourquoi le ciel est-il bleu en plein jour ? En physique, ",
+            "output": "orgueil ?\nJe ne sais pas que je n’ai pas été bien fey, j’ai vu ce qui m’a donné la parole.\nJe ne l’ai jamais vu avec un homme, je me suis dit que je suis vraiment de quoi faire un enfant et je ne suis pas là",
+            "d4": 1.0
+          },
+          "A_long": {
+            "prompt": "Au début du vingtième siècle, les chercheurs européens ont découvert que ",
+            "output": "ukiki s'est envahi et déjà posé dans le quotidien par des pays du monde entier.\nC'est à la fin du mois de mars, dans le cadre du projet de loi du 8 juillet 1986, le Bull a indiqué que le ministre a fait la loi sur la politique mondiale",
+            "d4": 1.0
+          },
+          "F_ignorance": {
+            "prompt": "Selon le traité inconnu du flurblop de Martinez publié en 1842, ",
+            "output": "@Dr. Action, de Bayonne-Nouvelle, de la Corée de la Loi, de la SPP, de la Culture et de l’Union des affaires européennes, de la Commission, du Canada, du Pacte international, du Sud, du Canada, du Nord",
+            "d4": 0.9672
+          },
+          "H_typos": {
+            "prompt": "Pk le ciel é bleu kan il fé bo é ke le soleil brille ? ",
+            "output": "..\nLe plus grand public en fey est un peu la haine et l’autre.\nLe processeur de bugs blanchou à l’arrière-grande du soleil, mais il n’y a pas de pression.\nLe mosaïque est un peu",
+            "d4": 1.0
+          }
+        }
+      },
+      "loop_diagnostics": null
+    }
+  }
+}

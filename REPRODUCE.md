@@ -122,3 +122,25 @@ uv run --project oracle python oracle/uclm_agent_cli.py \
 ```
 
 Interactive commands: `/remember <fact>`, `/revise <fact>`, `/facts`, `/quit`.
+
+---
+
+## 6. Phase 2 & Phase 2B (`Householder-WY` & `Spinor-WY` Ablation)
+
+```bash
+# Phase 2 N0 invariants & tests (CPU)
+uv run --project oracle python -u oracle/householder_wy.py --n0-only
+uv run --project oracle pytest -q oracle/test_householder_wy.py
+
+# Phase 2B N0 invariants & tests (CPU)
+uv run --project oracle python -u oracle/looped_spinor_wy.py --n0-only
+uv run --project oracle pytest -q oracle/test_looped_spinor_wy.py
+
+# Phase 2B GPU ablation (6 arms, T=4096, 120 s iso-wall-clock, requires CUDA + cleaned FR/DiaBLa slices)
+uv run --project oracle python -u oracle/bench_phase2b_spinor_wy_gpu.py \
+    --train-txt data/cache/p2_clean_fr_train.txt \
+    --val-txt data/cache/p2_clean_fr_val.txt \
+    --diabla-jsonl data/corpora/diabla/diabla_noisy_fr.jsonl \
+    --seq-len 4096 --wall-s 120 --seed 0 \
+    --out experiments/research/results/bench_phase2b_spinor_wy_gpu.json
+```

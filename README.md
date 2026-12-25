@@ -30,6 +30,46 @@ uv run --project oracle python -u oracle/householder_wy.py --n0-only
 
 ---
 
+## Phase 2B Ablation (`NVIDIA A100-SXM4-80GB`, `T = 4096`, `120 s` Iso-Wall-Clock, 6 Arms)
+
+> **Decisive ablation keeping `A0_base_wy` as the champion:** six controlled variants tested `SO(2)` co-rotative spinor states + compact manifold projection $\Pi_{\mathcal{M}}$ (`A1`), `Phantom-1` looped fixed-point iteration (`A2`, $K=3$), *SwiGLU Unburying* (`B1` `22.8%`, `B2` `0%`), `Glial Tension` ($\tau_{\text{glia}}$), and a `15:1` `FA2-RoPE` hybrid (`C1`) at equal `120 s` A100-80GB wall-clock (`seed = 0`, `65,536` tok/step, `V = 8192`, `120` real noisy FR `DiaBLa P2` pairs, `1,278.8 s` total). See [looped_spinor_wy.py](oracle/looped_spinor_wy.py), [phase2b_looped_spinor_wy_design.md](reviews/phase2b_looped_spinor_wy_design.md), [phase2b_looped_spinor_wy_audit.md](reviews/phase2b_looped_spinor_wy_audit.md), [phase2b_pre_gpu.md](reviews/phase2b_pre_gpu.md), and [bench_phase2b_spinor_wy_gpu.json](experiments/research/results/bench_phase2b_spinor_wy_gpu.json).
+
+| Arm | Params | Steps (`ms/st`) | `Ktok/s` | `val_bpc` raw (`rare_20%`) | `+ TTT-FK` (`Δ`) | `DiaBLa P2` (`noisy / norm`) | `Needle 4K` (`bits / EM`) | Decode State (`O(1) + KV`) | `w_o max_abs` (`SQNR`) | `mean_d4` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **`A0_base_wy` (winner)** | `31.32M` | **`456` (`263.3`)** | **`248.9`** | **`1.3581`** (`1.6228`) | **`1.2969`** (`-0.0299`) | `1.8200 / 1.7702` | `+0.0148 / 0.0` | **`1.14 MiB`** (`0` KV) | `101.4` (`14.6 dB`) | `0.9795` |
+| `A1_spinor_k1` | `31.34M` | `421` (`285.6`) | `229.5` | `1.4041` (`1.7008`) | `1.3368` (`-0.0364`) | **`1.6635 / 1.5972`** | `-0.0310 / 0.0` | `1.15 MiB` (`0` KV) | **`2.0`** (`43.9 dB`) | `0.9959` |
+| `A2_loop_k3` | `31.34M` | `261` (`460.8`) | `142.2` | `1.4920` (`1.7824`) | `1.4051` (`-0.0490`) | `1.7257 / 1.6689` | `-0.0045 / 0.0` | `3.45 MiB` (`0` KV) | `2.0` (`43.2 dB`) | `0.9426` |
+| `B1_light23` | `31.76M` | `244` (`492.1`) | `133.2` | `1.4967` (`1.8227`) | `1.4115` (`-0.0487`) | `1.7394 / 1.6880` | `+0.0020` (`+1.5469` w/ TTT, `0.0`) | `2.30 MiB` (`0` KV) | `2.0` (`42.4 dB`) | `1.0000` |
+| `B2_pure0` | `30.78M` | `217` (`555.1`) | `118.1` | `1.5721` (`1.9404`) | `1.4797` (`-0.0543`) | `2.0055 / 1.9834` | `+0.0183 / 0.0` | `2.87 MiB` (`0` KV) | `2.0` (`42.1 dB`) | `0.8074` |
+| `C1_hybrid15_1` | `31.48M` | `251` (`478.7`) | `136.9` | `1.4890` (`1.8132`) | `1.4076` (`-0.0462`) | `1.7136 / 1.6703` | `-0.0271 / 0.0` | `2.15 + 8.00 = 10.15 MiB` | `2.0` (`42.4 dB`) | `0.9918` |
+
+*Note: `DiaBLa P2` above is evaluated on the same `120` noisy FR pairs across all 6 arms (compare only against `A0_base_wy` in this table, not the historical `2.0356` on `200` pairs in Phase 2). `A1_spinor_k1` bundles `SO(2)` + $\Pi_{\mathcal{M}}$ + `s_logit`, so its `DiaBLa P2` gain requires isolating $\Pi_{\mathcal{M}}$ vs `SO(2)`.*
+
+- **Honest negative results (killed at `31M / 120 s` A100):**
+  - **`0% SwiGLU Unburying` (`B2_pure0`)** loses **`+0.2140 bpc`** vs `A0_base_wy` (`+0.1680` vs `A1_spinor_k1`), collapses rare facts (`1.9404` vs `1.6228 bpc`), hurts `DiaBLa P2` (`2.0055`), and drops `mean_d4` to `0.8074` (`B1_light23` also loses `+0.1386 bpc` at `2.0–2.5×` `fla` calls).
+  - **`Phantom-1` looped `K=3` (`A2_loop_k3`)** loses **`+0.1339 bpc`** vs `A0` (`0.572×` steps, `3×` state) and fails `K=6` extrapolation (`K=3/4/6 = 1.5129 / 1.5142 / 1.5293`, `+0.0164` degradation; shuffled-state `perm +1.5942 bpc`).
+  - **`Glial Tension` ($\tau_{\text{glia}}$)** loses to predictive entropy $H(p_t)$ on **`5/5` ID arms** (`-0.050` to `-0.082` AUROC; anti-correlated `0.454` on `A2_loop_k3`) and is random (`0.485–0.503` AUROC) on `DiaBLa` noisy vs. normalized pairs.
+  - **`15:1` hybrid (`C1_hybrid15_1`)** adds **`+8.00 MiB` KV** (`10.15 MiB` total, `4.42×` `B1`'s state) for only `-0.0077 bpc` vs `B1` (`+0.1309` worse than `A0`), hurts `Needle 4K` (`-0.0271 bits`), and reintroduces `attn_proj` outliers (`max_abs = 7.09`, `28.3 dB`).
+- **Honest partial positives:**
+  - **Compact manifold projection $\Pi_{\mathcal{M}}$** kills `w_o` outliers (`101.4 -> 2.0`, SQNR `14.6 -> 43.9 dB`) and `A1_spinor_k1` gains **`-0.1565 bpc`** on noisy `DiaBLa P2` (`1.6635` vs `1.8200`; `norm -0.1730`, `bpc_early -0.0102`), while `B2_pure0` (`w8a8_trunk_delta_bpb = 0.0001`) proves `ff_down` (`56.3–142.0`) is the only remaining outlier source.
+  - **`TTT-FK` (`Kraft = 1`, zero train cost)** improves **6/6 arms** (`-0.0299` to `-0.0543 bpc`). `B1+TTT-FK` raises `Needle 4K` logit delta to `+1.5469 bits`, but `exact_match = 0.0` (digit presence / unigram bias, not key→value binding).
+
+```bash
+# Phase 2B N0 invariants + unit tests (CPU)
+uv run --project oracle python -u oracle/looped_spinor_wy.py --n0-only
+uv run --project oracle pytest -q oracle/test_looped_spinor_wy.py
+
+# Phase 2B A100-80GB benchmark (6 arms, T=4096, 120 s iso-wall-clock each)
+uv run --project oracle python -u oracle/bench_phase2b_spinor_wy_gpu.py \
+    --train-txt data/cache/p2_clean_fr_train.txt \
+    --val-txt data/cache/p2_clean_fr_val.txt \
+    --diabla-jsonl data/corpora/diabla/diabla_noisy_fr.jsonl \
+    --seq-len 4096 --wall-s 120 --seed 0 \
+    --out experiments/research/results/bench_phase2b_spinor_wy_gpu.json
+```
+
+---
+
 ## Architecture Overview
 
 ```text
