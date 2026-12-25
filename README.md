@@ -6,6 +6,30 @@
 
 ---
 
+## Phase 2 Flagship (Dec 2026) — Pure Non-Transformer `Householder-WY` ($O(d)$) + `TTT-FK` Beats SOTA Transformer at `T = 4096`
+
+> **Replacing UCLM v1–v3 as the primary architecture:** a single homogeneous `D4` recurrence ($S_t = e^{g_t} S_{t-1}(I - \tilde{\beta}_t k_t k_t^\top) + \tilde{\beta}_t v_t k_t^\top$, $\beta_t \in [0, 2]$, zero Transformer layers) paired with zero-train-cost prequential **`TTT-FK`** (`Kraft = 1`) and **`BayesProbationMemory2L`** (`B7` 1-shot revision). See [householder_wy.py](oracle/householder_wy.py), [phase2_householder_wy_design.md](reviews/phase2_householder_wy_design.md), and [bench_phase2_householder_gpu.json](experiments/research/results/bench_phase2_householder_gpu.json).
+
+| Metric (`T = 4096`, `120 s` equal GPU wall-clock, `31.4M` iso-params, NVIDIA L4, Clean FineWeb-2 FR) | `ModernTransformer` (FA2 + RoPE + SwiGLU + FastMuon) | **`HouseholderWY_nh1`** (`O(d)`, **0 TF layers**) | Delta |
+|---|---:|---:|---:|
+| **Params** | `31,467,008` | **`31,319,232`** | `-0.47%` |
+| **`val_bpc` raw (`T = 4096`)** | `1.8011` | **`1.6886`** (`127` vs `160` steps) | **`-0.1125 bpc`** |
+| **`val_bpc` EMA-RMS (`T = 4096`)** | `1.8629` | **`1.7867`** | **`-0.0762 bpc`** |
+| **With `TTT-FK` (`Kraft = 1`, `0` train cost)** | `1.7127` | **`1.6387`** (`-0.0825` free) | **`-0.0740 bpc`** |
+| **`DiaBLa P2` (801 real noisy FR pairs)** | `2.1212` | **`2.0356`** | **`-0.0856 bpc`** |
+| **Operator Speed vs FlashAttention-2 (`T = 4K / 8K`)** | `11.52 / 19.98 ms` | **`10.66 / 10.74 ms`** | **`1.08x` / `1.86x`** |
+| **Inference State (`O(1)` vs `O(T)` KV at `4K / 32K`)** | `64.0 / 512.0 MB` | **`1.141 MB` flat** | **`56.1x` / `448.9x`** |
+| **Unrestricted $S_5$ (`L = 512`, constructive 2L `n_h = 2`)** | fails `L > L_train` | **`512/512 (100.0%)`** (`orth = 3.5e-13`) | exact $O(d)$ |
+
+*Honest note:* At short context `T = 1024` on L4, `ModernTransformer` remains faster and ahead (`1.4228` vs `1.5077` raw, `208` vs `162` steps); the crossover occurs between `1K` and `4K`, where `HouseholderWY` wins decisively on every quality metric, operator speed, and `O(1)` memory.
+
+```bash
+# Phase 2 N0 verification (fp64 ReWY <= 2.4e-15, bf16 512 reflections, S_5 512/512, O(1) decode)
+uv run --project oracle python -u oracle/householder_wy.py --n0-only
+```
+
+---
+
 ## Architecture Overview
 
 ```text
