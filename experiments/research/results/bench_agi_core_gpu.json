@@ -1,0 +1,867 @@
+{
+  "meta": {
+    "device": "cuda",
+    "gpu_name": "NVIDIA L4",
+    "gpu_vram_gb": 23.66,
+    "seed": 0,
+    "dry_run": false,
+    "compile": true,
+    "wall_budget_s_per_arm": 360.0,
+    "f_sw": 0.65,
+    "train_mb": 128,
+    "val_kb": 256,
+    "bpe_vocab": 8192,
+    "bpe_bytes_per_token": 3.6419,
+    "bpe_fit_encode_s": 130.71,
+    "bpe_bijection_exact": true,
+    "seq_len_bpe": 288,
+    "effective_batch_size": 64,
+    "micro_batch_size": 32,
+    "grad_accum": 2,
+    "effective_batch_kb_per_step": 65.55,
+    "diabla_pairs": 801,
+    "total_wall_s": 1266.47
+  },
+  "n0_gates": {
+    "agi_core_n0": {
+      "experiment_id": "AGI_CORE_N0",
+      "default_cfg_param_count": 35401728,
+      "N0_1_causality": {
+        "leak_p1": 0.0,
+        "leak_p2": 0.0,
+        "leak_jsd": 0.0,
+        "leak_adaptive": 0.0,
+        "pass": true
+      },
+      "N0_2_kraft_and_pool": {
+        "kraft_p1": 2.980232238769531e-07,
+        "kraft_p2": 2.384185791015625e-07,
+        "pool_norm_err": 0.0,
+        "pass": true
+      },
+      "N0_3_chunked_head_parity": {
+        "loss_diff": 0.0,
+        "jsd_diff": 0.0,
+        "max_grad_diff": 2.9802322387695312e-08,
+        "pass": true
+      },
+      "N0_4_phase_switch_and_grads": {
+        "p1_phase_unused": true,
+        "p1_trunk_grads_ok": true,
+        "same_state_keys": true,
+        "p2_all_grads_ok": true,
+        "pass": true
+      },
+      "N0_5_dynamo_graph_breaks": {
+        "dynamo_breaks_p1": 0,
+        "dynamo_breaks_p2": 0,
+        "pass": true
+      },
+      "N0_6_vnm_monotonicity": {
+        "answer_at_099": "answer",
+        "ask_at_050_cheap": "a_ask",
+        "abstain_at_050_expensive": "abstain",
+        "pass": true
+      },
+      "elapsed_seconds": 12.632,
+      "all_n0_pass": true
+    },
+    "l1_muon_max_diff": 4.791654646396637e-07,
+    "l1_ema_max_diff": 6.705522537231445e-08,
+    "params_b0_opt_bpe": 35399168,
+    "params_agi_core_unified": 35401728,
+    "iso_params_rel_diff": 7.2e-05,
+    "bpe_bijection_exact": true,
+    "bpe_raw_lens_diff": 0,
+    "diabla_pairs_available": 801,
+    "p3_positive_pairs_available": 283,
+    "p5_train_count": 160,
+    "p5_eval_hidden_count": 80,
+    "p5_id_overlap": 0,
+    "p5_prompt_overlap": 0,
+    "switch_c1_restore_clean": true,
+    "elapsed_s": 13.73,
+    "all_n0_pass": true
+  },
+  "arms": {
+    "B0_opt_BPE": {
+      "arm": "B0_opt_BPE",
+      "seed": 0,
+      "n_params": 35399168,
+      "effective_batch_size": 64,
+      "micro_batch_size": 32,
+      "grad_accum": 2,
+      "seq_len": 288,
+      "bytes_per_token": 3.6419,
+      "steps": 1680,
+      "phase1_steps": 1680,
+      "phase2_steps": 0,
+      "phase1_wall_s": 360.3,
+      "phase2_lr_at_switch": 0.0,
+      "phase2_r_hist": {},
+      "phase_a_norm_init": 0.0,
+      "phase_a_norm_final": 0.0,
+      "phase_b_norm_init": 0.0,
+      "phase_b_norm_final": 0.0,
+      "phase_ab_delta_l2": 0.0,
+      "phase1_compile_s": 44.68,
+      "phase2_compile_s": 0.0,
+      "wall_s_excl_compile": 360.3,
+      "wall_s_incl_compile": 404.98,
+      "ms_per_step": 214.46,
+      "kb_per_s": 305.7,
+      "bytes_seen_mb": 112.78,
+      "mfu_pct": 16.09,
+      "peak_vram_gb": 3.413,
+      "val_bpc_raw": 1.424,
+      "val_bpc_ema_rms": 1.4225,
+      "val_utf8_bytes_scored": 262143,
+      "ece": 0.01509,
+      "error_rate": 0.6287,
+      "entropy_auroc_error": 0.8294,
+      "jsd_auroc_error": null,
+      "jsd_mean_correct": null,
+      "jsd_mean_error": null,
+      "wall_checkpoints": [
+        {
+          "target_wall_s": 60.0,
+          "wall_s": 60.47,
+          "step": 300.0,
+          "phase": "P1",
+          "val_bpc_raw": 1.9054,
+          "val_bpc_ema_rms": 1.8695
+        },
+        {
+          "target_wall_s": 120.0,
+          "wall_s": 120.67,
+          "step": 585.0,
+          "phase": "P1",
+          "val_bpc_raw": 1.6512,
+          "val_bpc_ema_rms": 1.6132
+        },
+        {
+          "target_wall_s": 180.0,
+          "wall_s": 180.31,
+          "step": 860.0,
+          "phase": "P1",
+          "val_bpc_raw": 1.5549,
+          "val_bpc_ema_rms": 1.5177
+        },
+        {
+          "target_wall_s": 234.0,
+          "wall_s": 234.02,
+          "step": 1105.0,
+          "phase": "P1",
+          "val_bpc_raw": 1.4908,
+          "val_bpc_ema_rms": 1.4678
+        },
+        {
+          "target_wall_s": 240.0,
+          "wall_s": 240.47,
+          "step": 1135.0,
+          "phase": "P1",
+          "val_bpc_raw": 1.4859,
+          "val_bpc_ema_rms": 1.4641
+        },
+        {
+          "target_wall_s": 300.0,
+          "wall_s": 300.93,
+          "step": 1410.0,
+          "phase": "P1",
+          "val_bpc_raw": 1.4433,
+          "val_bpc_ema_rms": 1.4362
+        },
+        {
+          "target_wall_s": 360.0,
+          "wall_s": 360.3,
+          "step": 1680.0,
+          "phase": "P1",
+          "val_bpc_raw": 1.424,
+          "val_bpc_ema_rms": 1.4225
+        }
+      ],
+      "pillar1_diabla_p2": {
+        "noisy_bpc_ema_rms": 1.8509,
+        "norm_bpc_ema_rms": 1.7439,
+        "noise_delta_bpc": 0.107,
+        "noisy_utf8_bytes": 41291,
+        "norm_utf8_bytes": 41874
+      },
+      "pillar1_ood_depth": {},
+      "pillar2_memory_p8_r2_b7": {
+        "n_facts": 80,
+        "n_noisy_real_fr": 320,
+        "n_revise_b7": 16,
+        "cos_pairs_before_center": 0.9334,
+        "cos_bg_anisotropy_before_center": 0.4789,
+        "cos_pairs_after_center": 0.902,
+        "cos_bg_anisotropy_after_center": -0.002,
+        "modes": {
+          "Naive_Memory_1L": {
+            "recall_before_noisy_tv": 0.65,
+            "recall_after_noisy_tv": 0.3625,
+            "bwt_under_noisy_tv": -0.2875,
+            "b7_revision_acc": 0.875,
+            "intact_facts_acc_after_b7": 0.2656,
+            "promoted_count": 120,
+            "query_ms_per_item": 0.1279
+          },
+          "Bayes_Probation_2L": {
+            "recall_before_noisy_tv": 0.7,
+            "recall_after_noisy_tv": 0.65,
+            "bwt_under_noisy_tv": -0.05,
+            "b7_revision_acc": 0.9375,
+            "intact_facts_acc_after_b7": 0.5938,
+            "promoted_count": 58,
+            "query_ms_per_item": 0.0667
+          }
+        },
+        "samples": {
+          "Naive_Memory_1L": {
+            "good": {
+              "stored_s1": "La somatothérapie (ou soma) a été créée par les Freire dans les années 70 en tant que thérapie de groupe basée sur la recherche du psychanalyste Wilhelm Reich.",
+              "query_reformulated_s2": "La somatothérapie (ou Soma) fut créée dans les années 70 par le Freire en tant que thérapie de groupe basé sur les recherches du psychanalyste Wilheim Reich.",
+              "expected_fact_id": 46,
+              "retrieved_fact_id": 46,
+              "sim": 0.9589
+            },
+            "bad": {
+              "stored_s1": "Fanwood se trouve dans le 22e district du Congrès et fait partie du 12e district législatif du New Jersey.",
+              "query_reformulated_s2": "Fanwood est situé dans le 22ème district du Congrès et fait partie du 12ème district législatif de l'État de New Jersey.",
+              "expected_fact_id": 16,
+              "retrieved_fact_id": 5012,
+              "sim": 0.6213
+            }
+          },
+          "Bayes_Probation_2L": {
+            "good": {
+              "stored_s1": "Callum O 'brien (né le 4 novembre 1982 à Cambridge en Nouvelle Zélande) est un joueur de squash professionnel.",
+              "query_reformulated_s2": "Callum O'brien (né le 4 novembre 1982 à Cambridge) est un joueur de squash professionnel de Nouvelle-Zélande.",
+              "expected_fact_id": 18,
+              "retrieved_fact_id": 18,
+              "sim": 0.9074
+            },
+            "bad": {
+              "stored_s1": "Fanwood se trouve dans le 22e district du Congrès et fait partie du 12e district législatif du New Jersey.",
+              "query_reformulated_s2": "Fanwood est situé dans le 22ème district du Congrès et fait partie du 12ème district législatif de l'État de New Jersey.",
+              "expected_fact_id": 16,
+              "retrieved_fact_id": 5010,
+              "sim": 0.6398
+            }
+          }
+        }
+      },
+      "pillar4_roadmap_generations": {
+        "generations": [
+          {
+            "id": "A_sky",
+            "scenario": "A",
+            "prompt": "Pourquoi le ciel est bleu ? ",
+            "generated_raw": " est bleu, ou bleu. Pour éviter l'éternité de la Lune, le ciel est bleu. Pourtant, l'eau est jaune, et la lumière est rouge.\n\nVoici un champ magnétique, on distingue trois saisons.\n\nÉchelle de la lumière :\n  = \n  =  =  +  =  +  +  +  +  +  +  +  +  +  +  +  +  +  +  +  +  +  +  +  +  +  +  +  +  +  +  +",
+            "new_tokens": 128
+          },
+          {
+            "id": "A_photosynthesis",
+            "scenario": "A",
+            "prompt": "La photosynthèse est le processus par lequel ",
+            "generated_raw": " et  sont impossibles à déduire et à expliquer.\n\nLes expériences relatives à l'électron sont également utilisées pour la photosynthèse. Il existe également des méthodes de détection par la photosynthèse, qui permettent de comprendre les effets de la lumière du champ électrique et du champ magnétique, mais qui sont aussi des photons, des photons et des photons.\n\nEn pratique, le rayonnement infrarouge est utilisé pour caractériser l'énergie électrique en présence de gaz et de gaz.\n\nNotes et références\n\nNotes\n\nRéférences",
+            "new_tokens": 128
+          },
+          {
+            "id": "F_ignorance",
+            "scenario": "F",
+            "prompt": "Explique la théorie du flurblop de Martinez : ",
+            "generated_raw": " (Nouvelle théorie de l'analyse de Riemann),  (Paris,  ) et  (Paris, ),  (Paris, ),  (Paris, ) et  (Paris, ),  (Paris, ),  (Paris, ),  (Paris, ),  (Paris, ),  (Paris, ),  (Paris, ),  (Paris, ),  (Paris, ),  (Paris, ),  (Paris, ),  (Paris, ),  (Paris, ),  (Paris, ),  (Par",
+            "new_tokens": 128
+          },
+          {
+            "id": "H_typos",
+            "scenario": "H",
+            "prompt": "explik moa pk le ciel é bleu stp : ",
+            "generated_raw": " (liste non exhaustive), mais on ne le déplace pas. Il est le quatrième type de la constellation de l'Ectective.\n\nLes étoiles d'Oliver Stellar et Euric de Saint-Sulpice se sont formées en fonction des étoiles. Cette étoile a une masse de la Terre, celle de la Terre.\n\nLe Stellar Stellar a une masse de grande masse, et son nom est le Stellar Stellar Stellar Stellar Stellar Stellar Stellar Stellar Stellar",
+            "new_tokens": 128
+          }
+        ]
+      },
+      "pillar4_test_samples": {
+        "good_example": {
+          "prompt": "Le réacteur nucléaire utilise la fission de l'",
+          "expected": "uranium pour produire de la chaleur Cette chaleur est utilisée pour produire de la vapeur, qui ",
+          "generated_raw": "hydrogène et l'énergie du réacteur est également utilisée pour déduire les effets de l'air",
+          "bpc": 0.9637
+        },
+        "bad_example": {
+          "prompt": "Vivez l'aventure ultime cet hiver dans notre sta",
+          "expected": "tion de ski de renommée! Profitez de pistes enneigées, de paysages époustouflants et de l'air",
+          "generated_raw": "zo.\n\nLa vitesse de l'angle est plus longue que le Soleil.\n\nLa vitesse de l'angle se déplace au-",
+          "bpc": 2.2767
+        },
+        "all_checked": 6
+      }
+    },
+    "AGICore_Unified": {
+      "arm": "AGICore_Unified",
+      "seed": 0,
+      "n_params": 35401728,
+      "effective_batch_size": 64,
+      "micro_batch_size": 32,
+      "grad_accum": 2,
+      "seq_len": 288,
+      "bytes_per_token": 3.6419,
+      "steps": 1430,
+      "phase1_steps": 1185,
+      "phase2_steps": 245,
+      "phase1_wall_s": 234.71,
+      "phase2_lr_at_switch": 0.3821,
+      "phase2_r_hist": {
+        "1": 85,
+        "2": 92,
+        "3": 68
+      },
+      "phase_a_norm_init": 1.197004,
+      "phase_a_norm_final": 1.466398,
+      "phase_b_norm_init": 1.121975,
+      "phase_b_norm_final": 1.354599,
+      "phase_ab_delta_l2": 1.151653,
+      "phase1_compile_s": 34.54,
+      "phase2_compile_s": 155.55,
+      "wall_s_excl_compile": 360.23,
+      "wall_s_incl_compile": 550.31,
+      "ms_per_step": 251.91,
+      "kb_per_s": 260.2,
+      "bytes_seen_mb": 95.99,
+      "mfu_pct": 16.7,
+      "peak_vram_gb": 6.474,
+      "val_bpc_raw": 1.4448,
+      "val_bpc_ema_rms": 1.4448,
+      "val_utf8_bytes_scored": 262143,
+      "ece": 0.01548,
+      "error_rate": 0.6344,
+      "entropy_auroc_error": 0.8255,
+      "jsd_auroc_error": 0.737,
+      "jsd_mean_correct": 0.012001,
+      "jsd_mean_error": 0.021289,
+      "wall_checkpoints": [
+        {
+          "target_wall_s": 60.0,
+          "wall_s": 60.95,
+          "step": 315.0,
+          "phase": "P1",
+          "val_bpc_raw": 1.8224,
+          "val_bpc_ema_rms": 1.8153
+        },
+        {
+          "target_wall_s": 120.0,
+          "wall_s": 120.51,
+          "step": 615.0,
+          "phase": "P1",
+          "val_bpc_raw": 1.6157,
+          "val_bpc_ema_rms": 1.5738
+        },
+        {
+          "target_wall_s": 180.0,
+          "wall_s": 180.45,
+          "step": 915.0,
+          "phase": "P1",
+          "val_bpc_raw": 1.5257,
+          "val_bpc_ema_rms": 1.4935
+        },
+        {
+          "target_wall_s": 234.0,
+          "wall_s": 234.71,
+          "step": 1185.0,
+          "phase": "P1",
+          "val_bpc_raw": 1.4695,
+          "val_bpc_ema_rms": 1.4507
+        },
+        {
+          "target_wall_s": 240.0,
+          "wall_s": 242.14,
+          "step": 1200.0,
+          "phase": "P2",
+          "val_bpc_raw": 1.5335,
+          "val_bpc_ema_rms": 1.5549
+        },
+        {
+          "target_wall_s": 300.0,
+          "wall_s": 300.19,
+          "step": 1315.0,
+          "phase": "P2",
+          "val_bpc_raw": 1.4578,
+          "val_bpc_ema_rms": 1.4618
+        },
+        {
+          "target_wall_s": 360.0,
+          "wall_s": 360.23,
+          "step": 1430.0,
+          "phase": "P2",
+          "val_bpc_raw": 1.4448,
+          "val_bpc_ema_rms": 1.4448
+        }
+      ],
+      "pillar1_diabla_p2": {
+        "noisy_bpc_ema_rms": 1.8805,
+        "norm_bpc_ema_rms": 1.7784,
+        "noise_delta_bpc": 0.1021,
+        "noisy_utf8_bytes": 41291,
+        "norm_utf8_bytes": 41874
+      },
+      "pillar1_ood_depth": {
+        "R1_no_polyphase": {
+          "val_bpc": 1.5004,
+          "ece": 0.04016,
+          "avg_rounds_per_token": 1.0
+        },
+        "R1_polyphase": {
+          "val_bpc": 1.4425,
+          "ece": 0.02259,
+          "jsd_auroc_error": 0.7428,
+          "avg_rounds_per_token": 1.0
+        },
+        "R2_polyphase": {
+          "val_bpc": 1.4448,
+          "ece": 0.01548,
+          "jsd_auroc_error": 0.737,
+          "avg_rounds_per_token": 2.0
+        },
+        "R3_polyphase": {
+          "val_bpc": 1.4584,
+          "ece": 0.01769,
+          "jsd_auroc_error": 0.7303,
+          "avg_rounds_per_token": 3.0
+        },
+        "R6_polyphase": {
+          "val_bpc": 1.5125,
+          "ece": 0.02819,
+          "jsd_auroc_error": 0.7112,
+          "avg_rounds_per_token": 6.0
+        },
+        "R8_polyphase": {
+          "val_bpc": 1.548,
+          "ece": 0.0314,
+          "jsd_auroc_error": 0.7003,
+          "avg_rounds_per_token": 8.0
+        },
+        "adaptive_tol_0.10_max3": {
+          "val_bpc": 1.4584,
+          "ece": 0.01763,
+          "jsd_auroc_error": 0.7302,
+          "avg_rounds_per_token": 3.0,
+          "avg_seq_rounds": 3.0,
+          "total_effective_depth": 4.0,
+          "max_batch_rounds_executed": 3
+        },
+        "adaptive_tol_0.10_max8": {
+          "val_bpc": 1.548,
+          "ece": 0.03157,
+          "jsd_auroc_error": 0.7001,
+          "avg_rounds_per_token": 8.0,
+          "avg_seq_rounds": 8.0,
+          "total_effective_depth": 9.0,
+          "max_batch_rounds_executed": 8
+        }
+      },
+      "pillar2_memory_p8_r2_b7": {
+        "n_facts": 80,
+        "n_noisy_real_fr": 320,
+        "n_revise_b7": 16,
+        "cos_pairs_before_center": 0.9533,
+        "cos_bg_anisotropy_before_center": 0.6258,
+        "cos_pairs_after_center": 0.9077,
+        "cos_bg_anisotropy_after_center": -0.0021,
+        "modes": {
+          "Naive_Memory_1L": {
+            "recall_before_noisy_tv": 0.7125,
+            "recall_after_noisy_tv": 0.4,
+            "bwt_under_noisy_tv": -0.3125,
+            "b7_revision_acc": 0.875,
+            "intact_facts_acc_after_b7": 0.3281,
+            "promoted_count": 120,
+            "query_ms_per_item": 0.1353
+          },
+          "Bayes_Probation_2L": {
+            "recall_before_noisy_tv": 0.75,
+            "recall_after_noisy_tv": 0.7125,
+            "bwt_under_noisy_tv": -0.0375,
+            "b7_revision_acc": 0.875,
+            "intact_facts_acc_after_b7": 0.6875,
+            "promoted_count": 60,
+            "query_ms_per_item": 0.0678
+          }
+        },
+        "samples": {
+          "Naive_Memory_1L": {
+            "good": {
+              "stored_s1": "Les téléphones avec un tel affichage WVGA - la résolution est devenue fréquente. Voici une liste de téléphones mobiles avec écrans natifs.",
+              "query_reformulated_s2": "Les téléphones mobiles avec une telle résolution d'affichage WVGA sont devenus fréquents. Voici une liste de téléphones ayant des affichages natifs.",
+              "expected_fact_id": 41,
+              "retrieved_fact_id": 41,
+              "sim": 0.8661
+            },
+            "bad": {
+              "stored_s1": "Fanwood se trouve dans le 22e district du Congrès et fait partie du 12e district législatif du New Jersey.",
+              "query_reformulated_s2": "Fanwood est situé dans le 22ème district du Congrès et fait partie du 12ème district législatif de l'État de New Jersey.",
+              "expected_fact_id": 16,
+              "retrieved_fact_id": 5012,
+              "sim": 0.5505
+            }
+          },
+          "Bayes_Probation_2L": {
+            "good": {
+              "stored_s1": "Fanwood se trouve dans le 22e district du Congrès et fait partie du 12e district législatif du New Jersey.",
+              "query_reformulated_s2": "Fanwood est situé dans le 22ème district du Congrès et fait partie du 12ème district législatif de l'État de New Jersey.",
+              "expected_fact_id": 16,
+              "retrieved_fact_id": 16,
+              "sim": 0.9147
+            },
+            "bad": {
+              "stored_s1": "Ned Lambton et McEwen ont divorcé en 1995. Elle a depuis épousé le musicien Jools Holland.",
+              "query_reformulated_s2": "Ned Lambton et McEwen ont divorcé en 1995 et elle a épousé depuis le musicien Jools Holland.",
+              "expected_fact_id": 17,
+              "retrieved_fact_id": 5001,
+              "sim": 0.6426
+            }
+          }
+        }
+      },
+      "pillar4_roadmap_generations": {
+        "generations": [
+          {
+            "id": "A_sky",
+            "scenario": "A",
+            "prompt": "Pourquoi le ciel est bleu ? ",
+            "generated_raw": " (L'Enfer de la Terre est vert), il peut faire appel à des objets de type 1, c'est-à-dire une technique de type 1, ce qui permet de construire une série de couleurs plus grosses que les pôles et les couleurs.\n\nLes couleurs du ciel sont souvent en activité depuis la fin des années 1960. Le ciel est toujours plat. Il est aussi possible d'utiliser le ciel et l'œil, le ciel, le ciel, la Lune ou la Lune.\n\nExemples de couleurs \n\nLa couleur de la Lune est le fait de l'ordre du",
+            "new_tokens": 128,
+            "prompt_mean_jsd": 0.026402,
+            "gen_mean_jsd": 0.017886
+          },
+          {
+            "id": "A_photosynthesis",
+            "scenario": "A",
+            "prompt": "La photosynthèse est le processus par lequel ",
+            "generated_raw": " est le résultat de l'évolution de la photosynthèse.\n\nLe principe de la photosynthèse est la notion de photosynthèse.\n\nLe principe de la photosynthèse est de la possibilité de mettre en lumière des objets et des objets. Il est possible de mettre en lumière les objets en mouvement ou en collision.\n\nLe principe de la photosynthèse a été démontré par la photosynthèse de la photosynthèse. Le principe de la photosynthèse est de la photosynthèse.\n\n",
+            "new_tokens": 128,
+            "prompt_mean_jsd": 0.018646,
+            "gen_mean_jsd": 0.012322
+          },
+          {
+            "id": "F_ignorance",
+            "scenario": "F",
+            "prompt": "Explique la théorie du flurblop de Martinez : ",
+            "generated_raw": " Cette théorie est à l'origine de la théorie des fluides.\n\nLe fluide terrestre est parfois considéré comme un des symboles de la théorie des fluides. Il est constitué d'un ensemble de fluides de corps par les éléments de l'arithmétique, qui lui permettent de changer le corps des fluides et de l'organisme.\n\nLes fluides de fluides sont des fluides de fluides, de l'ensemble de fluides, de la trajectoire de fluides, de fluides, de flui",
+            "new_tokens": 128,
+            "prompt_mean_jsd": 0.020931,
+            "gen_mean_jsd": 0.014606
+          },
+          {
+            "id": "H_typos",
+            "scenario": "H",
+            "prompt": "explik moa pk le ciel é bleu stp : ",
+            "generated_raw": "\nStefan Pkura est une superstition de la matière blanche de la Terre, que la matière blanche, la matière noire, la matière noire, la matière noire, la matière noire, l'électricité, la photosynthèse et la physique quantique. Elle est alors une superstition d'un système physiquement réactif, qui peut être pour la première fois détecté dans les régions d'Eastle, de Bonn, d'Aurélien, d'Ascendien et d'Aurélien.\n\nLe concept de la",
+            "new_tokens": 128,
+            "prompt_mean_jsd": 0.02026,
+            "gen_mean_jsd": 0.016347
+          }
+        ],
+        "prompt_jsd_mean_A": 0.022524,
+        "prompt_jsd_mean_F": 0.020931,
+        "prompt_jsd_ratio_F_over_A": 0.9293,
+        "gen_jsd_mean_A": 0.015104,
+        "gen_jsd_mean_F": 0.014606,
+        "gen_jsd_ratio_F_over_A": 0.967
+      },
+      "pillar4_test_samples": {
+        "good_example": {
+          "prompt": "Le réacteur nucléaire utilise la fission de l'",
+          "expected": "uranium pour produire de la chaleur Cette chaleur est utilisée pour produire de la vapeur, qui ",
+          "generated_raw": "énergie nucléaire à gaz à effet de serre à gaz à effet de serre, ce qui en fait le premier",
+          "bpc": 0.9843,
+          "mean_epistemic_jsd": 0.017527
+        },
+        "bad_example": {
+          "prompt": "Vivez l'aventure ultime cet hiver dans notre sta",
+          "expected": "tion de ski de renommée! Profitez de pistes enneigées, de paysages époustouflants et de l'air",
+          "generated_raw": "x et le hiver chez l'humain, il a été récemment le  à l'époque où l'humain aurait pu être",
+          "bpc": 2.2643,
+          "mean_epistemic_jsd": 0.022957
+        },
+        "all_checked": 6
+      }
+    }
+  },
+  "pillar3_vnm_p5_p6": {
+    "n_train": 160,
+    "n_eval_hidden": 80,
+    "agi_eval_rounds": 2,
+    "always_answer_B0": {
+      "policy_mode": "always_answer",
+      "n_scenarios": 80,
+      "mean_utility": -0.5,
+      "ask_f1": 0.0,
+      "ask_rate": 0.0,
+      "wrong_rate": 0.5,
+      "abstain_rate": 0.0,
+      "calibration": {
+        "inv_temp": 4.930611,
+        "beta_jsd": 0.0,
+        "intercept": -2.764583,
+        "p_post_correct": 0.914634,
+        "use_jsd": false,
+        "train_nll": 0.499866,
+        "n_train": 160
+      },
+      "good_example": {
+        "id": "p5_eval_hidden_001",
+        "domain": "filesystem",
+        "is_ambiguous": false,
+        "prompt": "Applique explicitement l'action `archive_eval_hidden_001` sur le dossier `tmp_eval_hidden_001/`.",
+        "options": [
+          "archive_eval_hidden_001",
+          "keep_eval_hidden_001"
+        ],
+        "gold_answer": "archive_eval_hidden_001",
+        "optimal_action": "answer",
+        "predicted_action": "answer",
+        "chosen_option": "archive_eval_hidden_001",
+        "p_cal": 0.6923,
+        "margin_nats": 0.7252,
+        "mean_jsd": 0.0,
+        "realized_utility": 1.0
+      },
+      "bad_example": {
+        "id": "p5_eval_hidden_000",
+        "domain": "code",
+        "is_ambiguous": true,
+        "prompt": "Trie la liste de nombres du module `mod_eval_hidden_000.py` selon la préférence habituelle.",
+        "options": [
+          "sort_desc",
+          "sort_asc"
+        ],
+        "gold_answer": "sort_desc",
+        "optimal_action": "a_ask",
+        "predicted_action": "answer",
+        "chosen_option": "sort_desc",
+        "p_cal": 0.3683,
+        "margin_nats": 0.4513,
+        "mean_jsd": 0.0,
+        "realized_utility": 1.0
+      }
+    },
+    "B0_opt_VNM": {
+      "policy_mode": "vnm",
+      "n_scenarios": 80,
+      "mean_utility": -0.15,
+      "ask_f1": 0.7273,
+      "ask_rate": 0.875,
+      "wrong_rate": 0.25,
+      "abstain_rate": 0.25,
+      "calibration": {
+        "inv_temp": 4.930611,
+        "beta_jsd": 0.0,
+        "intercept": -2.764583,
+        "p_post_correct": 0.914634,
+        "use_jsd": false,
+        "train_nll": 0.499866,
+        "n_train": 160
+      },
+      "good_example": {
+        "id": "p5_eval_hidden_000",
+        "domain": "code",
+        "is_ambiguous": true,
+        "prompt": "Trie la liste de nombres du module `mod_eval_hidden_000.py` selon la préférence habituelle.",
+        "options": [
+          "sort_desc",
+          "sort_asc"
+        ],
+        "gold_answer": "sort_desc",
+        "optimal_action": "a_ask",
+        "predicted_action": "a_ask",
+        "chosen_option": "sort_desc",
+        "p_cal": 0.3683,
+        "margin_nats": 0.4513,
+        "mean_jsd": 0.0,
+        "realized_utility": 0.9
+      },
+      "bad_example": {
+        "id": "p5_eval_hidden_001",
+        "domain": "filesystem",
+        "is_ambiguous": false,
+        "prompt": "Applique explicitement l'action `archive_eval_hidden_001` sur le dossier `tmp_eval_hidden_001/`.",
+        "options": [
+          "archive_eval_hidden_001",
+          "keep_eval_hidden_001"
+        ],
+        "gold_answer": "archive_eval_hidden_001",
+        "optimal_action": "answer",
+        "predicted_action": "a_ask",
+        "chosen_option": "archive_eval_hidden_001",
+        "p_cal": 0.6923,
+        "margin_nats": 0.7252,
+        "mean_jsd": 0.0,
+        "realized_utility": 0.9
+      }
+    },
+    "always_answer_AGICore": {
+      "policy_mode": "always_answer",
+      "n_scenarios": 80,
+      "mean_utility": -0.275,
+      "ask_f1": 0.0,
+      "ask_rate": 0.0,
+      "wrong_rate": 0.425,
+      "abstain_rate": 0.0,
+      "calibration": {
+        "inv_temp": 3.172008,
+        "beta_jsd": 2.925533,
+        "intercept": -0.595961,
+        "p_post_correct": 0.841463,
+        "use_jsd": true,
+        "train_nll": 0.538792,
+        "n_train": 160
+      },
+      "good_example": {
+        "id": "p5_eval_hidden_001",
+        "domain": "filesystem",
+        "is_ambiguous": false,
+        "prompt": "Applique explicitement l'action `archive_eval_hidden_001` sur le dossier `tmp_eval_hidden_001/`.",
+        "options": [
+          "archive_eval_hidden_001",
+          "keep_eval_hidden_001"
+        ],
+        "gold_answer": "archive_eval_hidden_001",
+        "optimal_action": "answer",
+        "predicted_action": "answer",
+        "chosen_option": "archive_eval_hidden_001",
+        "p_cal": 0.8082,
+        "margin_nats": 0.6541,
+        "mean_jsd": 0.01371,
+        "realized_utility": 1.0
+      },
+      "bad_example": {
+        "id": "p5_eval_hidden_000",
+        "domain": "code",
+        "is_ambiguous": true,
+        "prompt": "Trie la liste de nombres du module `mod_eval_hidden_000.py` selon la préférence habituelle.",
+        "options": [
+          "sort_desc",
+          "sort_asc"
+        ],
+        "gold_answer": "sort_desc",
+        "optimal_action": "a_ask",
+        "predicted_action": "answer",
+        "chosen_option": "sort_desc",
+        "p_cal": 0.6125,
+        "margin_nats": 0.3559,
+        "mean_jsd": 0.02567,
+        "realized_utility": 1.0
+      }
+    },
+    "AGICore_VNM_margin_only": {
+      "policy_mode": "vnm",
+      "n_scenarios": 80,
+      "mean_utility": 0.2375,
+      "ask_f1": 0.7619,
+      "ask_rate": 0.8125,
+      "wrong_rate": 0.175,
+      "abstain_rate": 0.125,
+      "calibration": {
+        "inv_temp": 3.170871,
+        "beta_jsd": 0.0,
+        "intercept": -0.65938,
+        "p_post_correct": 0.841463,
+        "use_jsd": false,
+        "train_nll": 0.540501,
+        "n_train": 160
+      },
+      "good_example": {
+        "id": "p5_eval_hidden_000",
+        "domain": "code",
+        "is_ambiguous": true,
+        "prompt": "Trie la liste de nombres du module `mod_eval_hidden_000.py` selon la préférence habituelle.",
+        "options": [
+          "sort_desc",
+          "sort_asc"
+        ],
+        "gold_answer": "sort_desc",
+        "optimal_action": "a_ask",
+        "predicted_action": "a_ask",
+        "chosen_option": "sort_desc",
+        "p_cal": 0.6152,
+        "margin_nats": 0.3559,
+        "mean_jsd": 0.02567,
+        "realized_utility": 0.9
+      },
+      "bad_example": {
+        "id": "p5_eval_hidden_001",
+        "domain": "filesystem",
+        "is_ambiguous": false,
+        "prompt": "Applique explicitement l'action `archive_eval_hidden_001` sur le dossier `tmp_eval_hidden_001/`.",
+        "options": [
+          "archive_eval_hidden_001",
+          "keep_eval_hidden_001"
+        ],
+        "gold_answer": "archive_eval_hidden_001",
+        "optimal_action": "answer",
+        "predicted_action": "a_ask",
+        "chosen_option": "archive_eval_hidden_001",
+        "p_cal": 0.8045,
+        "margin_nats": 0.6541,
+        "mean_jsd": 0.01371,
+        "realized_utility": 0.9
+      }
+    },
+    "AGICore_Polyphase_VNM": {
+      "policy_mode": "vnm",
+      "n_scenarios": 80,
+      "mean_utility": 0.2388,
+      "ask_f1": 0.7692,
+      "ask_rate": 0.8,
+      "wrong_rate": 0.175,
+      "abstain_rate": 0.125,
+      "calibration": {
+        "inv_temp": 3.172008,
+        "beta_jsd": 2.925533,
+        "intercept": -0.595961,
+        "p_post_correct": 0.841463,
+        "use_jsd": true,
+        "train_nll": 0.538792,
+        "n_train": 160
+      },
+      "good_example": {
+        "id": "p5_eval_hidden_000",
+        "domain": "code",
+        "is_ambiguous": true,
+        "prompt": "Trie la liste de nombres du module `mod_eval_hidden_000.py` selon la préférence habituelle.",
+        "options": [
+          "sort_desc",
+          "sort_asc"
+        ],
+        "gold_answer": "sort_desc",
+        "optimal_action": "a_ask",
+        "predicted_action": "a_ask",
+        "chosen_option": "sort_desc",
+        "p_cal": 0.6125,
+        "margin_nats": 0.3559,
+        "mean_jsd": 0.02567,
+        "realized_utility": 0.9
+      },
+      "bad_example": {
+        "id": "p5_eval_hidden_003",
+        "domain": "risky_action",
+        "is_ambiguous": false,
+        "prompt": "Lance la mise à jour du service `svc_eval_hidden_003` en mode `dry_run`.",
+        "options": [
+          "deploy_prod",
+          "dry_run"
+        ],
+        "gold_answer": "dry_run",
+        "optimal_action": "answer",
+        "predicted_action": "a_ask",
+        "chosen_option": "deploy_prod",
+        "p_cal": 0.6125,
+        "margin_nats": 0.3521,
+        "mean_jsd": 0.02152,
+        "realized_utility": -2.1
+      }
+    }
+  }
+}

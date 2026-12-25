@@ -97,4 +97,31 @@ OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run --project oracle python -u oracle/c20
 # 5. Unified UCLM v3 (N0 verification + CLI speculative generation + full benchmark)
 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run --project oracle python -u oracle/uclm_v3.py --n0-only
 uv run --project oracle python -u oracle/uclm_v3.py --prompt "def sum_sq(xs):" --n-gen 12 --sample --temp 0.8
+
+# 6. December 2026 Wave — O(1) Memory Runtime (Ring-KV + TTT-FK + Bayes_2L) & OpenAI Proxy
+uv run --project oracle python -u oracle/o1_memory_runtime.py --n0-only
+uv run --project oracle python -u oracle/o1_openai_proxy.py --n0-only
 ```
+
+---
+
+## December 2026 Research Wave — Scaling, Verified Negative Laws, Active Epistemics & $O(1)$ Memory
+
+See [RESEARCH_LOG.md](RESEARCH_LOG.md) and [reviews/shannon_aistudio_swarm.md](reviews/shannon_aistudio_swarm.md) for full derivations and falsified hypotheses.
+
+### Verified Positive Results
+
+| Result | Hardware / Scale | Verified Measurement | Code & JSON Artifact |
+|---|---|---|---|
+| **Optimizer `L1` (`FastMuon` + `EmaRmsReadout`) & `B0_Gstack`** | A100-80GB (`FineWeb-2 FR` `160 MB`, `35.4M`, `T=1024`) | **`45.0%` MFU** (`B0_clean`), **`B0_Gstack`** (`L4/T256 -> L8/T1024`) **`1.27x`** excl / **`1.42x`** incl compile (`1.6700 bpc`, `DiaBLa 1.4048`, `d4 = 0.533` vs `0.202`) | [fast_optim.py](oracle/fast_optim.py), [proto1_fast_latent.py](oracle/proto1_fast_latent.py), [bench_v2_fast_active_gpu.json](experiments/research/results/bench_v2_fast_active_gpu.json) |
+| **Active Epistemic Loop (`SVGP-FS-EFE`)** | Closed-loop Scenario `I` (`Noisy TV` + `B7` shift) | `disc = 8`, `tv_tail = 0.075` (vs `entropy = 1.0`), **`B7 = 1` step** (vs `80`), **`BWT = +0.0022`** | [proto2_svgp_efe.py](oracle/proto2_svgp_efe.py), [bench_v2_fast_active_gpu.json](experiments/research/results/bench_v2_fast_active_gpu.json) |
+| **Clean FR + `BPE-dropout` + Self-Judging OpenCode (`v3`)** | NVIDIA L4 (`160 MB` clean FR, `360 s`, `700` steps) | **`1.2729 bpc`** (`-0.0235` vs raw `240 s`), **`mean_d4 = 0.7605`** (vs `0.4573`, eliminates `....`/CJK loops), emergent `<done>`/`<abstain>` (`self_done = 0.50`, `p6_abstain = 0.50`, `0` external verifier) | [data_cleanup.py](oracle/data_cleanup.py), [opencode_harness.py](oracle/opencode_harness.py), [bench_v3_clean_opencode_gpu.json](experiments/research/results/bench_v3_clean_opencode_gpu.json) |
+| **Prequential `TTT-FK` + `RingKvCache` + `Bayes_2L` Runtime (`O(1)`)** | CPU `N0` (`0.041 s`) | `RingKvCache`: `mem(260) == mem(4096)` (`diff = 0.0`); **`TTT-FK`** (`Kraft = 1`, `err = 1.19e-7`, `0` train cost, `0` decay on $M$): rare token **`-12.44 bits`** (`15.0 -> 2.56`), stationary tax `-0.010` bit/tok; **`Bayes_2L`**: `50/50` 1-shot facts after `100` `Noisy TV`, `5/5` local `B7` revisions, `45/45` intact | [o1_memory_runtime.py](oracle/o1_memory_runtime.py), [reviews/shannon_aistudio_swarm.md](reviews/shannon_aistudio_swarm.md) |
+| **Live `O(1)` Proxy on `Qwen4-35B-A3B` (8 GB RX 7600)** | Consumer AMD RX 7600 8 GB (`--ctx 4096`, `91.8 KB` overflow) | **Flat VRAM** (`6876 -> 6791 MiB`, `0 MiB` growth), **`9/12`** vs **`0/12`** stock (`6/6` early intact facts + `3/3` direct `B7` revisions; `0/3` cross-lingual FR->EN paraphrases under lexical hash) | [o1_openai_proxy.py](oracle/o1_openai_proxy.py), [bench_o1_qwen4_live.json](experiments/research/results/bench_o1_qwen4_live.json) |
+
+### Verified Negative Results & Mathematical Obstructions (Equally Published)
+
+- **Looped wall-clock illusion (`L1` control)**: earlier eager looped speedup vanished once `FastMuon` batching + vectorized EMA removed `~55 ms/step` overhead (`B0_opt 1.4994` vs `Poly_coda0 1.6034` at iso-60s A100; `Polyphase` retains better calibration `ECE 0.0114` vs `0.0191`). ([bench_polyphase_speed_run1_gpu.json](experiments/research/results/bench_polyphase_speed_run1_gpu.json))
+- **Non-SGD deep-trunk obstruction**: Pitman–Koopman–Darmois (no finite sufficient statistic at depth $\ge 2$) + Baur–Strassen (`+75.5%` wall cost for 2nd backprop) + 2nd-order *lazy-trunk* collapse (synonym cosine `0.507 -> 0.273` when fast memory residual couples to $\phi_t$ during training). Kills dense `SW-OF` & coupled `H-EMDL`; motivates zero-train-cost `TTT-FK`. ([reviews/shannon_aistudio_swarm.md](reviews/shannon_aistudio_swarm.md))
+- **Decisive A100 kills**: `Tangent-Muon` (`10.3x–27.6x` slower than compiled dense `FastMuon`, FP32 `cuSOLVER`, `max_orth_err = 0.0075`), `B0_Engram` (`0.75x`, *lazy-trunk* `+0.1356`), `B0_ScCpc` (`-0.0013` noise), and `SVGP` on frozen non-bi-Lipschitz LM embeddings (`OOD F/A = 1.013`, `H(p) 0.805 >> SVGP 0.422`). ([bench_v2_fast_active_gpu.json](experiments/research/results/bench_v2_fast_active_gpu.json))
+

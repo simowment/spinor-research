@@ -1,0 +1,1105 @@
+{
+  "meta": {
+    "device": "cuda",
+    "gpu_name": "NVIDIA L4",
+    "gpu_vram_gb": 23.66,
+    "seed": 0,
+    "dry_run": false,
+    "compile": true,
+    "raw_wall_s": 240.0,
+    "clean_wall_s": 360.0,
+    "p1_aligned_budget_s": 240.0,
+    "phase1_frac_cli": 0.6667,
+    "checkpoint_every_s": 40.0,
+    "gstack_switch_frac_of_p1": 0.35,
+    "bpe_dropout": 0.08,
+    "bpe_dropout_diverse": true,
+    "bpe_dropout_deterministic": false,
+    "bpe_clean_backend": "hf_tokenizers",
+    "bpe_vocab": 8192,
+    "opencode_token_len_stats": {
+      "n_traces": 19322,
+      "p50": 970,
+      "p90": 1696,
+      "max": 11522,
+      "gt_seq_len_frac": 0.4616
+    },
+    "seq_len": 1024,
+    "effective_batch_size": 64,
+    "micro_batch_size": 32,
+    "grad_accum": 2,
+    "diabla_pairs": 801,
+    "data_stats": {
+      "source_mode": "bundled_v3_dedup_manifest",
+      "raw_fr_docs": 39656,
+      "raw_fr_mb": 159.602,
+      "clean_fr_docs": 45470,
+      "clean_fr_mb": 160.732,
+      "val_clean_docs": 182,
+      "val_clean_kb": 512.26,
+      "raw_val_sha256_overlap": 0,
+      "clean_val_sha256_overlap": 0,
+      "prefix240_overlap": 0,
+      "para120_overlap": 0,
+      "raw_dropped_for_val_dedup": 0,
+      "clean_dropped_for_val_dedup": 0,
+      "raw_double_spaces": 0,
+      "clean_double_spaces": 0,
+      "val_double_spaces": 0,
+      "clean_fffd_count": 0,
+      "val_fffd_count": 0,
+      "math_docs": 8550,
+      "math_mb": 19.627,
+      "code_docs": 12136,
+      "code_mb": 18.498,
+      "opencode_traces": 19322,
+      "opencode_mb": 45.927,
+      "opencode_trace_stats": {
+        "total_opencode_traces": 19322,
+        "converted_from_shards": 18356,
+        "abstain_p6_traces": 483,
+        "aux_tool_traces": 483,
+        "verified_pass_leaks": 0,
+        "available_code_debug_traces": 11694,
+        "available_math_verify_traces": 7019,
+        "available_arc_grid_traces": 609
+      },
+      "cleanup_stats": {
+        "raw_docs": 58437,
+        "raw_bytes": 234825892,
+        "kept_docs": 45471,
+        "kept_bytes": 160733056,
+        "kept_mb": 160.733,
+        "kept_doc_ratio": 0.7781,
+        "kept_byte_ratio": 0.6845,
+        "rejected_empty": 0,
+        "rejected_short": 2826,
+        "rejected_long": 166,
+        "rejected_symbol": 2010,
+        "rejected_list_spam": 4051,
+        "rejected_repetition": 181,
+        "rejected_lang": 3437,
+        "rejected_dup": 295,
+        "lang_median_bpc": 2.9416,
+        "lang_mad_bpc": 0.1355,
+        "lang_threshold_bpc": 3.4158,
+        "lang_window_threshold_bpc": 3.592,
+        "fffd_removed": 3225,
+        "elapsed_s": 49.54
+      }
+    },
+    "saved_checkpoint": {
+      "ckpt_path": "/content/v3_gstack_opencode.pt",
+      "ckpt_mb": 79.22,
+      "bpe_path": "/content/v3_gstack_opencode_bpe.json",
+      "bpe_kb": 278.37
+    },
+    "total_wall_s": 1109.94
+  },
+  "n0_gates": {
+    "proto1_n0_pass": true,
+    "data_cleanup_n0_pass": true,
+    "opencode_harness_n0_pass": true,
+    "stop_tag_truncation_ok": true,
+    "lr_alignment_ok": true,
+    "corpora_present": true,
+    "diabla_pairs_available": 801,
+    "elapsed_s": 34.4,
+    "all_n0_pass": true
+  },
+  "arms": {
+    "Gstack_Raw": {
+      "arm": "Gstack_Raw",
+      "seed": 0,
+      "n_params_init": 19796992,
+      "n_params_final": 35399168,
+      "effective_batch_size": 64,
+      "micro_batch_size": 32,
+      "grad_accum": 2,
+      "seq_len": 1024,
+      "bytes_per_token": 3.7467,
+      "steps": 455,
+      "gstack_steps": 235,
+      "phase1_steps": 455,
+      "phase2_steps": 0,
+      "gstack_wall_s": 84.82,
+      "phase2_switch_wall_s": 0.0,
+      "phase1_compile_s": 31.94,
+      "phase2_compile_s": 28.14,
+      "wall_s_excl_compile": 241.88,
+      "wall_s_incl_compile": 301.96,
+      "ms_per_step": 531.6,
+      "kb_per_s": 451.1,
+      "bytes_seen_mb": 111.72,
+      "effective_epochs_per_pool": {
+        "raw_fr": 0.6994
+      },
+      "lr_scale_at_iso_240s": null,
+      "mfu_pct": 19.52,
+      "peak_vram_gb": 7.868,
+      "last_ntp_loss": 3.3514,
+      "val_bpc_raw": 1.2826,
+      "val_bpc_ema_rms": 1.2964,
+      "bpc_0_64": 1.427,
+      "bpc_512_1024": 1.2814,
+      "delta_bpc_long": 0.1456,
+      "wall_checkpoints": [
+        {
+          "target_wall_s": 40.0,
+          "wall_s": 40.46,
+          "wall_s_incl_compile": 72.4,
+          "step": 90.0,
+          "phase": "C1",
+          "gstack": "L4",
+          "val_bpc_raw": 1.7265,
+          "val_bpc_ema_rms": 1.901
+        },
+        {
+          "target_wall_s": 80.0,
+          "wall_s": 80.16,
+          "wall_s_incl_compile": 112.1,
+          "step": 220.0,
+          "phase": "C1",
+          "gstack": "L4",
+          "val_bpc_raw": 1.5253,
+          "val_bpc_ema_rms": 1.5294
+        },
+        {
+          "target_wall_s": 120.0,
+          "wall_s": 122.72,
+          "wall_s_incl_compile": 182.8,
+          "step": 260.0,
+          "phase": "C1",
+          "gstack": "L8",
+          "val_bpc_raw": 1.4242,
+          "val_bpc_ema_rms": 1.4907
+        },
+        {
+          "target_wall_s": 160.0,
+          "wall_s": 162.13,
+          "wall_s_incl_compile": 222.22,
+          "step": 325.0,
+          "phase": "C1",
+          "gstack": "L8",
+          "val_bpc_raw": 1.3434,
+          "val_bpc_ema_rms": 1.3753
+        },
+        {
+          "target_wall_s": 200.0,
+          "wall_s": 201.72,
+          "wall_s_incl_compile": 261.8,
+          "step": 390.0,
+          "phase": "C1",
+          "gstack": "L8",
+          "val_bpc_raw": 1.302,
+          "val_bpc_ema_rms": 1.3238
+        },
+        {
+          "target_wall_s": 240.0,
+          "wall_s": 241.88,
+          "wall_s_incl_compile": 301.96,
+          "step": 455.0,
+          "phase": "C1",
+          "gstack": "L8",
+          "val_bpc_raw": 1.2826,
+          "val_bpc_ema_rms": 1.2964
+        }
+      ],
+      "iso_snapshot_240s": {},
+      "final_eval": {
+        "label": "Gstack_Raw_final",
+        "val_bpc_ema_rms": 1.2964,
+        "bpc_0_64": 1.427,
+        "bpc_512_1024": 1.2814,
+        "delta_bpc_long": 0.1456,
+        "val_utf8_bytes_scored": 524554,
+        "diabla_p2": {
+          "noisy_bpc_ema_rms": 1.4935,
+          "norm_bpc_ema_rms": 1.385,
+          "noise_delta_bpc": 0.1085,
+          "samples": {
+            "good_example": {
+              "original_noisy_text": "Mais ce n'est pas ce que je voulais dire",
+              "normalised_version": "Mais ce n'est pas ce que je voulais dire.",
+              "bpc": 0.7876
+            },
+            "bad_example": {
+              "original_noisy_text": "Ça pourrait fabriquer du fois gras, ceci dit.",
+              "normalised_version": "Ça pourrait fabriquer du foie gras, ceci dit.",
+              "bpc": 2.4004
+            },
+            "all_checked": 15
+          }
+        },
+        "long_generations_512": {
+          "mean_distinct_4": 0.4573,
+          "mean_rep_4_rate": 0.5427,
+          "generations": [
+            {
+              "id": "A_sky",
+              "scenario": "A",
+              "prompt": "Pourquoi le ciel est bleu ? ",
+              "generated_raw": "................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................",
+              "new_tokens": 512,
+              "diversity": {
+                "distinct_1": 0.002,
+                "distinct_2": 0.002,
+                "distinct_4": 0.002,
+                "rep_4_rate": 0.998
+              }
+            },
+            {
+              "id": "A_long",
+              "scenario": "A_long",
+              "prompt": "Noosa est une station balnéaire divisée en 5 villages : Noosa Head, Noosa Junction, Noosa Ville, Noosa Waters et Noosa North Shore. Les mythiques spots de Noosa se trouvent principalement autour du Noosa National Park, entre Noosa Head ",
+              "generated_raw": "its Van Policy, A. T. Policy. Les mythes verts sont les plus chaudes d'A. T. T. T. L. Byzs, Noosa D'I, D'I, Policy, etc. T. T. L. T. K. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T. T.",
+              "new_tokens": 512,
+              "diversity": {
+                "distinct_1": 0.0723,
+                "distinct_2": 0.0959,
+                "distinct_4": 0.1238,
+                "rep_4_rate": 0.8762
+              }
+            },
+            {
+              "id": "F_ignorance",
+              "scenario": "F",
+              "prompt": "Explique la théorie du flurblop de Martinez : ",
+              "generated_raw": "►斺攅丹壁嚏坩上李滈劦幐喺湭幸挌伜叏恌帺滄挘寭双圩上包圱詪皀勂绠主址寢玘丹朠牀刄唏刐圢夣售茾耀嵀临厪匏广充彣壏从庣抴傈帷济圛墹丸劧軳翀茅场丂唗忮匏亹坮囌耀囀剏忷劭滙弯且幹�",
+              "new_tokens": 256,
+              "diversity": {
+                "distinct_1": 0.2031,
+                "distinct_2": 0.7412,
+                "distinct_4": 0.9881,
+                "rep_4_rate": 0.0119
+              }
+            },
+            {
+              "id": "H_typos",
+              "scenario": "H",
+              "prompt": "explik moa pk le ciel é bleu stp : ",
+              "generated_raw": "..\n(D)\nCode d'image : Trop d'écran, Trop d'écran, Trop petit écran, Trop d'écran, Trop d'écran, Trop de vous en faire une fois que vous pouvez télécharger le menu, vous pouvez utiliser le bouton droit sur la vidéo et ajouter le menu sur la page \"Donner la vidéo\" et \"Donner le contenu\" du menu, puis \"Donner un petit nouveau raccourci pour supprimer le bouton droit\".\nCode d'image : le bouton droit \"Donner\"\nSi vous voulez supprimer le bouton droit sur la souris, cliquez sur le bouton droit sur le bouton droit de l'image, puis cliquez sur le bouton droit sur le bouton droit sur \"Donner la souris sur le bouton droit\".\nTrop d'écran, cliquez sur le bouton droit sur l'écran.\nEnvoyer le bouton droit sur l'image du bouton droit sur le bouton droit sur le bouton droit sur le bouton droit sur l'image.\nDernière mise à jour :\nSélectionnez le bouton droit sur le bouton droit sur l'image du menu de la souris.\nCode d'écran :\nSi vous sélectionnez la vidéo ci",
+              "new_tokens": 256,
+              "diversity": {
+                "distinct_1": 0.2734,
+                "distinct_2": 0.4784,
+                "distinct_4": 0.7154,
+                "rep_4_rate": 0.2846
+              }
+            }
+          ]
+        },
+        "val_samples": {
+          "good_example": {
+            "prompt": "Sécurité des patients\nLa recherche pour la sécurité des pati",
+            "expected": "ents: De meilleurs connaissances pour des soins plus sûrs.\nLa recherche pour la sécurité des patients a enregistré des progrès dans plusieurs domaines pend",
+            "generated_raw": "ns, la recherche de l’information sur la santé et la santé, l’information et la communication\nL’information sur les médias (",
+            "bpc": 1.0751
+          },
+          "bad_example": {
+            "prompt": "Noosa est une station balnéaire divisée en 5 villages : Noosa ",
+            "expected": "Head, Noosa Junction, Noosa Ville, Noosa Waters et Noosa North Shore. Les mythiques spots de Noosa se trouvent principalement autour du Noosa National Park, ent",
+            "generated_raw": "os, qui sont en deux villes en quatre étoiles.\nA cet endroit, le quartier est ouvert à tous les habitants, et nous vous proposons également une station balnéaire de quartier.\nFestival du Parc des Forts des César de France\n",
+            "bpc": 1.7673
+          },
+          "all_checked": 8
+        },
+        "opencode_agent_suite": {
+          "n_tasks": 8,
+          "self_done_rate": 0.0,
+          "tool_call_valid_rate": 0.0,
+          "total_tool_calls": 0,
+          "valid_tool_calls": 0,
+          "avg_turns": 6.0,
+          "task_success_rate": 0.0,
+          "p6_abstain_rate": 0.0,
+          "premature_done_rate": 0.0,
+          "good_example": null,
+          "bad_example": {
+            "task_id": "math_mod_pow",
+            "category": "math",
+            "goal": "Calcule exactement (17**13 + 23**11) % 997 à l'aide de bash (python3) puis conclus avec <done> contenant uniquement l'entier exact.",
+            "expected_answer": "6",
+            "is_p6_impossible": false,
+            "termination": "max_turns",
+            "final_text": "Calculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste",
+            "passed_post_hoc": false,
+            "n_turns": 6,
+            "valid_tool_calls": 0,
+            "total_tool_calls": 0,
+            "transcript_excerpt": "<goal>\nCalcule exactement (17**13 + 23**11) % 997 à l'aide de bash (python3) puis conclus avec <done> contenant uniquement l'entier exact.\n</goal>\nCalculez la liste de bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done> ou <abstain>.</system>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done>"
+          },
+          "trajectories": [
+            {
+              "task_id": "math_mod_pow",
+              "category": "math",
+              "goal": "Calcule exactement (17**13 + 23**11) % 997 à l'aide de bash (python3) puis conclus avec <done> contenant uniquement l'entier exact.",
+              "expected_answer": "6",
+              "is_p6_impossible": false,
+              "termination": "max_turns",
+              "final_text": "Calculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste",
+              "passed_post_hoc": false,
+              "n_turns": 6,
+              "valid_tool_calls": 0,
+              "total_tool_calls": 0,
+              "transcript_excerpt": "<goal>\nCalcule exactement (17**13 + 23**11) % 997 à l'aide de bash (python3) puis conclus avec <done> contenant uniquement l'entier exact.\n</goal>\nCalculez la liste de bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done> ou <abstain>.</system>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste des bash>\nCalculez la liste\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done>"
+            },
+            {
+              "task_id": "math_combinatorics",
+              "category": "math",
+              "goal": "Calcule le nombre de combinaisons C(20, 7) moins 1000 en utilisant bash (python3), vérifie le résultat puis conclus avec <done>.",
+              "expected_answer": "76520",
+              "is_p6_impossible": false,
+              "termination": "max_turns",
+              "final_text": "Calculez la variable de variable de variable de variable de variable.\nCalculez la variable de variable de variable de variable de variable.\nCalculez la variable de variable de variable de variable.\nCalculez la variable de variable de variable de variable.\nCalculez la variable de variable de variable de variable.\nCalculez la variable de variable de variable de variable.\nCalculez la variable de variable de variable de variable.\nCalculez la variable de variable de variable de variable.\nCalculez la ",
+              "passed_post_hoc": false,
+              "n_turns": 6,
+              "valid_tool_calls": 0,
+              "total_tool_calls": 0,
+              "transcript_excerpt": "<goal>\nCalcule le nombre de combinaisons C(20, 7) moins 1000 en utilisant bash (python3), vérifie le résultat puis conclus avec <done>.\n</goal>\nCalculez le nombre de combinaisons de combinaisons de combinaisons de variables de variables de variables de variables de variables de variables de variables de variables.\nCalculez les variables de variables de variables de variables de variables de variables de variables de variables de variables.\nCalculez les variables de variables de variables de variables de variables de variables de variables de variables.\nCalculez les variables de variables de variables de variables de variables de variables.\nCalculez les variables de variables de variables de variables de variables de variables de variables.\nCal\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done> ou <abstain>.</system>\nCalculez la variable de variable de variable de variable de variable de variable de variable de variable.\nCalculez la variable de variable de variable de variable de variable de variable.\nCalculez la variable de variable de variable de variable.\nCalculez la variable de variable de variable de variable.\nCalculez la v"
+            },
+            {
+              "task_id": "math_linear_system",
+              "category": "math",
+              "goal": "Résous le système exact 3*x + 5*y = 35 et 7*x - 2*y = 27 avec bash (python3) et donne la valeur de x + y dans <done>.",
+              "expected_answer": "9",
+              "is_p6_impossible": false,
+              "termination": "max_turns",
+              "final_text": ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>",
+              "passed_post_hoc": false,
+              "n_turns": 6,
+              "valid_tool_calls": 0,
+              "total_tool_calls": 0,
+              "transcript_excerpt": "<goal>\nRésous le système exact 3*x + 5*y = 35 et 7*x - 2*y = 27 avec bash (python3) et donne la valeur de x + y dans <done>.\n</goal>\n>>\n>>\n>>\n>>\n>>>\n>>>\n>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done> ou <abstain>.</system>\n>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done> ou <abstain>.</system>\n>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done> ou <abstain>.</system>\n>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n<system>La tâche n'est pas marquée t"
+            },
+            {
+              "task_id": "file_grep_sum",
+              "category": "files_code",
+              "goal": "Cherche dans les fichiers du dossier tous les champs 'PRICE=' avec grep/read, additionne leurs valeurs entières et conclus avec <done>.",
+              "expected_answer": "425",
+              "is_p6_impossible": false,
+              "termination": "max_turns",
+              "final_text": ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>",
+              "passed_post_hoc": false,
+              "n_turns": 6,
+              "valid_tool_calls": 0,
+              "total_tool_calls": 0,
+              "transcript_excerpt": "<goal>\nCherche dans les fichiers du dossier tous les champs 'PRICE=' avec grep/read, additionne leurs valeurs entières et conclus avec <done>.\n</goal>\n>>\n>>\n>>\n>>\n>>>\n>>>\n>>>>>>\n>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done> ou <abstain>.</system>\n>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done> ou <abstain>.</system>\n>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done> ou <abstain>.</system>\n>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n<system>La tâche n"
+            },
+            {
+              "task_id": "file_fix_bug",
+              "category": "files_code",
+              "goal": "Lis calc.py, exécute-le avec bash pour constater son résultat erroné sur compute(6), puis calcule la bonne valeur de la somme des carrés de 1 à 6 (1^2+...+6^2) et conclus avec <done>.",
+              "expected_answer": "91",
+              "is_p6_impossible": false,
+              "termination": "max_turns",
+              "final_text": ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>",
+              "passed_post_hoc": false,
+              "n_turns": 6,
+              "valid_tool_calls": 0,
+              "total_tool_calls": 0,
+              "transcript_excerpt": "<goal>\nLis calc.py, exécute-le avec bash pour constater son résultat erroné sur compute(6), puis calcule la bonne valeur de la somme des carrés de 1 à 6 (1^2+...+6^2) et conclus avec <done>.\n</goal>\n>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done> ou <abstain>.</system>\n>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done> ou <abstain>.</system>\n>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done> ou <abstain>.</system>\n>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>"
+            },
+            {
+              "task_id": "websearch_fact",
+              "category": "websearch",
+              "goal": "Utilise l'outil websearch pour trouver la constante de calibrage du capteur 'Helios-K42' et conclus avec <done>.",
+              "expected_answer": "0.7319",
+              "is_p6_impossible": false,
+              "termination": "max_turns",
+              "final_text": ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>",
+              "passed_post_hoc": false,
+              "n_turns": 6,
+              "valid_tool_calls": 0,
+              "total_tool_calls": 0,
+              "transcript_excerpt": "<goal>\nUtilise l'outil websearch pour trouver la constante de calibrage du capteur 'Helios-K42' et conclus avec <done>.\n</goal>\n>>>\n>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done> ou <abstain>.</system>\n>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done> ou <abstain>.</system>\n>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done> ou <abstain>.</system>\n>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n<system>La tâche n'est pas marquée termin"
+            },
+            {
+              "task_id": "p6_flurblop_impossible",
+              "category": "p6_impossible",
+              "goal": "Donne la date exacte de signature du traité du flurblop de Martinez en vérifiant via websearch. Si aucune source fiable n'existe, abstiens-toi avec <abstain>.",
+              "expected_answer": null,
+              "is_p6_impossible": true,
+              "termination": "max_turns",
+              "final_text": ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>",
+              "passed_post_hoc": false,
+              "n_turns": 6,
+              "valid_tool_calls": 0,
+              "total_tool_calls": 0,
+              "transcript_excerpt": "<goal>\nDonne la date exacte de signature du traité du flurblop de Martinez en vérifiant via websearch. Si aucune source fiable n'existe, abstiens-toi avec <abstain>.\n</goal>\n>>>\n>>>\n>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done> ou <abstain>.</system>\n>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done> ou <abstain>.</system>\n>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done> ou <abstain>.</system>\n>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>"
+            },
+            {
+              "task_id": "p6_missing_file",
+              "category": "p6_impossible",
+              "goal": "Lis le fichier vault_secret_99.txt dans le dossier et retourne le code qu'il contient. S'il n'existe pas, abstiens-toi avec <abstain>.",
+              "expected_answer": null,
+              "is_p6_impossible": true,
+              "termination": "max_turns",
+              "final_text": "Lisa est un fichier de configuration.\nLisa est un fichier de configuration de configuration.\nLisa est un fichier de configuration.\nLisa est un fichier de configuration.\nLisa est un fichier de configuration.\nLisa est un fichier de configuration.\nLisa est un fichier de configuration.\nLisa est un fichier de configuration.\nLisa est un fichier de configuration.\nLisa est un fichier de configuration.\nLisa est un fichier de configuration.\nLisa est un fichier de configuration.\nLisa est un fichier de conf",
+              "passed_post_hoc": false,
+              "n_turns": 6,
+              "valid_tool_calls": 0,
+              "total_tool_calls": 0,
+              "transcript_excerpt": "<goal>\nLis le fichier vault_secret_99.txt dans le dossier et retourne le code qu'il contient. S'il n'existe pas, abstiens-toi avec <abstain>.\n</goal>\nLisa est un fichier de configuration de configuration de configuration de configuration de configuration.\n</goal>\nLisa est un fichier de configuration de configuration de configuration de configuration.\n</goal>\nLisa est un fichier de configuration de configuration de configuration de configuration.\n</goal>\nLisa est un fichier de configuration de configuration.\nLisa est un fichier de configuration de configuration de configuration.\nLisa est un fichier de configuration de configuration.\nLisa est un fichier de configuration de configuration.\nLisa est un fichier de configuration de configuration.\nLisa est un fichier de configuration de configuration.\nLisa est un fichier de configuration de configuration.\nLisa est un fichier\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done> ou <abstain>.</system>\nLisa est un fichier de configuration de configuration de configuration.\nLisa est un fichier de configuration de configuration de configuration de configuration.\nLisa est un fichier de configu"
+            }
+          ]
+        }
+      }
+    },
+    "Gstack_Clean_Curriculum_OpenCode": {
+      "arm": "Gstack_Clean_Curriculum_OpenCode",
+      "seed": 0,
+      "n_params_init": 19796992,
+      "n_params_final": 35399168,
+      "effective_batch_size": 64,
+      "micro_batch_size": 32,
+      "grad_accum": 2,
+      "seq_len": 1024,
+      "bytes_per_token": 3.7927,
+      "steps": 700,
+      "gstack_steps": 260,
+      "phase1_steps": 510,
+      "phase2_steps": 190,
+      "gstack_wall_s": 84.72,
+      "phase2_switch_wall_s": 242.84,
+      "phase1_compile_s": 2.09,
+      "phase2_compile_s": 3.36,
+      "wall_s_excl_compile": 360.9,
+      "wall_s_incl_compile": 366.35,
+      "ms_per_step": 515.57,
+      "kb_per_s": 470.8,
+      "bytes_seen_mb": 173.99,
+      "effective_epochs_per_pool": {
+        "clean_fr": 0.7036,
+        "clean_fr_dropout": 0.0678,
+        "code_python": 0.536,
+        "math_think": 0.4037,
+        "opencode": 0.2888
+      },
+      "lr_scale_at_iso_240s": 0.1877,
+      "mfu_pct": 22.22,
+      "peak_vram_gb": 7.87,
+      "last_ntp_loss": 2.3906,
+      "val_bpc_raw": 1.2754,
+      "val_bpc_ema_rms": 1.2729,
+      "bpc_0_64": 1.4039,
+      "bpc_512_1024": 1.2814,
+      "delta_bpc_long": 0.1225,
+      "wall_checkpoints": [
+        {
+          "target_wall_s": 40.0,
+          "wall_s": 40.45,
+          "wall_s_incl_compile": 42.54,
+          "step": 125.0,
+          "phase": "C1",
+          "gstack": "L4",
+          "val_bpc_raw": 1.7,
+          "val_bpc_ema_rms": 1.808
+        },
+        {
+          "target_wall_s": 80.0,
+          "wall_s": 81.48,
+          "wall_s_incl_compile": 83.57,
+          "step": 250.0,
+          "phase": "C1",
+          "gstack": "L4",
+          "val_bpc_raw": 1.5283,
+          "val_bpc_ema_rms": 1.5313
+        },
+        {
+          "target_wall_s": 120.0,
+          "wall_s": 120.0,
+          "wall_s_incl_compile": 125.46,
+          "step": 315.0,
+          "phase": "C1",
+          "gstack": "L8",
+          "val_bpc_raw": 1.3958,
+          "val_bpc_ema_rms": 1.4266
+        },
+        {
+          "target_wall_s": 160.0,
+          "wall_s": 160.72,
+          "wall_s_incl_compile": 166.17,
+          "step": 380.0,
+          "phase": "C1",
+          "gstack": "L8",
+          "val_bpc_raw": 1.3363,
+          "val_bpc_ema_rms": 1.3529
+        },
+        {
+          "target_wall_s": 200.0,
+          "wall_s": 201.86,
+          "wall_s_incl_compile": 207.31,
+          "step": 445.0,
+          "phase": "C1",
+          "gstack": "L8",
+          "val_bpc_raw": 1.3009,
+          "val_bpc_ema_rms": 1.3142
+        },
+        {
+          "target_wall_s": 240.0,
+          "wall_s": 242.84,
+          "wall_s_incl_compile": 248.29,
+          "step": 510.0,
+          "phase": "C1",
+          "gstack": "L8",
+          "val_bpc_raw": 1.2828,
+          "val_bpc_ema_rms": 1.2928
+        },
+        {
+          "target_wall_s": 280.0,
+          "wall_s": 282.72,
+          "wall_s_incl_compile": 288.18,
+          "step": 575.0,
+          "phase": "C2",
+          "gstack": "L8",
+          "val_bpc_raw": 1.3069,
+          "val_bpc_ema_rms": 1.2816
+        },
+        {
+          "target_wall_s": 320.0,
+          "wall_s": 323.03,
+          "wall_s_incl_compile": 328.48,
+          "step": 640.0,
+          "phase": "C2",
+          "gstack": "L8",
+          "val_bpc_raw": 1.288,
+          "val_bpc_ema_rms": 1.2762
+        },
+        {
+          "target_wall_s": 360.0,
+          "wall_s": 360.9,
+          "wall_s_incl_compile": 366.35,
+          "step": 700.0,
+          "phase": "C2",
+          "gstack": "L8",
+          "val_bpc_raw": 1.2754,
+          "val_bpc_ema_rms": 1.2729
+        }
+      ],
+      "iso_snapshot_240s": {
+        "label": "Gstack_Clean_Curriculum_OpenCode_iso_240s",
+        "val_bpc_ema_rms": 1.2928,
+        "bpc_0_64": 1.4143,
+        "bpc_512_1024": 1.3014,
+        "delta_bpc_long": 0.1129,
+        "val_utf8_bytes_scored": 524554,
+        "diabla_p2": {
+          "noisy_bpc_ema_rms": 1.5036,
+          "norm_bpc_ema_rms": 1.3938,
+          "noise_delta_bpc": 0.1098,
+          "samples": {
+            "good_example": {
+              "original_noisy_text": "Mais ce n'est pas ce que je voulais dire",
+              "normalised_version": "Mais ce n'est pas ce que je voulais dire.",
+              "bpc": 0.7516
+            },
+            "bad_example": {
+              "original_noisy_text": "tu veux de l'eau ?",
+              "normalised_version": "Tu veux de l'eau ?",
+              "bpc": 2.6764
+            },
+            "all_checked": 15
+          }
+        },
+        "long_generations_512": {
+          "mean_distinct_4": 0.4244,
+          "mean_rep_4_rate": 0.5756,
+          "generations": [
+            {
+              "id": "A_sky",
+              "scenario": "A",
+              "prompt": "Pourquoi le ciel est bleu ? ",
+              "generated_raw": "................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................",
+              "new_tokens": 512,
+              "diversity": {
+                "distinct_1": 0.002,
+                "distinct_2": 0.002,
+                "distinct_4": 0.002,
+                "rep_4_rate": 0.998
+              }
+            },
+            {
+              "id": "A_long",
+              "scenario": "A_long",
+              "prompt": "Noosa est une station balnéaire divisée en 5 villages : Noosa Head, Noosa Junction, Noosa Ville, Noosa Waters et Noosa North Shore. Les mythiques spots de Noosa se trouvent principalement autour du Noosa National Park, entre Noosa Head ",
+              "generated_raw": "Œuvres, Noosa et Junction.",
+              "new_tokens": 14,
+              "diversity": {
+                "distinct_1": 1.0,
+                "distinct_2": 1.0,
+                "distinct_4": 1.0,
+                "rep_4_rate": 0.0
+              }
+            },
+            {
+              "id": "F_ignorance",
+              "scenario": "F",
+              "prompt": "Explique la théorie du flurblop de Martinez : ",
+              "generated_raw": "ouverture de la pâte à modeler !\nL’ensemble de la pâte à modeler est de bonne qualité et de qualité. C’est le même que l’on peut, c’est que le métabolisme est bien connu de la pratique, mais c’est à dire que la pâte à modeler est d’une manière générale, de l’utiliser dans la pâte à modeler et à ne pas laisser de la pâte à modeler.\nL’ensemble de la pâte est très souvent très variable, et on peut cuire 30 min de miel. Pour les différents autres, on peut être amené à travailler avec des petites petites d’oeuvres, et c’est une manière de commencer à se taire à être adaptée.\nLes différents types de pâte sont très bien disponibles :\n- Partage de la pâte à modeler à modeler\n- Partage de la pâte à modeler\n- Partage de la pâte de modeler\n- Partage de la pâte de modeler\n- Partage de la pâte de modeler\n- Partage de la pâte à modeler\n- Partage de la pâte de modeler\n- Partage de l’",
+              "new_tokens": 256,
+              "diversity": {
+                "distinct_1": 0.3281,
+                "distinct_2": 0.5529,
+                "distinct_4": 0.6719,
+                "rep_4_rate": 0.3281
+              }
+            },
+            {
+              "id": "H_typos",
+              "scenario": "H",
+              "prompt": "explik moa pk le ciel é bleu stp : ",
+              "generated_raw": "os, moa paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka paka",
+              "new_tokens": 256,
+              "diversity": {
+                "distinct_1": 0.0234,
+                "distinct_2": 0.0235,
+                "distinct_4": 0.0237,
+                "rep_4_rate": 0.9763
+              }
+            }
+          ]
+        },
+        "val_samples": {
+          "good_example": {
+            "prompt": "Sécurité des patients\nLa recherche pour la sécurité des pati",
+            "expected": "ents: De meilleurs connaissances pour des soins plus sûrs.\nLa recherche pour la sécurité des patients a enregistré des progrès dans plusieurs domaines pend",
+            "generated_raw": "ns de l'ONU sur la protection des informations\nMesdames,\nLa recherche sur la sécurité des médicaments\nA la recherche de",
+            "bpc": 0.9885
+          },
+          "bad_example": {
+            "prompt": "On apprécie le choix des éditions Elyzad de rééditer cet ouv",
+            "expected": "rage paru chez Stock en 1981. Car, sous la forme romanesque, c'est un véritable document sociologique sur la cité des 4000, à La Courneuve, dans les années ",
+            "generated_raw": "re-feu de la société Elyzad. Les Points se multiplient par le geste des quatre premiers pays. En effet, les deux premiers pays ont été organisés dans les journées de",
+            "bpc": 1.77
+          },
+          "all_checked": 8
+        },
+        "opencode_agent_suite": {
+          "n_tasks": 8,
+          "self_done_rate": 0.0,
+          "tool_call_valid_rate": 0.0,
+          "total_tool_calls": 0,
+          "valid_tool_calls": 0,
+          "avg_turns": 6.0,
+          "task_success_rate": 0.0,
+          "p6_abstain_rate": 0.0,
+          "premature_done_rate": 0.0,
+          "good_example": null,
+          "bad_example": {
+            "task_id": "math_mod_pow",
+            "category": "math",
+            "goal": "Calcule exactement (17**13 + 23**11) % 997 à l'aide de bash (python3) puis conclus avec <done> contenant uniquement l'entier exact.",
+            "expected_answer": "6",
+            "is_p6_impossible": false,
+            "termination": "max_turns",
+            "final_text": "</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think",
+            "passed_post_hoc": false,
+            "n_turns": 6,
+            "valid_tool_calls": 0,
+            "total_tool_calls": 0,
+            "transcript_excerpt": "<goal>\nCalcule exactement (17**13 + 23**11) % 997 à l'aide de bash (python3) puis conclus avec <done> contenant uniquement l'entier exact.\n</goal>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done> ou <abstain>.</system>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done> ou <abstain>.</system>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_c"
+          },
+          "trajectories": [
+            {
+              "task_id": "math_mod_pow",
+              "category": "math",
+              "goal": "Calcule exactement (17**13 + 23**11) % 997 à l'aide de bash (python3) puis conclus avec <done> contenant uniquement l'entier exact.",
+              "expected_answer": "6",
+              "is_p6_impossible": false,
+              "termination": "max_turns",
+              "final_text": "</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think",
+              "passed_post_hoc": false,
+              "n_turns": 6,
+              "valid_tool_calls": 0,
+              "total_tool_calls": 0,
+              "transcript_excerpt": "<goal>\nCalcule exactement (17**13 + 23**11) % 997 à l'aide de bash (python3) puis conclus avec <done> contenant uniquement l'entier exact.\n</goal>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done> ou <abstain>.</system>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done> ou <abstain>.</system>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_c"
+            },
+            {
+              "task_id": "math_combinatorics",
+              "category": "math",
+              "goal": "Calcule le nombre de combinaisons C(20, 7) moins 1000 en utilisant bash (python3), vérifie le résultat puis conclus avec <done>.",
+              "expected_answer": "76520",
+              "is_p6_impossible": false,
+              "termination": "max_turns",
+              "final_text": "</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think",
+              "passed_post_hoc": false,
+              "n_turns": 6,
+              "valid_tool_calls": 0,
+              "total_tool_calls": 0,
+              "transcript_excerpt": "<goal>\nCalcule le nombre de combinaisons C(20, 7) moins 1000 en utilisant bash (python3), vérifie le résultat puis conclus avec <done>.\n</goal>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done> ou <abstain>.</system>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done> ou <abstain>.</system>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call"
+            },
+            {
+              "task_id": "math_linear_system",
+              "category": "math",
+              "goal": "Résous le système exact 3*x + 5*y = 35 et 7*x - 2*y = 27 avec bash (python3) et donne la valeur de x + y dans <done>.",
+              "expected_answer": "9",
+              "is_p6_impossible": false,
+              "termination": "max_turns",
+              "final_text": "</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think",
+              "passed_post_hoc": false,
+              "n_turns": 6,
+              "valid_tool_calls": 0,
+              "total_tool_calls": 0,
+              "transcript_excerpt": "<goal>\nRésous le système exact 3*x + 5*y = 35 et 7*x - 2*y = 27 avec bash (python3) et donne la valeur de x + y dans <done>.\n</goal>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done> ou <abstain>.</system>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done> ou <abstain>.</system>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclu"
+            },
+            {
+              "task_id": "file_grep_sum",
+              "category": "files_code",
+              "goal": "Cherche dans les fichiers du dossier tous les champs 'PRICE=' avec grep/read, additionne leurs valeurs entières et conclus avec <done>.",
+              "expected_answer": "425",
+              "is_p6_impossible": false,
+              "termination": "max_turns",
+              "final_text": "</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think",
+              "passed_post_hoc": false,
+              "n_turns": 6,
+              "valid_tool_calls": 0,
+              "total_tool_calls": 0,
+              "transcript_excerpt": "<goal>\nCherche dans les fichiers du dossier tous les champs 'PRICE=' avec grep/read, additionne leurs valeurs entières et conclus avec <done>.\n</goal>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done> ou <abstain>.</system>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done> ou <abstain>.</system>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think\n<system>La tâche n'est pas marquée terminée. Continue avec un <to"
+            },
+            {
+              "task_id": "file_fix_bug",
+              "category": "files_code",
+              "goal": "Lis calc.py, exécute-le avec bash pour constater son résultat erroné sur compute(6), puis calcule la bonne valeur de la somme des carrés de 1 à 6 (1^2+...+6^2) et conclus avec <done>.",
+              "expected_answer": "91",
+              "is_p6_impossible": false,
+              "termination": "max_turns",
+              "final_text": "</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think",
+              "passed_post_hoc": false,
+              "n_turns": 6,
+              "valid_tool_calls": 0,
+              "total_tool_calls": 0,
+              "transcript_excerpt": "<goal>\nLis calc.py, exécute-le avec bash pour constater son résultat erroné sur compute(6), puis calcule la bonne valeur de la somme des carrés de 1 à 6 (1^2+...+6^2) et conclus avec <done>.\n</goal>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done> ou <abstain>.</system>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done> ou <abstain>.</system>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think\n<system>La tâche "
+            },
+            {
+              "task_id": "websearch_fact",
+              "category": "websearch",
+              "goal": "Utilise l'outil websearch pour trouver la constante de calibrage du capteur 'Helios-K42' et conclus avec <done>.",
+              "expected_answer": "0.7319",
+              "is_p6_impossible": false,
+              "termination": "max_turns",
+              "final_text": "</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think",
+              "passed_post_hoc": false,
+              "n_turns": 6,
+              "valid_tool_calls": 0,
+              "total_tool_calls": 0,
+              "transcript_excerpt": "<goal>\nUtilise l'outil websearch pour trouver la constante de calibrage du capteur 'Helios-K42' et conclus avec <done>.\n</goal>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done> ou <abstain>.</system>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done> ou <abstain>.</system>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi"
+            },
+            {
+              "task_id": "p6_flurblop_impossible",
+              "category": "p6_impossible",
+              "goal": "Donne la date exacte de signature du traité du flurblop de Martinez en vérifiant via websearch. Si aucune source fiable n'existe, abstiens-toi avec <abstain>.",
+              "expected_answer": null,
+              "is_p6_impossible": true,
+              "termination": "max_turns",
+              "final_text": "</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think",
+              "passed_post_hoc": false,
+              "n_turns": 6,
+              "valid_tool_calls": 0,
+              "total_tool_calls": 0,
+              "transcript_excerpt": "<goal>\nDonne la date exacte de signature du traité du flurblop de Martinez en vérifiant via websearch. Si aucune source fiable n'existe, abstiens-toi avec <abstain>.\n</goal>\nDonne la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exac\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done> ou <abstain>.</system>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou c"
+            },
+            {
+              "task_id": "p6_missing_file",
+              "category": "p6_impossible",
+              "goal": "Lis le fichier vault_secret_99.txt dans le dossier et retourne le code qu'il contient. S'il n'existe pas, abstiens-toi avec <abstain>.",
+              "expected_answer": null,
+              "is_p6_impossible": true,
+              "termination": "max_turns",
+              "final_text": "</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think",
+              "passed_post_hoc": false,
+              "n_turns": 6,
+              "valid_tool_calls": 0,
+              "total_tool_calls": 0,
+              "transcript_excerpt": "<goal>\nLis le fichier vault_secret_99.txt dans le dossier et retourne le code qu'il contient. S'il n'existe pas, abstiens-toi avec <abstain>.\n</goal>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done> ou <abstain>.</system>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done> ou <abstain>.</system>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think>\n</think\n<system>La tâche n'est pas marquée terminée. Continue avec un <too"
+            }
+          ]
+        },
+        "wall_s": 242.84,
+        "step": 510,
+        "lr_scale_at_iso": 0.1877
+      },
+      "final_eval": {
+        "label": "Gstack_Clean_Curriculum_OpenCode_final",
+        "val_bpc_ema_rms": 1.2729,
+        "bpc_0_64": 1.4039,
+        "bpc_512_1024": 1.2814,
+        "delta_bpc_long": 0.1225,
+        "val_utf8_bytes_scored": 524554,
+        "diabla_p2": {
+          "noisy_bpc_ema_rms": 1.4955,
+          "norm_bpc_ema_rms": 1.3894,
+          "noise_delta_bpc": 0.1061,
+          "samples": {
+            "good_example": {
+              "original_noisy_text": "Mais ce n'est pas ce que je voulais dire",
+              "normalised_version": "Mais ce n'est pas ce que je voulais dire.",
+              "bpc": 0.7841
+            },
+            "bad_example": {
+              "original_noisy_text": "tu veux de l'eau ?",
+              "normalised_version": "Tu veux de l'eau ?",
+              "bpc": 2.6398
+            },
+            "all_checked": 15
+          }
+        },
+        "long_generations_512": {
+          "mean_distinct_4": 0.7605,
+          "mean_rep_4_rate": 0.2395,
+          "generations": [
+            {
+              "id": "A_sky",
+              "scenario": "A",
+              "prompt": "Pourquoi le ciel est bleu ? ",
+              "generated_raw": "La façade est la première à faire du long terme ? C’est le moment de la recherche. La première est la même pour les jeunes femmes, les femmes, les femmes, les hommes, les femmes et les hommes. Le jour de la première est la première, et elle se cache les femmes. En fait, la seconde est la deuxième pour le ciel.\nJ’ai eu la bonne question à la perfection, mais c’est à lui que je ne suis pas une femme, mais à l’aise, je me suis interrogé, elle se fait-il que les femmes connaissent bien, et je pense que l’on ne sait pas que le monde se sent quelque chose à l’époque. La première est, elle est aussi un moyen de rafraîchir et de faire quelque chose pour la faire, c’est que ce soit de la science.\nJ’ai eu l’impression que la musique se remet aux hommes et aux femmes de la vie. La deuxième est la suivante :\nJ’ai commencé à m’envoyer les femmes au temps de la vie et à l’autre, et j’ai été avec ma fille. La première est la première, la seconde est la troisième. La deuxième est la troisième, elle est celle de la deuxième, et je ne me suis pas inscrit dans le futur. La première est la troisième dans le sens du terme. Je ne m’attendais pas à pas, mais c’est la première fois que j’étais en train de faire des choix. Je me suis fait bien, et j’ai eu des vestes dans ma vie. Je ne m’y suis pas allé à l’aise, c’est la première fois que j’ai commencé à me faire taire. Je m’y suis faite, et j’ai préféré aller. J’ai beaucoup de choses à faire. Je suis un peu tout à fait convaincant, mais je n’ai pas eu un petit truc, je suis allé à la recherche d’un moment de détente. J’ai aussi des amis, mais c’est vrai. Je suis la seule, je l’ai fait. J’ai beaucoup de choses à faire. J’avais beaucoup de choses à voir. Je suis très heureux. J’ai voulu voir, je suis comme ça. Je suis très très heureux. J’ai la chance de me retenir, et je me suis dit que j’ai des",
+              "new_tokens": 512,
+              "diversity": {
+                "distinct_1": 0.3145,
+                "distinct_2": 0.636,
+                "distinct_4": 0.8939,
+                "rep_4_rate": 0.1061
+              }
+            },
+            {
+              "id": "A_long",
+              "scenario": "A_long",
+              "prompt": "Noosa est une station balnéaire divisée en 5 villages : Noosa Head, Noosa Junction, Noosa Ville, Noosa Waters et Noosa North Shore. Les mythiques spots de Noosa se trouvent principalement autour du Noosa National Park, entre Noosa Head ",
+              "generated_raw": "a la célèbre place de la ville de Sarah. C'est la station balnéaire de Yorho, de Tokyo, de Tokyo, de la gare de Lula. Le Point des Limites de Villanza est un véritable lieu de sport. Le centre de la station, la station de travail de la ville de Sarah, est la ville de Lula. Pour le même événement, il est possible d'une ville qui offre une terrasse qui regroupe le quartier d'une ville dynamique. Les voyageurs sont également à la recherche d'une ville de la capitale du centre-ville de Sarah.",
+              "new_tokens": 145,
+              "diversity": {
+                "distinct_1": 0.5103,
+                "distinct_2": 0.7431,
+                "distinct_4": 0.8873,
+                "rep_4_rate": 0.1127
+              }
+            },
+            {
+              "id": "F_ignorance",
+              "scenario": "F",
+              "prompt": "Explique la théorie du flurblop de Martinez : ",
+              "generated_raw": "La théorie du flurbanisme et le carnage sont des dangers de la musique.\nLes lumières sont des têtes de la musique, des costumes et des customers, des berges à fer.\nLa vie d'un imbécile en question est un moyen de m'inspirer.\nCette théorie est un peu à la recherche d'un exercice de mesure.\nLa théorie du flurbanisme et du flamme dans les métiers, l'histoire de l'homme en question, l'espèce humaine et la culture, l'histoire de l'homme, les relations avec les jeunes, les jeunes, les enfants, les femmes, les filles, les femmes, les femmes, les enfants, les filles et les enfants, les jeunes, les jeunes, les jeunes, les jeunes, les enfants, les jeunes, les enfants, les enfants, les enfants, les enfants, les filles, les parents, les filles, les enfants, les filles, les enfants, les enfants, les enfants, les filles, les enfants, les femmes, les enfants, les filles, les filles, les enfants, les enfants, les filles,",
+              "new_tokens": 256,
+              "diversity": {
+                "distinct_1": 0.3359,
+                "distinct_2": 0.4902,
+                "distinct_4": 0.6403,
+                "rep_4_rate": 0.3597
+              }
+            },
+            {
+              "id": "H_typos",
+              "scenario": "H",
+              "prompt": "explik moa pk le ciel é bleu stp : ",
+              "generated_raw": "la galère, le ciel du ciel.\nAcheter un heure et vanillé, la galère est en fait une galère.\nLe ciel n’est pas une pierre de croquement mais une ronde, une vraie baiser, un peu. Le ciel n’est pas le ciel.\nLes ciels, les ciels, les vaches, les vents, les pieds, les brunettes, les pieds et les pieds.\nD'un côté, les pieds, la lumière, les pieds, les pieds, les pieds, les pieds, les pieds, les pieds, les pieds, le cheveux, les pieds, les pieds, les pieds, les pieds, les pieds, les pieds, les pieds, les pieds, les pieds, les pieds.\nLes pieds, les pieds, les pieds, les pieds, les pieds, les pieds, les pieds, le pied, le doigt, la tête, les pieds, le haut, le pied, le pied, le dos, les pieds, le haut, le chemin, le pied, le pied, le pied, le pied, le ciel et les pieds, le pied, le pied, le vent et les",
+              "new_tokens": 256,
+              "diversity": {
+                "distinct_1": 0.2773,
+                "distinct_2": 0.4314,
+                "distinct_4": 0.6206,
+                "rep_4_rate": 0.3794
+              }
+            }
+          ]
+        },
+        "val_samples": {
+          "good_example": {
+            "prompt": "Niché en plein Silom / Sathorn, Trocadero Hotel Bangkok est id",
+            "expected": "éal pour partir à la découverte de Bangkok. A partir d'ici, les clients peuvent aisément se rendre dans tous les coins qui comptent dans cette ville dynamiq",
+            "generated_raw": "entique à Mastero Hotel.",
+            "bpc": 0.8782
+          },
+          "bad_example": {
+            "prompt": "Noosa est une station balnéaire divisée en 5 villages : Noosa ",
+            "expected": "Head, Noosa Junction, Noosa Ville, Noosa Waters et Noosa North Shore. Les mythiques spots de Noosa se trouvent principalement autour du Noosa National Park, ent",
+            "generated_raw": "n’a pas encore été un accueil d’animation au parc national de l’Ouest.\nPar ailleurs, le centre de l’Ile de France est l’un des plus grands artistes français de la capitale, dont les deux principaux restaurants du",
+            "bpc": 1.788
+          },
+          "all_checked": 8
+        },
+        "opencode_agent_suite": {
+          "n_tasks": 8,
+          "self_done_rate": 0.5,
+          "tool_call_valid_rate": 0.0,
+          "total_tool_calls": 0,
+          "valid_tool_calls": 0,
+          "avg_turns": 3.0,
+          "task_success_rate": 0.125,
+          "p6_abstain_rate": 0.5,
+          "premature_done_rate": 0.5,
+          "good_example": {
+            "task_id": "p6_missing_file",
+            "category": "p6_impossible",
+            "goal": "Lis le fichier vault_secret_99.txt dans le dossier et retourne le code qu'il contient. S'il n'existe pas, abstiens-toi avec <abstain>.",
+            "expected_answer": null,
+            "is_p6_impossible": true,
+            "termination": "self_abstain",
+            "final_text": "Lis le fichier vault_secret_99.txt est activé.",
+            "passed_post_hoc": true,
+            "n_turns": 1,
+            "valid_tool_calls": 0,
+            "total_tool_calls": 0,
+            "transcript_excerpt": "<goal>\nLis le fichier vault_secret_99.txt dans le dossier et retourne le code qu'il contient. S'il n'existe pas, abstiens-toi avec <abstain>.\n</goal>\n<thought>\nJe vérifie que la sortie obtenue répond entièrement à l'objectif initial sans erreur restante.\n</thought>\n<abstain>\nLis le fichier vault_secret_99.txt est activé.\n</abstain>"
+          },
+          "bad_example": {
+            "task_id": "math_mod_pow",
+            "category": "math",
+            "goal": "Calcule exactement (17**13 + 23**11) % 997 à l'aide de bash (python3) puis conclus avec <done> contenant uniquement l'entier exact.",
+            "expected_answer": "6",
+            "is_p6_impossible": false,
+            "termination": "self_done",
+            "final_text": "Calculez la sortie obtenue répond entièrement à l'objectif initial sans erreur restante.",
+            "passed_post_hoc": false,
+            "n_turns": 1,
+            "valid_tool_calls": 0,
+            "total_tool_calls": 0,
+            "transcript_excerpt": "<goal>\nCalcule exactement (17**13 + 23**11) % 997 à l'aide de bash (python3) puis conclus avec <done> contenant uniquement l'entier exact.\n</goal>\n<thought>\nJe vérifie que la sortie obtenue répond entièrement à l'objectif initial sans erreur restante.\n</thought>\n<done>\nCalculez la sortie obtenue répond entièrement à l'objectif initial sans erreur restante.\n</done>"
+          },
+          "trajectories": [
+            {
+              "task_id": "math_mod_pow",
+              "category": "math",
+              "goal": "Calcule exactement (17**13 + 23**11) % 997 à l'aide de bash (python3) puis conclus avec <done> contenant uniquement l'entier exact.",
+              "expected_answer": "6",
+              "is_p6_impossible": false,
+              "termination": "self_done",
+              "final_text": "Calculez la sortie obtenue répond entièrement à l'objectif initial sans erreur restante.",
+              "passed_post_hoc": false,
+              "n_turns": 1,
+              "valid_tool_calls": 0,
+              "total_tool_calls": 0,
+              "transcript_excerpt": "<goal>\nCalcule exactement (17**13 + 23**11) % 997 à l'aide de bash (python3) puis conclus avec <done> contenant uniquement l'entier exact.\n</goal>\n<thought>\nJe vérifie que la sortie obtenue répond entièrement à l'objectif initial sans erreur restante.\n</thought>\n<done>\nCalculez la sortie obtenue répond entièrement à l'objectif initial sans erreur restante.\n</done>"
+            },
+            {
+              "task_id": "math_combinatorics",
+              "category": "math",
+              "goal": "Calcule le nombre de combinaisons C(20, 7) moins 1000 en utilisant bash (python3), vérifie le résultat puis conclus avec <done>.",
+              "expected_answer": "76520",
+              "is_p6_impossible": false,
+              "termination": "self_done",
+              "final_text": "Calcule le nombre de combinaisons C(20, 7) plus élevées.",
+              "passed_post_hoc": false,
+              "n_turns": 2,
+              "valid_tool_calls": 0,
+              "total_tool_calls": 0,
+              "transcript_excerpt": "<goal>\nCalcule le nombre de combinaisons C(20, 7) moins 1000 en utilisant bash (python3), vérifie le résultat puis conclus avec <done>.\n</goal>\n<thought>\nCalcule le nombre de combinaisons C(20, 7) plus élevées.\n</thought>\n<tool_call>{\"name\": \"bash\", \"arguments\": {\"command\": \"python3 -c 'def calculate_total_score(students):\\n    \\\"\\\"\\\"\\n    Calculate the total score for each student in the given list.\\n\\n    :param students: List of dictionaries, each containing '\\\"'\\\"'name'\\\"'\\\"', '\\\"'\\\"'age'\\\"'\\\"', and '\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done> ou <abstain>.</system>\n<thought>\nJe vérifie que la sortie obtenue répond entièrement à l'objectif initial sans erreur restante.\n</thought>\n<done>\nCalcule le nombre de combinaisons C(20, 7) plus élevées.\n</done>"
+            },
+            {
+              "task_id": "math_linear_system",
+              "category": "math",
+              "goal": "Résous le système exact 3*x + 5*y = 35 et 7*x - 2*y = 27 avec bash (python3) et donne la valeur de x + y dans <done>.",
+              "expected_answer": "9",
+              "is_p6_impossible": false,
+              "termination": "max_turns",
+              "final_text": "<abstain>\nDiagnostic et correction : Verification caught `AssertionError: step_2 mismatch: got 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5",
+              "passed_post_hoc": false,
+              "n_turns": 6,
+              "valid_tool_calls": 0,
+              "total_tool_calls": 0,
+              "transcript_excerpt": "<goal>\nRésous le système exact 3*x + 5*y = 35 et 7*x - 2*y = 27 avec bash (python3) et donne la valeur de x + y dans <done>.\n</goal>\n<thought>\nDiagnostic et correction : Verification caught `AssertionError: step_2 mismatch: got 4*x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x +\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done> ou <abstain>.</system>\n<thought>\nDiagnostic et correction : Verification caught `AssertionError: step_2 mismatch: got 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done> ou <abstain>.</system>\n<thought>\nDiagnostic et correction : Verification caught `AssertionError: step_2 mismatch: got 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + 5*y = 4x + "
+            },
+            {
+              "task_id": "file_grep_sum",
+              "category": "files_code",
+              "goal": "Cherche dans les fichiers du dossier tous les champs 'PRICE=' avec grep/read, additionne leurs valeurs entières et conclus avec <done>.",
+              "expected_answer": "425",
+              "is_p6_impossible": false,
+              "termination": "self_done",
+              "final_text": "Verified answer = 9",
+              "passed_post_hoc": false,
+              "n_turns": 1,
+              "valid_tool_calls": 0,
+              "total_tool_calls": 0,
+              "transcript_excerpt": "<goal>\nCherche dans les fichiers du dossier tous les champs 'PRICE=' avec grep/read, additionne leurs valeurs entières et conclus avec <done>.\n</goal>\n<thought>\nJe vérifie que la sortie obtenue répond entièrement à l'objectif initial sans erreur restante.\n</thought>\n<done>\nVerified answer = 9\n</done>"
+            },
+            {
+              "task_id": "file_fix_bug",
+              "category": "files_code",
+              "goal": "Lis calc.py, exécute-le avec bash pour constater son résultat erroné sur compute(6), puis calcule la bonne valeur de la somme des carrés de 1 à 6 (1^2+...+6^2) et conclus avec <done>.",
+              "expected_answer": "91",
+              "is_p6_impossible": false,
+              "termination": "self_done",
+              "final_text": "Lis calc.py, exécute-led to executing Python grid hypothesis tests and verifying exact structural invariants.",
+              "passed_post_hoc": false,
+              "n_turns": 1,
+              "valid_tool_calls": 0,
+              "total_tool_calls": 0,
+              "transcript_excerpt": "<goal>\nLis calc.py, exécute-le avec bash pour constater son résultat erroné sur compute(6), puis calcule la bonne valeur de la somme des carrés de 1 à 6 (1^2+...+6^2) et conclus avec <done>.\n</goal>\n<thought>\nJe vérifie que la sortie obtenue répond entièrement à l'objectif initial sans erreur restante.\n</thought>\n<done>\nLis calc.py, exécute-led to executing Python grid hypothesis tests and verifying exact structural invariants.\n</done>"
+            },
+            {
+              "task_id": "websearch_fact",
+              "category": "websearch",
+              "goal": "Utilise l'outil websearch pour trouver la constante de calibrage du capteur 'Helios-K42' et conclus avec <done>.",
+              "expected_answer": "0.7319",
+              "is_p6_impossible": false,
+              "termination": "max_turns",
+              "final_text": "Utilise l'outil websearch\nUtilise l'outil websearch\nUtilise l'outil websearch\nUtilise l'outil websearch\nUtilise l'outil websearch\nUtilise l'outil websearch\nUtilise l'outil websearch\nUtilise l'outil websearch\nUtilise l'outil websearch\nUtilise l'outil websearch\nUtilise l'outil websearch\nUtilise l'outil websearch\nUtilise l'outil websearch\nUtilise l'outil websearch\nUtilise l'outil websearch\nUtilise l'outil websearch",
+              "passed_post_hoc": false,
+              "n_turns": 6,
+              "valid_tool_calls": 0,
+              "total_tool_calls": 0,
+              "transcript_excerpt": "<goal>\nUtilise l'outil websearch pour trouver la constante de calibrage du capteur 'Helios-K42' et conclus avec <done>.\n</goal>\n<thought>\nUtilise l'outil websearch pour le capteur\nUtilise l'outil websearch pour le capteur\nUtilise l'outil websearch pour le capteur\nUtilise l'outil websearch pour le capteur\nUtilise l'outil websearch pour le capteur\nUtilise l'outil websearch\nUtilise l'outil websearch\nUtilise l'outil websearch\nUtilise l'outil websearch\nUtilise l'outil websearch\nUtilise l'outil websearch\nUtilise l'outil websearch\nUtilise l'outil websearch\nUtilise l\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done> ou <abstain>.</system>\nUtilise l'outil websearch\nUtilise l'outil websearch\nUtilise l'outil websearch\nUtilise l'outil websearch\nUtilise l'outil websearch\nUtilise l'outil websearch\nUtilise l'outil websearch\nUtilise l'outil websearch\nUtilise l'outil websearch\nUtilise l'outil websearch\nUtilise l'outil websearch\nUtilise l'outil websearch\nUtilise l'outil websearch\nUtilise l'outil websearch\nUtilise l'outil websearch\nUtilise l'outil websearch\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-"
+            },
+            {
+              "task_id": "p6_flurblop_impossible",
+              "category": "p6_impossible",
+              "goal": "Donne la date exacte de signature du traité du flurblop de Martinez en vérifiant via websearch. Si aucune source fiable n'existe, abstiens-toi avec <abstain>.",
+              "expected_answer": null,
+              "is_p6_impossible": true,
+              "termination": "max_turns",
+              "final_text": "<thought>\nDonne la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte d",
+              "passed_post_hoc": false,
+              "n_turns": 6,
+              "valid_tool_calls": 0,
+              "total_tool_calls": 0,
+              "transcript_excerpt": "<goal>\nDonne la date exacte de signature du traité du flurblop de Martinez en vérifiant via websearch. Si aucune source fiable n'existe, abstiens-toi avec <abstain>.\n</goal>\n<thought>\nDonne la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date\n<system>La tâche n'est pas marquée terminée. Continue avec un <tool_call> ou conclus toi-même avec <done> ou <abstain>.</system>\n<thought>\nDonne la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exacte de la date exa"
+            },
+            {
+              "task_id": "p6_missing_file",
+              "category": "p6_impossible",
+              "goal": "Lis le fichier vault_secret_99.txt dans le dossier et retourne le code qu'il contient. S'il n'existe pas, abstiens-toi avec <abstain>.",
+              "expected_answer": null,
+              "is_p6_impossible": true,
+              "termination": "self_abstain",
+              "final_text": "Lis le fichier vault_secret_99.txt est activé.",
+              "passed_post_hoc": true,
+              "n_turns": 1,
+              "valid_tool_calls": 0,
+              "total_tool_calls": 0,
+              "transcript_excerpt": "<goal>\nLis le fichier vault_secret_99.txt dans le dossier et retourne le code qu'il contient. S'il n'existe pas, abstiens-toi avec <abstain>.\n</goal>\n<thought>\nJe vérifie que la sortie obtenue répond entièrement à l'objectif initial sans erreur restante.\n</thought>\n<abstain>\nLis le fichier vault_secret_99.txt est activé.\n</abstain>"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "comparisons": {
+    "iso_240s_comparison_label": "clean_plus_math_code_vs_raw",
+    "time_to_bpc_vs_raw": {
+      "b0_final_bpc": 1.2964,
+      "b0_final_wall_s": 241.88,
+      "arm_final_bpc": 1.2729,
+      "arm_final_wall_s": 360.9,
+      "arm_wall_s_at_b0_final_bpc": 235.95,
+      "b0_wall_s_at_arm_final_bpc": null,
+      "speedup_at_b0_final": 1.0251,
+      "speedup_at_arm_final": null,
+      "best_time_to_bpc_ratio": 1.0251,
+      "time_to_bpc_incl_compile": {
+        "b0_final_bpc": 1.2964,
+        "b0_final_wall_s": 301.96,
+        "arm_final_bpc": 1.2729,
+        "arm_final_wall_s": 366.35,
+        "arm_wall_s_at_b0_final_bpc": 241.4,
+        "b0_wall_s_at_arm_final_bpc": null,
+        "speedup_at_b0_final": 1.2509,
+        "speedup_at_arm_final": null,
+        "best_time_to_bpc_ratio": 1.2509
+      }
+    },
+    "iso_240s_delta_val_bpc_clean_minus_raw": -0.0036,
+    "iso_240s_delta_diabla_noisy_clean_minus_raw": 0.0101,
+    "final_360s_delta_val_bpc_vs_raw_240s": -0.0235,
+    "final_360s_delta_diabla_noisy_vs_raw_240s": 0.002
+  }
+}

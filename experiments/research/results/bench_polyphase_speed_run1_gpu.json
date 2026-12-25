@@ -1,0 +1,776 @@
+{
+  "meta": {
+    "device": "cuda",
+    "gpu_name": "NVIDIA A100-SXM4-80GB",
+    "gpu_vram_gb": 85.09,
+    "seed": 0,
+    "train_mb": 64,
+    "part_a_train_mb": 10,
+    "val_kb": 256,
+    "part_a_wall_s": 30.0,
+    "part_b_wall_s": 60.0,
+    "batch_kb": 32,
+    "bpe_vocab_requested": 8192,
+    "bpe_vocab_actual": 8192,
+    "bpe_bytes_per_token": 3.6739,
+    "bpe_fit_encode_s": 69.15,
+    "seq_len_byte_b": 1024,
+    "seq_len_bpe_b": 272,
+    "val_bijection_diff": 0,
+    "diabla_noisy_bijection_diff": 0,
+    "diabla_norm_bijection_diff": 0,
+    "diabla_pairs": 801,
+    "compile": true,
+    "dry_run": false,
+    "total_wall_s": 1044.43
+  },
+  "n0_gates": {
+    "polyphase_n0": {
+      "experiment_id": "POLYPHASE_LOOP_N0",
+      "N0_a_causality": {
+        "causal_leak": 0.0,
+        "causal_jsd_leak": 0.0,
+        "pass": true
+      },
+      "N0_b_kraft": {
+        "kraft_err": 2.384185791015625e-07,
+        "pass": true
+      },
+      "N0_c_jensen_gap": {
+        "mixture_nll": 5.556326,
+        "mean_branch_ce": 5.556343,
+        "jensen_gap": 1.71661376953125e-05,
+        "pass": true
+      },
+      "N0_d_epistemic_jsd": {
+        "jsd_min_raw": 1.1444091796875e-05,
+        "jsd_mean": 1.422564218955813e-05,
+        "jsd_finite": true,
+        "pass": true
+      },
+      "N0_e_phase_equivariance_and_grads": {
+        "shift_inv_err": 4.76837158203125e-07,
+        "rot_equiv_err": 4.76837158203125e-07,
+        "grad_a_norm": 9.942834731191397e-05,
+        "grad_b_norm": 0.00011121703573735431,
+        "all_grads_nonzero_finite": true,
+        "pass": true
+      },
+      "N0_f_chunked_head_parity": {
+        "vocab_size": 8192,
+        "chunk_head_tokens": 5,
+        "loss_diff": 9.5367431640625e-07,
+        "jsd_diff": 0.0,
+        "max_grad_diff": 2.9802322387695312e-08,
+        "pass": true
+      },
+      "elapsed_seconds": 6.03,
+      "all_n0_pass": true
+    },
+    "l1_muon_max_diff": 1.1920928955078125e-07,
+    "l1_ema_max_diff": 7.450580596923828e-08,
+    "l2_cpu_parity": {
+      "mode": "cpu_parity",
+      "loss_diff": 9.5367431640625e-07,
+      "jsd_diff": 0.0,
+      "max_grad_diff": 3.725290298461914e-08,
+      "return_log_p_mix_is_none": true,
+      "head_peak_vram_gb": 0.0,
+      "pass": true
+    },
+    "part_a_iso_params": {
+      "B0_opt_fast": 3591872,
+      "Looped_Gated_fast": 3591552,
+      "Polyphase_fast": 3591936
+    },
+    "part_a_iso_max_rel_diff": 8.9e-05,
+    "part_b_params_v8192": {
+      "Byte_V256_Poly_coda2": 23734016,
+      "BPE_V8192_Poly_coda2": 27797248,
+      "BPE_V8192_Poly_coda1": 23995008,
+      "BPE_V8192_Poly_coda0": 20192768,
+      "BPE_V8192_B0_opt": 27928064
+    },
+    "part_b_b0_vs_coda2_rel_diff": 0.004706,
+    "bpe_bijection_diff_n0": 0,
+    "diabla_pairs_available": 801,
+    "auroc_parity_err": 0.0,
+    "ece_sanity": 0.2,
+    "elapsed_s": 8.25,
+    "all_n0_pass": true
+  },
+  "part_a_l2_gate": {
+    "mode": "cuda_v8192",
+    "b_vram": 64,
+    "b_parity": 16,
+    "seq_len": 270,
+    "k_phases": 4,
+    "vocab_size": 8192,
+    "chunk_head_tokens": 512,
+    "loss_diff": 0.0,
+    "jsd_diff": 0.0,
+    "grad_h_diff": 3.956301952712238e-10,
+    "grad_w_diff": 1.3504177331924438e-08,
+    "loss_diff_bf16": 0.0,
+    "jsd_diff_bf16": 0.0,
+    "grad_h_diff_bf16": 5.960464477539063e-08,
+    "grad_w_diff_bf16": 7.62939453125e-06,
+    "compiled_loss_diff_bf16": 0.0,
+    "head_peak_vram_gb": 0.3833,
+    "head_grad_tensors_gb": 0.0792,
+    "head_peak_excl_grads_gb": 0.3041,
+    "pass": true
+  },
+  "part_a_d192": {
+    "B0_opt_fast": {
+      "arm": "B0_opt_fast",
+      "seed": 0,
+      "n_params": 3591872,
+      "batch_size": 16,
+      "micro_batch_size": 16,
+      "grad_accum": 1,
+      "seq_len": 1024,
+      "bytes_per_token": 1.0,
+      "steps": 1670,
+      "wall_s": 30.08,
+      "ms_per_step": 18.01,
+      "kb_per_s": 888.2,
+      "bytes_seen_mb": 27.36,
+      "mfu_pct": 11.78,
+      "peak_vram_gb": 1.213,
+      "val_bpc_raw": 1.8046,
+      "val_bpc_ema_rms": 1.806,
+      "val_utf8_bytes_scored": 262143,
+      "ece": 0.03505,
+      "error_rate": 0.3725,
+      "entropy_auroc_error": 0.8494,
+      "jsd_auroc_error": null,
+      "jsd_mean_correct": null,
+      "jsd_mean_error": null,
+      "wall_checkpoints": [
+        {
+          "target_wall_s": 15.0,
+          "wall_s": 15.04,
+          "step": 835.0,
+          "val_bpc_raw": 1.9719,
+          "val_bpc_ema_rms": 1.9427
+        },
+        {
+          "target_wall_s": 30.0,
+          "wall_s": 30.08,
+          "step": 1670.0,
+          "val_bpc_raw": 1.8046,
+          "val_bpc_ema_rms": 1.806
+        }
+      ],
+      "diabla_p2": {},
+      "samples": {
+        "good_example": {
+          "prompt": "Le réacteur nucléaire utilise la fission de l'",
+          "expected": "uranium pour produire de la chaleur Cette chaleur est utilisée pour produire de la vapeur, qui ",
+          "generated_raw": "extension et de l'autre de ses applications. Cependant, par les personnes reconnaissent les indi",
+          "bpc": 1.2737
+        },
+        "bad_example": {
+          "prompt": "Pour réparer un vélo crevé, voici les étapes",
+          "expected": " à suivre : - Commencer par retirer la roue affectée. - Dégonfler le pneu pour libérer l'air",
+          "generated_raw": " de la bière (respectivement pour les manipuler pour cela, pour ses arbres, les activités nucl",
+          "bpc": 2.4554
+        },
+        "all_checked": 6
+      },
+      "speedup_vs_eager_muon": 3.68
+    },
+    "Looped_Gated_fast": {
+      "arm": "Looped_Gated_fast",
+      "seed": 0,
+      "n_params": 3591552,
+      "batch_size": 16,
+      "micro_batch_size": 16,
+      "grad_accum": 1,
+      "seq_len": 1024,
+      "bytes_per_token": 1.0,
+      "steps": 1310,
+      "wall_s": 30.07,
+      "ms_per_step": 22.95,
+      "kb_per_s": 697.0,
+      "bytes_seen_mb": 21.46,
+      "mfu_pct": 15.96,
+      "peak_vram_gb": 2.245,
+      "val_bpc_raw": 1.8195,
+      "val_bpc_ema_rms": 1.8199,
+      "val_utf8_bytes_scored": 262143,
+      "ece": 0.03211,
+      "error_rate": 0.377,
+      "entropy_auroc_error": 0.8511,
+      "jsd_auroc_error": null,
+      "jsd_mean_correct": null,
+      "jsd_mean_error": null,
+      "wall_checkpoints": [
+        {
+          "target_wall_s": 15.0,
+          "wall_s": 15.1,
+          "step": 665.0,
+          "val_bpc_raw": 2.0178,
+          "val_bpc_ema_rms": 1.9727
+        },
+        {
+          "target_wall_s": 30.0,
+          "wall_s": 30.07,
+          "step": 1310.0,
+          "val_bpc_raw": 1.8195,
+          "val_bpc_ema_rms": 1.8199
+        }
+      ],
+      "diabla_p2": {},
+      "samples": {
+        "good_example": {
+          "prompt": "Le Petit Prince raconte l'histoire d'un jeune pr",
+          "expected": "ince qui quitte sa planète pour explorer d'autres mondes. Il rencontre différents personnages,",
+          "generated_raw": "ocesseur public.\n\nLe parti communiste du jeu vidéo se distingue entre 1944 et 1992, puis pour l",
+          "bpc": 1.267,
+          "mean_epistemic_jsd": 0.0
+        },
+        "bad_example": {
+          "prompt": "Vivez l'aventure ultime cet hiver dans notre sta",
+          "expected": "tion de ski de renommée! Profitez de pistes enneigées, de paysages époustouflants et de l'air",
+          "generated_raw": "tut d'organisation politique qui s'est étendue par les savants. Des déclarations et les action",
+          "bpc": 2.4669,
+          "mean_epistemic_jsd": 0.0
+        },
+        "all_checked": 6
+      },
+      "speedup_vs_eager_muon": 2.68
+    },
+    "Polyphase_fast": {
+      "arm": "Polyphase_fast",
+      "seed": 0,
+      "n_params": 3591936,
+      "batch_size": 16,
+      "micro_batch_size": 16,
+      "grad_accum": 1,
+      "seq_len": 1024,
+      "bytes_per_token": 1.0,
+      "steps": 895,
+      "wall_s": 30.16,
+      "ms_per_step": 33.7,
+      "kb_per_s": 474.8,
+      "bytes_seen_mb": 14.66,
+      "mfu_pct": 21.83,
+      "peak_vram_gb": 4.358,
+      "val_bpc_raw": 1.897,
+      "val_bpc_ema_rms": 1.8979,
+      "val_utf8_bytes_scored": 262143,
+      "ece": 0.03636,
+      "error_rate": 0.3942,
+      "entropy_auroc_error": 0.8483,
+      "jsd_auroc_error": 0.709,
+      "jsd_mean_correct": 0.002234,
+      "jsd_mean_error": 0.004121,
+      "wall_checkpoints": [
+        {
+          "target_wall_s": 15.0,
+          "wall_s": 15.15,
+          "step": 450.0,
+          "val_bpc_raw": 2.1016,
+          "val_bpc_ema_rms": 2.0568
+        },
+        {
+          "target_wall_s": 30.0,
+          "wall_s": 30.16,
+          "step": 895.0,
+          "val_bpc_raw": 1.897,
+          "val_bpc_ema_rms": 1.8979
+        }
+      ],
+      "diabla_p2": {},
+      "samples": {
+        "good_example": {
+          "prompt": "Le Petit Prince raconte l'histoire d'un jeune pr",
+          "expected": "ince qui quitte sa planète pour explorer d'autres mondes. Il rencontre différents personnages,",
+          "generated_raw": "emière mission privée par le contexte Jacob-Ceci Boulevard, sur la victoire de la révolution ",
+          "bpc": 1.3334,
+          "mean_epistemic_jsd": 0.001933
+        },
+        "bad_example": {
+          "prompt": "Pour réparer un vélo crevé, voici les étapes",
+          "expected": " à suivre : - Commencer par retirer la roue affectée. - Dégonfler le pneu pour libérer l'air",
+          "generated_raw": " de ce recours avant la confiture de la salle de Seth de Tronçon. C'est au nord que le climat d",
+          "bpc": 2.4717,
+          "mean_epistemic_jsd": 0.003308
+        },
+        "all_checked": 6
+      },
+      "speedup_vs_eager_muon": 1.94
+    }
+  },
+  "part_b_d512": {
+    "Byte_V256_Poly_coda2": {
+      "arm": "Byte_V256_Poly_coda2",
+      "seed": 0,
+      "n_params": 23734016,
+      "batch_size": 32,
+      "micro_batch_size": 32,
+      "grad_accum": 1,
+      "seq_len": 1024,
+      "bytes_per_token": 1.0,
+      "steps": 340,
+      "wall_s": 60.18,
+      "ms_per_step": 177.01,
+      "kb_per_s": 180.8,
+      "bytes_seen_mb": 11.14,
+      "mfu_pct": 41.62,
+      "peak_vram_gb": 22.174,
+      "val_bpc_raw": 1.9049,
+      "val_bpc_ema_rms": 1.9335,
+      "val_utf8_bytes_scored": 262143,
+      "ece": 0.04098,
+      "error_rate": 0.4009,
+      "entropy_auroc_error": 0.8448,
+      "jsd_auroc_error": 0.7057,
+      "jsd_mean_correct": 0.000577,
+      "jsd_mean_error": 0.000985,
+      "wall_checkpoints": [
+        {
+          "target_wall_s": 15.0,
+          "wall_s": 15.81,
+          "step": 90.0,
+          "val_bpc_raw": 2.4355,
+          "val_bpc_ema_rms": 3.1407
+        },
+        {
+          "target_wall_s": 30.0,
+          "wall_s": 30.85,
+          "step": 175.0,
+          "val_bpc_raw": 2.1015,
+          "val_bpc_ema_rms": 2.1707
+        },
+        {
+          "target_wall_s": 45.0,
+          "wall_s": 45.06,
+          "step": 255.0,
+          "val_bpc_raw": 1.9823,
+          "val_bpc_ema_rms": 2.0097
+        },
+        {
+          "target_wall_s": 60.0,
+          "wall_s": 60.18,
+          "step": 340.0,
+          "val_bpc_raw": 1.9049,
+          "val_bpc_ema_rms": 1.9335
+        }
+      ],
+      "diabla_p2": {
+        "noisy_bpc_ema_rms": 2.4699,
+        "norm_bpc_ema_rms": 2.4327,
+        "noise_delta_bpc": 0.0372,
+        "noisy_utf8_bytes": 41291,
+        "norm_utf8_bytes": 41874
+      },
+      "samples": {
+        "good_example": {
+          "prompt": "Le Petit Prince raconte l'histoire d'un jeune pr",
+          "expected": "ince qui quitte sa planète pour explorer d'autres mondes. Il rencontre différents personnages,",
+          "generated_raw": "incipal cas de la dynastie royale de la Bosnie-Sibérie.\n\nEn 2001, la mort de la Canadienne fran",
+          "bpc": 1.395,
+          "mean_epistemic_jsd": 0.000523
+        },
+        "bad_example": {
+          "prompt": "Pour réparer un vélo crevé, voici les étapes",
+          "expected": " à suivre : - Commencer par retirer la roue affectée. - Dégonfler le pneu pour libérer l'air",
+          "generated_raw": " de ce roman sont représentés par les variations crises par la surface politique.\n\nLe climat d",
+          "bpc": 2.4826,
+          "mean_epistemic_jsd": 0.00086
+        },
+        "all_checked": 6
+      }
+    },
+    "BPE_V8192_Poly_coda2": {
+      "arm": "BPE_V8192_Poly_coda2",
+      "seed": 0,
+      "n_params": 27797248,
+      "batch_size": 32,
+      "micro_batch_size": 32,
+      "grad_accum": 1,
+      "seq_len": 272,
+      "bytes_per_token": 3.6739,
+      "steps": 875,
+      "wall_s": 60.03,
+      "ms_per_step": 68.6,
+      "kb_per_s": 455.2,
+      "bytes_seen_mb": 27.98,
+      "mfu_pct": 27.98,
+      "peak_vram_gb": 6.994,
+      "val_bpc_raw": 1.6338,
+      "val_bpc_ema_rms": 1.6405,
+      "val_utf8_bytes_scored": 262143,
+      "ece": 0.01809,
+      "error_rate": 0.6915,
+      "entropy_auroc_error": 0.8052,
+      "jsd_auroc_error": 0.6992,
+      "jsd_mean_correct": 0.125972,
+      "jsd_mean_error": 0.195258,
+      "wall_checkpoints": [
+        {
+          "target_wall_s": 15.0,
+          "wall_s": 15.02,
+          "step": 220.0,
+          "val_bpc_raw": 2.0538,
+          "val_bpc_ema_rms": 2.041
+        },
+        {
+          "target_wall_s": 30.0,
+          "wall_s": 30.12,
+          "step": 440.0,
+          "val_bpc_raw": 1.8412,
+          "val_bpc_ema_rms": 1.8253
+        },
+        {
+          "target_wall_s": 45.0,
+          "wall_s": 45.24,
+          "step": 660.0,
+          "val_bpc_raw": 1.6923,
+          "val_bpc_ema_rms": 1.6987
+        },
+        {
+          "target_wall_s": 60.0,
+          "wall_s": 60.03,
+          "step": 875.0,
+          "val_bpc_raw": 1.6338,
+          "val_bpc_ema_rms": 1.6405
+        }
+      ],
+      "diabla_p2": {
+        "noisy_bpc_ema_rms": 2.1375,
+        "norm_bpc_ema_rms": 2.0394,
+        "noise_delta_bpc": 0.0981,
+        "noisy_utf8_bytes": 41291,
+        "norm_utf8_bytes": 41874
+      },
+      "samples": {
+        "good_example": {
+          "prompt": "Le Petit Prince de Antoine de Saint-Exupéry est",
+          "expected": " un conte philosophique qui raconte l'histoire d'un petit prince qui quitte sa planète pour exp",
+          "generated_raw": " le premier ordre du roi à se marcher du Grand-Berceau. Il s'agit d'une",
+          "bpc": 1.1873,
+          "mean_epistemic_jsd": 0.148784
+        },
+        "bad_example": {
+          "prompt": "Vivez l'aventure ultime cet hiver dans notre sta",
+          "expected": "tion de ski de renommée! Profitez de pistes enneigées, de paysages époustouflants et de l'air",
+          "generated_raw": "use.\n\nL'écoute  de Cerdelaire s'intéresse à un arbre dont il a été créé le  en 1839.",
+          "bpc": 2.6466,
+          "mean_epistemic_jsd": 0.210881
+        },
+        "all_checked": 6
+      }
+    },
+    "BPE_V8192_Poly_coda1": {
+      "arm": "BPE_V8192_Poly_coda1",
+      "seed": 0,
+      "n_params": 23995008,
+      "batch_size": 32,
+      "micro_batch_size": 32,
+      "grad_accum": 1,
+      "seq_len": 272,
+      "bytes_per_token": 3.6739,
+      "steps": 990,
+      "wall_s": 60.18,
+      "ms_per_step": 60.79,
+      "kb_per_s": 513.7,
+      "bytes_seen_mb": 31.66,
+      "mfu_pct": 27.08,
+      "peak_vram_gb": 6.084,
+      "val_bpc_raw": 1.6052,
+      "val_bpc_ema_rms": 1.6089,
+      "val_utf8_bytes_scored": 262143,
+      "ece": 0.01412,
+      "error_rate": 0.6789,
+      "entropy_auroc_error": 0.8138,
+      "jsd_auroc_error": 0.725,
+      "jsd_mean_correct": 0.117458,
+      "jsd_mean_error": 0.194574,
+      "wall_checkpoints": [
+        {
+          "target_wall_s": 15.0,
+          "wall_s": 15.15,
+          "step": 250.0,
+          "val_bpc_raw": 2.0166,
+          "val_bpc_ema_rms": 2.0063
+        },
+        {
+          "target_wall_s": 30.0,
+          "wall_s": 30.04,
+          "step": 495.0,
+          "val_bpc_raw": 1.8097,
+          "val_bpc_ema_rms": 1.7944
+        },
+        {
+          "target_wall_s": 45.0,
+          "wall_s": 45.26,
+          "step": 745.0,
+          "val_bpc_raw": 1.6652,
+          "val_bpc_ema_rms": 1.6615
+        },
+        {
+          "target_wall_s": 60.0,
+          "wall_s": 60.18,
+          "step": 990.0,
+          "val_bpc_raw": 1.6052,
+          "val_bpc_ema_rms": 1.6089
+        }
+      ],
+      "diabla_p2": {
+        "noisy_bpc_ema_rms": 2.1043,
+        "norm_bpc_ema_rms": 2.0153,
+        "noise_delta_bpc": 0.089,
+        "noisy_utf8_bytes": 41291,
+        "norm_utf8_bytes": 41874
+      },
+      "samples": {
+        "good_example": {
+          "prompt": "Le réacteur nucléaire utilise la fission de l'",
+          "expected": "uranium pour produire de la chaleur Cette chaleur est utilisée pour produire de la vapeur, qui ",
+          "generated_raw": "air qui réalise le premier vol spatial pour l'invention de l'air terrestre et de l'oxyde de",
+          "bpc": 1.1906,
+          "mean_epistemic_jsd": 0.175838
+        },
+        "bad_example": {
+          "prompt": "Vivez l'aventure ultime cet hiver dans notre sta",
+          "expected": "tion de ski de renommée! Profitez de pistes enneigées, de paysages époustouflants et de l'air",
+          "generated_raw": "tement.\n\nEnfin, en 2002, Avitwald écrit comme premier hôtel de vie de  à Paris et publié en 2005",
+          "bpc": 2.8293,
+          "mean_epistemic_jsd": 0.213476
+        },
+        "all_checked": 6
+      }
+    },
+    "BPE_V8192_Poly_coda0": {
+      "arm": "BPE_V8192_Poly_coda0",
+      "seed": 0,
+      "n_params": 20192768,
+      "batch_size": 32,
+      "micro_batch_size": 32,
+      "grad_accum": 1,
+      "seq_len": 272,
+      "bytes_per_token": 3.6739,
+      "steps": 1145,
+      "wall_s": 60.22,
+      "ms_per_step": 52.6,
+      "kb_per_s": 593.7,
+      "bytes_seen_mb": 36.61,
+      "mfu_pct": 26.11,
+      "peak_vram_gb": 5.247,
+      "val_bpc_raw": 1.6013,
+      "val_bpc_ema_rms": 1.6034,
+      "val_utf8_bytes_scored": 262143,
+      "ece": 0.01138,
+      "error_rate": 0.6757,
+      "entropy_auroc_error": 0.8159,
+      "jsd_auroc_error": 0.7261,
+      "jsd_mean_correct": 0.104062,
+      "jsd_mean_error": 0.171566,
+      "wall_checkpoints": [
+        {
+          "target_wall_s": 15.0,
+          "wall_s": 15.19,
+          "step": 290.0,
+          "val_bpc_raw": 2.0015,
+          "val_bpc_ema_rms": 1.9818
+        },
+        {
+          "target_wall_s": 30.0,
+          "wall_s": 30.17,
+          "step": 575.0,
+          "val_bpc_raw": 1.7933,
+          "val_bpc_ema_rms": 1.7692
+        },
+        {
+          "target_wall_s": 45.0,
+          "wall_s": 45.19,
+          "step": 860.0,
+          "val_bpc_raw": 1.6518,
+          "val_bpc_ema_rms": 1.6509
+        },
+        {
+          "target_wall_s": 60.0,
+          "wall_s": 60.22,
+          "step": 1145.0,
+          "val_bpc_raw": 1.6013,
+          "val_bpc_ema_rms": 1.6034
+        }
+      ],
+      "diabla_p2": {
+        "noisy_bpc_ema_rms": 2.0988,
+        "norm_bpc_ema_rms": 2.0016,
+        "noise_delta_bpc": 0.0972,
+        "noisy_utf8_bytes": 41291,
+        "norm_utf8_bytes": 41874
+      },
+      "samples": {
+        "good_example": {
+          "prompt": "Le réacteur nucléaire utilise la fission de l'",
+          "expected": "uranium pour produire de la chaleur Cette chaleur est utilisée pour produire de la vapeur, qui ",
+          "generated_raw": "automne et son premier cooper pour l'édition suivante (Sams).\n\nLors de l'",
+          "bpc": 1.1483,
+          "mean_epistemic_jsd": 0.159611
+        },
+        "bad_example": {
+          "prompt": "Vivez l'aventure ultime cet hiver dans notre sta",
+          "expected": "tion de ski de renommée! Profitez de pistes enneigées, de paysages époustouflants et de l'air",
+          "generated_raw": "ussure. Un des premiers mois avant l'annexion a conduit à l'échec d'un ultimatum en l'exclusion",
+          "bpc": 2.8232,
+          "mean_epistemic_jsd": 0.188545
+        },
+        "all_checked": 6
+      }
+    },
+    "BPE_V8192_B0_opt": {
+      "arm": "BPE_V8192_B0_opt",
+      "seed": 0,
+      "n_params": 27928064,
+      "batch_size": 32,
+      "micro_batch_size": 32,
+      "grad_accum": 1,
+      "seq_len": 272,
+      "bytes_per_token": 3.6739,
+      "steps": 2435,
+      "wall_s": 60.1,
+      "ms_per_step": 24.68,
+      "kb_per_s": 1265.3,
+      "bytes_seen_mb": 77.86,
+      "mfu_pct": 20.45,
+      "peak_vram_gb": 2.946,
+      "val_bpc_raw": 1.5021,
+      "val_bpc_ema_rms": 1.4994,
+      "val_utf8_bytes_scored": 262143,
+      "ece": 0.0191,
+      "error_rate": 0.6444,
+      "entropy_auroc_error": 0.8273,
+      "jsd_auroc_error": null,
+      "jsd_mean_correct": null,
+      "jsd_mean_error": null,
+      "wall_checkpoints": [
+        {
+          "target_wall_s": 15.0,
+          "wall_s": 15.04,
+          "step": 610.0,
+          "val_bpc_raw": 1.8477,
+          "val_bpc_ema_rms": 1.7931
+        },
+        {
+          "target_wall_s": 30.0,
+          "wall_s": 30.09,
+          "step": 1220.0,
+          "val_bpc_raw": 1.6287,
+          "val_bpc_ema_rms": 1.5864
+        },
+        {
+          "target_wall_s": 45.0,
+          "wall_s": 45.05,
+          "step": 1825.0,
+          "val_bpc_raw": 1.5477,
+          "val_bpc_ema_rms": 1.5255
+        },
+        {
+          "target_wall_s": 60.0,
+          "wall_s": 60.1,
+          "step": 2435.0,
+          "val_bpc_raw": 1.5021,
+          "val_bpc_ema_rms": 1.4994
+        }
+      ],
+      "diabla_p2": {
+        "noisy_bpc_ema_rms": 1.9711,
+        "norm_bpc_ema_rms": 1.8556,
+        "noise_delta_bpc": 0.1155,
+        "noisy_utf8_bytes": 41291,
+        "norm_utf8_bytes": 41874
+      },
+      "samples": {
+        "good_example": {
+          "prompt": "Le réacteur nucléaire utilise la fission de l'",
+          "expected": "uranium pour produire de la chaleur Cette chaleur est utilisée pour produire de la vapeur, qui ",
+          "generated_raw": "astéroïde en orbite autour du Soleil. Le principe de gravité est nommé indéfini, une étoile",
+          "bpc": 1.0426
+        },
+        "bad_example": {
+          "prompt": "Vivez l'aventure ultime cet hiver dans notre sta",
+          "expected": "tion de ski de renommée! Profitez de pistes enneigées, de paysages époustouflants et de l'air",
+          "generated_raw": ", une ancienne tribune, qui représente un peu moins de 1 à 1 million d'années.\n\nCette lutte pour",
+          "bpc": 2.6514
+        },
+        "all_checked": 6
+      }
+    }
+  },
+  "summary": {
+    "part_a_ms_per_step": {
+      "B0_opt_fast": 18.01,
+      "Looped_Gated_fast": 22.95,
+      "Polyphase_fast": 33.7
+    },
+    "part_b_val_bpc_ema_rms": {
+      "Byte_V256_Poly_coda2": 1.9335,
+      "BPE_V8192_Poly_coda2": 1.6405,
+      "BPE_V8192_Poly_coda1": 1.6089,
+      "BPE_V8192_Poly_coda0": 1.6034,
+      "BPE_V8192_B0_opt": 1.4994
+    },
+    "part_b_diabla_p2_bpc": {
+      "Byte_V256_Poly_coda2": 2.4699,
+      "BPE_V8192_Poly_coda2": 2.1375,
+      "BPE_V8192_Poly_coda1": 2.1043,
+      "BPE_V8192_Poly_coda0": 2.0988,
+      "BPE_V8192_B0_opt": 1.9711
+    },
+    "part_b_time_to_target_bpc": {
+      "bpc<=2.0": {
+        "Byte_V256_Poly_coda2": 60.18,
+        "BPE_V8192_Poly_coda2": 30.12,
+        "BPE_V8192_Poly_coda1": 30.04,
+        "BPE_V8192_Poly_coda0": 15.19,
+        "BPE_V8192_B0_opt": 15.04
+      },
+      "bpc<=1.8": {
+        "Byte_V256_Poly_coda2": null,
+        "BPE_V8192_Poly_coda2": 45.24,
+        "BPE_V8192_Poly_coda1": 30.04,
+        "BPE_V8192_Poly_coda0": 30.17,
+        "BPE_V8192_B0_opt": 15.04
+      },
+      "bpc<=1.6": {
+        "Byte_V256_Poly_coda2": null,
+        "BPE_V8192_Poly_coda2": null,
+        "BPE_V8192_Poly_coda1": null,
+        "BPE_V8192_Poly_coda0": null,
+        "BPE_V8192_B0_opt": 30.09
+      },
+      "bpc<=1.5": {
+        "Byte_V256_Poly_coda2": null,
+        "BPE_V8192_Poly_coda2": null,
+        "BPE_V8192_Poly_coda1": null,
+        "BPE_V8192_Poly_coda0": null,
+        "BPE_V8192_B0_opt": 60.1
+      },
+      "bpc<=1.4": {
+        "Byte_V256_Poly_coda2": null,
+        "BPE_V8192_Poly_coda2": null,
+        "BPE_V8192_Poly_coda1": null,
+        "BPE_V8192_Poly_coda0": null,
+        "BPE_V8192_B0_opt": null
+      },
+      "bpc<=1.3": {
+        "Byte_V256_Poly_coda2": null,
+        "BPE_V8192_Poly_coda2": null,
+        "BPE_V8192_Poly_coda1": null,
+        "BPE_V8192_Poly_coda0": null,
+        "BPE_V8192_B0_opt": null
+      }
+    },
+    "part_a_bpc_stats": {
+      "mean": 1.8412666666666666,
+      "std": 0.049535879252652064
+    }
+  }
+}
