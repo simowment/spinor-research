@@ -1319,7 +1319,7 @@ class HouseholderWYLayer(nn.Module):
         self.dt_bias = nn.Parameter(dt_bias_init)
 
         # Per-head RMSNorm(d_head) (audit §3.2) : égalise têtes lentes et rapides dès le pas 1.
-        self.y_norm = nn.RMSNorm(cfg.d_head)
+        self.y_norm = nn.RMSNorm(cfg.d_head, eps=1e-5)
 
         if cfg.use_conv:
             self.conv_q: nn.Conv1d | None = nn.Conv1d(

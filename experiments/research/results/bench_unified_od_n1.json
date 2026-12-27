@@ -1,0 +1,723 @@
+{
+  "wall_time_s": 340.71,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "T0_kernel": {
+    "gnomonic_klein_d4": {
+      "d_sphere": 4,
+      "cpu_ms": 6.097,
+      "drift_k256_fp32": 1.2e-07,
+      "drift_k256_bf16": 0.0063
+    },
+    "gnomonic_klein_d16": {
+      "d_sphere": 16,
+      "cpu_ms": 1.177,
+      "drift_k256_fp32": 1.8e-07,
+      "drift_k256_bf16": 0.005178
+    },
+    "gnomonic_klein_d64": {
+      "d_sphere": 64,
+      "cpu_ms": 1.016,
+      "drift_k256_fp32": 1.2e-07,
+      "drift_k256_bf16": 0.004413
+    },
+    "cayley_su2_bf16_fn": {
+      "d_sphere": 4,
+      "cpu_ms": 7.216,
+      "drift_k256_fp32": 1.2e-07,
+      "drift_k256_bf16": 0.005827
+    },
+    "su2_klein_torque": {
+      "d_sphere": 4,
+      "cpu_ms": 15.096,
+      "drift_k256_fp32": 8.3e-07,
+      "drift_k256_bf16": null
+    }
+  },
+  "T1_pointer_chasing": {
+    "L0b_euler_preln": {
+      "params": 46912,
+      "per_seed": [
+        {
+          "acc_H4": 0.7031,
+          "acc_H8": 0.1133,
+          "acc_H12": 0.082
+        },
+        {
+          "acc_H4": 0.7539,
+          "acc_H8": 0.2656,
+          "acc_H12": 0.082
+        },
+        {
+          "acc_H4": 0.8086,
+          "acc_H8": 0.1641,
+          "acc_H12": 0.0977
+        }
+      ],
+      "summary": {
+        "acc_H4": {
+          "mean": 0.7552,
+          "std": 0.0431
+        },
+        "acc_H8": {
+          "mean": 0.181,
+          "std": 0.0633
+        },
+        "acc_H12": {
+          "mean": 0.0872,
+          "std": 0.0074
+        }
+      }
+    },
+    "B2_su2_cayley": {
+      "params": 46848,
+      "per_seed": [
+        {
+          "acc_H4": 0.5977,
+          "acc_H8": 0.2773,
+          "acc_H12": 0.1289
+        },
+        {
+          "acc_H4": 0.5547,
+          "acc_H8": 0.1562,
+          "acc_H12": 0.0938
+        },
+        {
+          "acc_H4": 0.9609,
+          "acc_H8": 0.9531,
+          "acc_H12": 0.9258
+        }
+      ],
+      "summary": {
+        "acc_H4": {
+          "mean": 0.7044,
+          "std": 0.1822
+        },
+        "acc_H8": {
+          "mean": 0.4622,
+          "std": 0.3506
+        },
+        "acc_H12": {
+          "mean": 0.3828,
+          "std": 0.3842
+        }
+      }
+    },
+    "GK_d4": {
+      "params": 46848,
+      "per_seed": [
+        {
+          "acc_H4": 0.5703,
+          "acc_H8": 0.293,
+          "acc_H12": 0.1172
+        },
+        {
+          "acc_H4": 0.6797,
+          "acc_H8": 0.4297,
+          "acc_H12": 0.207
+        },
+        {
+          "acc_H4": 0.8945,
+          "acc_H8": 0.7422,
+          "acc_H12": 0.6562
+        }
+      ],
+      "summary": {
+        "acc_H4": {
+          "mean": 0.7148,
+          "std": 0.1347
+        },
+        "acc_H8": {
+          "mean": 0.4883,
+          "std": 0.188
+        },
+        "acc_H12": {
+          "mean": 0.3268,
+          "std": 0.2358
+        }
+      }
+    },
+    "GK_d16": {
+      "params": 46848,
+      "per_seed": [
+        {
+          "acc_H4": 0.9844,
+          "acc_H8": 0.9727,
+          "acc_H12": 0.9414
+        },
+        {
+          "acc_H4": 0.9102,
+          "acc_H8": 0.8984,
+          "acc_H12": 0.875
+        },
+        {
+          "acc_H4": 0.7734,
+          "acc_H8": 0.6758,
+          "acc_H12": 0.5586
+        }
+      ],
+      "summary": {
+        "acc_H4": {
+          "mean": 0.8893,
+          "std": 0.0874
+        },
+        "acc_H8": {
+          "mean": 0.849,
+          "std": 0.1261
+        },
+        "acc_H12": {
+          "mean": 0.7917,
+          "std": 0.167
+        }
+      }
+    },
+    "GK_d64": {
+      "params": 46848,
+      "per_seed": [
+        {
+          "acc_H4": 0.9141,
+          "acc_H8": 0.8789,
+          "acc_H12": 0.9023
+        },
+        {
+          "acc_H4": 1.0,
+          "acc_H8": 0.9883,
+          "acc_H12": 0.9766
+        },
+        {
+          "acc_H4": 0.9766,
+          "acc_H8": 0.9336,
+          "acc_H12": 0.8555
+        }
+      ],
+      "summary": {
+        "acc_H4": {
+          "mean": 0.9636,
+          "std": 0.0363
+        },
+        "acc_H8": {
+          "mean": 0.9336,
+          "std": 0.0447
+        },
+        "acc_H12": {
+          "mean": 0.9115,
+          "std": 0.0499
+        }
+      }
+    }
+  },
+  "T2_s4_depth": {
+    "L0a_euler_postln": {
+      "params": 48256,
+      "per_seed": [
+        {
+          "acc_K4": 0.8242,
+          "acc_K8": 0.5078,
+          "acc_K12": 0.2656
+        },
+        {
+          "acc_K4": 0.9609,
+          "acc_K8": 0.6914,
+          "acc_K12": 0.4648
+        },
+        {
+          "acc_K4": 0.9141,
+          "acc_K8": 0.5586,
+          "acc_K12": 0.3242
+        }
+      ],
+      "summary": {
+        "acc_K4": {
+          "mean": 0.8997,
+          "std": 0.0567
+        },
+        "acc_K8": {
+          "mean": 0.5859,
+          "std": 0.0774
+        },
+        "acc_K12": {
+          "mean": 0.3515,
+          "std": 0.0836
+        }
+      }
+    },
+    "GK_d4": {
+      "params": 48192,
+      "per_seed": [
+        {
+          "acc_K4": 0.5703,
+          "acc_K8": 0.1914,
+          "acc_K12": 0.0586
+        },
+        {
+          "acc_K4": 0.5859,
+          "acc_K8": 0.2383,
+          "acc_K12": 0.1562
+        },
+        {
+          "acc_K4": 0.5352,
+          "acc_K8": 0.125,
+          "acc_K12": 0.0703
+        }
+      ],
+      "summary": {
+        "acc_K4": {
+          "mean": 0.5638,
+          "std": 0.0212
+        },
+        "acc_K8": {
+          "mean": 0.1849,
+          "std": 0.0465
+        },
+        "acc_K12": {
+          "mean": 0.095,
+          "std": 0.0435
+        }
+      }
+    },
+    "GK_d16": {
+      "params": 48192,
+      "per_seed": [
+        {
+          "acc_K4": 0.8047,
+          "acc_K8": 0.4453,
+          "acc_K12": 0.1914
+        },
+        {
+          "acc_K4": 0.8672,
+          "acc_K8": 0.4297,
+          "acc_K12": 0.2539
+        },
+        {
+          "acc_K4": 0.8984,
+          "acc_K8": 0.5352,
+          "acc_K12": 0.2773
+        }
+      ],
+      "summary": {
+        "acc_K4": {
+          "mean": 0.8568,
+          "std": 0.039
+        },
+        "acc_K8": {
+          "mean": 0.4701,
+          "std": 0.0465
+        },
+        "acc_K12": {
+          "mean": 0.2409,
+          "std": 0.0363
+        }
+      }
+    },
+    "GK_d64": {
+      "params": 48192,
+      "per_seed": [
+        {
+          "acc_K4": 0.9062,
+          "acc_K8": 0.4961,
+          "acc_K12": 0.2578
+        },
+        {
+          "acc_K4": 0.9141,
+          "acc_K8": 0.4922,
+          "acc_K12": 0.3438
+        },
+        {
+          "acc_K4": 0.8594,
+          "acc_K8": 0.5195,
+          "acc_K12": 0.2773
+        }
+      ],
+      "summary": {
+        "acc_K4": {
+          "mean": 0.8932,
+          "std": 0.0241
+        },
+        "acc_K8": {
+          "mean": 0.5026,
+          "std": 0.0121
+        },
+        "acc_K12": {
+          "mean": 0.293,
+          "std": 0.0368
+        }
+      }
+    }
+  },
+  "T3_prose_wsd_240": {
+    "ModdedNanoGPTCore": {
+      "params": 983144,
+      "per_seed": [
+        {
+          "val_bpc": 2.8196,
+          "ms_per_step": 37.93
+        },
+        {
+          "val_bpc": 2.8762,
+          "ms_per_step": 38.42
+        },
+        {
+          "val_bpc": 2.8803,
+          "ms_per_step": 39.06
+        }
+      ],
+      "summary": {
+        "val_bpc": {
+          "mean": 2.8587,
+          "std": 0.0277
+        },
+        "ms_per_step": {
+          "mean": 38.47,
+          "std": 0.4627
+        }
+      },
+      "examples": {
+        "seed": 0,
+        "good": {
+          "bpc": 2.4281,
+          "prompt": "second langage objet normalisé de manière inter",
+          "expected": "nationale (publié en , il est précéd",
+          "predicted": "nationale de  cpar 19le a une siens "
+        },
+        "bad": {
+          "bpc": 3.8012,
+          "prompt": "hnologies aéronautiques (Thales Land and Ai",
+          "expected": "r Systems, Thales Avionic",
+          "predicted": "tLh tèplLhéide fttt"
+        }
+      }
+    },
+    "W1_euler": {
+      "params": 984472,
+      "per_seed": [
+        {
+          "val_bpc": 2.8975,
+          "ms_per_step": 67.26,
+          "k2_dt_half": 0.0176
+        },
+        {
+          "val_bpc": 2.9468,
+          "ms_per_step": 69.38,
+          "k2_dt_half": 0.0095
+        },
+        {
+          "val_bpc": 2.9425,
+          "ms_per_step": 68.63,
+          "k2_dt_half": 0.0046
+        }
+      ],
+      "summary": {
+        "val_bpc": {
+          "mean": 2.9289,
+          "std": 0.0223
+        },
+        "ms_per_step": {
+          "mean": 68.4233,
+          "std": 0.8777
+        },
+        "k2_dt_half": {
+          "mean": 0.0106,
+          "std": 0.0054
+        }
+      },
+      "examples": {
+        "seed": 0,
+        "good": {
+          "bpc": 2.5043,
+          "prompt": "une nouvelle révision appelée Ada 2012.\\n\\nLe nom",
+          "expected": " « Ada » a été choisi en l’",
+          "predicted": " et Lfont dé ;dégde abide 19"
+        },
+        "bad": {
+          "bpc": 3.8149,
+          "prompt": "hnologies aéronautiques (Thales Land and Ai",
+          "expected": "r Systems, Thales Avionic",
+          "predicted": "que de hstalentle hélde fcalon "
+        }
+      }
+    },
+    "Unified_GK_d4": {
+      "params": 984472,
+      "per_seed": [
+        {
+          "val_bpc": 2.8006,
+          "ms_per_step": 71.96,
+          "k2_dt_half": 0.0077,
+          "p99_dt_omega": 0.64096,
+          "mean_v_norm": 0.90064,
+          "drift": 2e-07
+        },
+        {
+          "val_bpc": 2.8398,
+          "ms_per_step": 77.25,
+          "k2_dt_half": 0.006,
+          "p99_dt_omega": 0.63964,
+          "mean_v_norm": 0.90779,
+          "drift": 2e-07
+        },
+        {
+          "val_bpc": 2.842,
+          "ms_per_step": 78.74,
+          "k2_dt_half": 0.0031,
+          "p99_dt_omega": 0.65405,
+          "mean_v_norm": 0.9205,
+          "drift": 2e-07
+        }
+      ],
+      "summary": {
+        "val_bpc": {
+          "mean": 2.8275,
+          "std": 0.019
+        },
+        "ms_per_step": {
+          "mean": 75.9833,
+          "std": 2.9092
+        },
+        "k2_dt_half": {
+          "mean": 0.0056,
+          "std": 0.0019
+        },
+        "p99_dt_omega": {
+          "mean": 0.6449,
+          "std": 0.0065
+        },
+        "mean_v_norm": {
+          "mean": 0.9096,
+          "std": 0.0082
+        },
+        "drift": {
+          "mean": 0.0,
+          "std": 0.0
+        }
+      },
+      "examples": {
+        "seed": 0,
+        "good": {
+          "bpc": 2.3513,
+          "prompt": "une nouvelle révision appelée Ada 2012.\\n\\nLe nom",
+          "expected": " « Ada » a été choisi en l’",
+          "predicted": " est Lfrm et été de eliet 19"
+        },
+        "bad": {
+          "bpc": 3.8047,
+          "prompt": "hnologies aéronautiques (Thales Land and Ai",
+          "expected": "r Systems, Thales Avionic",
+          "predicted": "ten h tèplle héide fent don "
+        }
+      }
+    },
+    "Unified_GK_d16": {
+      "params": 984472,
+      "per_seed": [
+        {
+          "val_bpc": 2.7794,
+          "ms_per_step": 75.47,
+          "k2_dt_half": 0.0123,
+          "p99_dt_omega": 0.54076,
+          "mean_v_norm": 1.79142,
+          "drift": 2e-07
+        },
+        {
+          "val_bpc": 2.8014,
+          "ms_per_step": 77.48,
+          "k2_dt_half": 0.0088,
+          "p99_dt_omega": 0.53539,
+          "mean_v_norm": 1.81906,
+          "drift": 2e-07
+        },
+        {
+          "val_bpc": 2.8121,
+          "ms_per_step": 70.96,
+          "k2_dt_half": 0.0102,
+          "p99_dt_omega": 0.52238,
+          "mean_v_norm": 1.76846,
+          "drift": 2e-07
+        }
+      ],
+      "summary": {
+        "val_bpc": {
+          "mean": 2.7976,
+          "std": 0.0136
+        },
+        "ms_per_step": {
+          "mean": 74.6367,
+          "std": 2.7262
+        },
+        "k2_dt_half": {
+          "mean": 0.0104,
+          "std": 0.0014
+        },
+        "p99_dt_omega": {
+          "mean": 0.5328,
+          "std": 0.0077
+        },
+        "mean_v_norm": {
+          "mean": 1.793,
+          "std": 0.0207
+        },
+        "drift": {
+          "mean": 0.0,
+          "std": 0.0
+        }
+      },
+      "examples": {
+        "seed": 0,
+        "good": {
+          "bpc": 2.3661,
+          "prompt": "une nouvelle révision appelée Ada 2012.\\n\\nLe nom",
+          "expected": " « Ada » a été choisi en l’",
+          "predicted": " de Lfont dé ;dété de aisiet 19"
+        },
+        "bad": {
+          "bpc": 3.9103,
+          "prompt": "hnologies aéronautiques (Thales Land and Ai",
+          "expected": "r Systems, Thales Avionic",
+          "predicted": "gdes hstèentles haide fcdg"
+        }
+      }
+    },
+    "Unified_GK_d64": {
+      "params": 984472,
+      "per_seed": [
+        {
+          "val_bpc": 2.7787,
+          "ms_per_step": 73.41,
+          "k2_dt_half": -0.0036,
+          "p99_dt_omega": 0.49577,
+          "mean_v_norm": 3.67179,
+          "drift": 2e-07
+        },
+        {
+          "val_bpc": 2.8068,
+          "ms_per_step": 72.29,
+          "k2_dt_half": 0.0079,
+          "p99_dt_omega": 0.51483,
+          "mean_v_norm": 3.59965,
+          "drift": 2e-07
+        },
+        {
+          "val_bpc": 2.7979,
+          "ms_per_step": 71.02,
+          "k2_dt_half": 0.0093,
+          "p99_dt_omega": 0.49387,
+          "mean_v_norm": 3.58547,
+          "drift": 1e-07
+        }
+      ],
+      "summary": {
+        "val_bpc": {
+          "mean": 2.7945,
+          "std": 0.0117
+        },
+        "ms_per_step": {
+          "mean": 72.24,
+          "std": 0.9764
+        },
+        "k2_dt_half": {
+          "mean": 0.0045,
+          "std": 0.0058
+        },
+        "p99_dt_omega": {
+          "mean": 0.5015,
+          "std": 0.0095
+        },
+        "mean_v_norm": {
+          "mean": 3.619,
+          "std": 0.0378
+        },
+        "drift": {
+          "mean": 0.0,
+          "std": 0.0
+        }
+      },
+      "examples": {
+        "seed": 0,
+        "good": {
+          "bpc": 2.3192,
+          "prompt": "une nouvelle révision appelée Ada 2012.\\n\\nLe nom",
+          "expected": " « Ada » a été choisi en l’",
+          "predicted": " de Lfodé et été de anise s19"
+        },
+        "bad": {
+          "bpc": 3.8779,
+          "prompt": "hnologies aéronautiques (Thales Land and Ai",
+          "expected": "r Systems, Thales Avionic",
+          "predicted": "met h toplet héide fent im"
+        }
+      }
+    },
+    "Unified_GK_d64_nogamma": {
+      "params": 983320,
+      "per_seed": [
+        {
+          "val_bpc": 2.7608,
+          "ms_per_step": 69.68,
+          "k2_dt_half": 0.0097,
+          "p99_dt_omega": 0.48128,
+          "mean_v_norm": 3.68493,
+          "drift": 2e-07
+        },
+        {
+          "val_bpc": 2.7974,
+          "ms_per_step": 68.07,
+          "k2_dt_half": 0.0146,
+          "p99_dt_omega": 0.48842,
+          "mean_v_norm": 3.66743,
+          "drift": 2e-07
+        },
+        {
+          "val_bpc": 2.8098,
+          "ms_per_step": 70.59,
+          "k2_dt_half": 0.0078,
+          "p99_dt_omega": 0.4806,
+          "mean_v_norm": 3.57765,
+          "drift": 2e-07
+        }
+      ],
+      "summary": {
+        "val_bpc": {
+          "mean": 2.7893,
+          "std": 0.0208
+        },
+        "ms_per_step": {
+          "mean": 69.4467,
+          "std": 1.0419
+        },
+        "k2_dt_half": {
+          "mean": 0.0107,
+          "std": 0.0029
+        },
+        "p99_dt_omega": {
+          "mean": 0.4834,
+          "std": 0.0035
+        },
+        "mean_v_norm": {
+          "mean": 3.6433,
+          "std": 0.047
+        },
+        "drift": {
+          "mean": 0.0,
+          "std": 0.0
+        }
+      },
+      "examples": {
+        "seed": 0,
+        "good": {
+          "bpc": 2.3543,
+          "prompt": "une nouvelle révision appelée Ada 2012.\\n\\nLe nom",
+          "expected": " « Ada » a été choisi en l’",
+          "predicted": "èet Lfont é »été saisiet 19"
+        },
+        "bad": {
+          "bpc": 3.7557,
+          "prompt": "hnologies aéronautiques (Thales Land and Ai",
+          "expected": "r Systems, Thales Avionic",
+          "predicted": "rah t, plles héide fent tg"
+        }
+      }
+    }
+  }
+}

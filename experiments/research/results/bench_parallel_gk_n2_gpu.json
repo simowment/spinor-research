@@ -1,0 +1,919 @@
+{
+  "experiment_id": "UNIFIED_GK_VS_MODDED_NANOGPT_N2_GPU",
+  "meta": {
+    "gpu_name": "NVIDIA A100-SXM4-40GB",
+    "vram_total_gb": 39.49,
+    "torch_version": "2.14.1+cu130",
+    "triton_available": true,
+    "fla_available": true,
+    "backend": "fla_chunk_gdr",
+    "smoke_cpu": false,
+    "seed": 0,
+    "d_sphere": 64,
+    "seq_len": 4096,
+    "eff_tokens_per_step": 65536,
+    "micro_batch_size": 16,
+    "wall_s": 120.0,
+    "vocab_size": 8192,
+    "rare_vocab": 1638,
+    "train_tokens": 24414322,
+    "val_tokens": 144217,
+    "diabla_pairs": 801,
+    "total_elapsed_s": 814.18
+  },
+  "arms": {
+    "A0_modded_gpt_sota": {
+      "arm": "A0_modded_gpt_sota",
+      "n_params": 35521296,
+      "d_sphere": null,
+      "dt_train": null,
+      "steps": 715,
+      "tokens_seen": 46858240,
+      "tok_per_s": 390443.1,
+      "actual_train_s": 120.013,
+      "compile_s": 39.19,
+      "peak_vram_mb": 13773.5,
+      "extra_dynamo_graphs": 0,
+      "last_loss": 3.1099,
+      "angle_stats": null,
+      "curve": [
+        {
+          "t_s": 30.157,
+          "step": 179,
+          "tokens": 11730944,
+          "bpc": 1.5868,
+          "drift": null
+        },
+        {
+          "t_s": 60.15,
+          "step": 358,
+          "tokens": 23461888,
+          "bpc": 1.4036,
+          "drift": null
+        },
+        {
+          "t_s": 90.158,
+          "step": 537,
+          "tokens": 35192832,
+          "bpc": 1.3257,
+          "drift": null
+        },
+        {
+          "t_s": 120.013,
+          "step": 715,
+          "tokens": 46858240,
+          "bpc": 1.2627,
+          "drift": null
+        }
+      ],
+      "fineweb_4k": {
+        "n_windows": 16,
+        "val_bpc_raw": 1.2367,
+        "bpc_early": 1.5589,
+        "bpc_late": 1.2207,
+        "delta_long": 0.3382,
+        "repeat_rare": {
+          "first_rare_bpc": 1.4868,
+          "repeat_rare_bpc": 1.4624,
+          "freq_bpc": 1.2281,
+          "repeat_gain_bpc": 0.0244,
+          "n_first_rare": 1094,
+          "n_repeat_rare": 522
+        },
+        "e2_ep_latent": {
+          "val_bpc": 1.227,
+          "gain_bpc": 0.0097,
+          "mean_lam": 0.0157,
+          "max_kraft_err": 6e-07
+        },
+        "example_good": {
+          "bpc": 0.997,
+          "prompt": "ent productif et budgétaire de la France, avec trois grands principes d’action.\nLe premier, c’est le retour progressif à",
+          "expected": " l’équilibre des comptes publics. Non pas pour je ne",
+          "predicted": " la’économie financier marchés,.\n seulement le autant ne"
+        },
+        "example_bad": {
+          "bpc": 1.4185,
+          "prompt": " ciné, le people et la sexo. Découvrez des astuces beauté et maquillage, des conseils, des news exclusives sur vos stars",
+          "expected": " préférés. Les dernières infos mode à ne pas ra",
+          "predicted": ",érés,\n photos tendancesos sur, la pas manquer"
+        },
+        "max_sphere_norm_drift": null
+      },
+      "depth_extrap": {},
+      "diabla_p2": {
+        "n_pairs": 120,
+        "noisy_bpc": 1.708,
+        "norm_bpc": 1.6588,
+        "example_good": {
+          "bpc": 0.8583,
+          "noisy": "Mais ce n'est pas ce que je voulais dire",
+          "norm": "Mais ce n'est pas ce que je voulais dire.",
+          "pred_top1": ", qu’est pas le qu l ne dire"
+        },
+        "example_bad": {
+          "bpc": 10.3609,
+          "noisy": "Ok",
+          "norm": "Ok.",
+          "pred_top1": "O"
+        }
+      },
+      "needle_4k": {
+        "k_eval": 1,
+        "dt": 1.0,
+        "n_windows": 16,
+        "delta_bits_first_tok_q1": 0.0124,
+        "delta_bits_first_tok_q2": 0.0266,
+        "em_q1": 0.0,
+        "em_q2": 0.0,
+        "delta_bits_sum_tf_q1": 0.4064,
+        "delta_bits_sum_tf_q2": 0.4533,
+        "example_good": {
+          "prompt": "Code secret : fontaine = 5734 ... Réponse :",
+          "expected": "5734",
+          "predicted_q1": "\n88",
+          "predicted_q2": " vous88",
+          "delta_bits_first_tok_q1": 0.3032,
+          "delta_bits_first_tok_q2": 0.2802,
+          "em_q1": false,
+          "em_q2": false
+        },
+        "example_bad": {
+          "prompt": "Code secret : orchidée = 2277 ... Réponse :",
+          "expected": "2277",
+          "predicted_q1": " \"87",
+          "predicted_q2": " \"87",
+          "delta_bits_first_tok_q1": -0.1285,
+          "delta_bits_first_tok_q2": -0.0727,
+          "em_q1": false,
+          "em_q2": false
+        }
+      },
+      "needle_4k_k4": null,
+      "needle_4k_k4_dt05": null,
+      "w8a8": {
+        "n_windows": 8,
+        "n_quant_layers": 48,
+        "bpb_base": 1.2627,
+        "w8a8_delta_bpb": 0.0011,
+        "w8a8_ptok_delta_bpb": 0.0001,
+        "min_sqnr_per_tensor_db": 19.783,
+        "mean_sqnr_per_tensor_db": 34.994,
+        "weights_restored_ok": true
+      },
+      "inference_probe": {
+        "T4096": {
+          "ctx_len": 4096,
+          "mode": "real_kv_prefill",
+          "state_mb": 64.0,
+          "ms_per_tok": 9.572,
+          "peak_vram_mb": 642.1
+        },
+        "T8192": {
+          "ctx_len": 8192,
+          "mode": "real_kv_prefill",
+          "state_mb": 128.0,
+          "ms_per_tok": 9.801,
+          "peak_vram_mb": 772.4
+        }
+      },
+      "generations": {
+        "mean_d4": 0.9399,
+        "samples": {
+          "A_sky": {
+            "prompt": "Pourquoi le ciel est-il bleu en plein jour ? En physique,",
+            "output": " les gens se sentent bien, s’ils ont su faire une lumière bleue. Mais les choses ne sont pas la même, et c’est tout, il y a des traces de l’univers. La vie n’est pas une série, mais les choses sont plus aisément.\nJ",
+            "d4": 1.0
+          },
+          "B_long": {
+            "prompt": "Au début du vingtième siècle, les chercheurs européens ont découvert que",
+            "output": " le vingtième siècle était un vingtième siècle, a souligné la nécessité de la science et de la science.\nL’après-2016, la Conférence des Nations Unies pour le développement, la Conférence des Nations Unies sur les changements climatiques et ",
+            "d4": 0.9016
+          },
+          "C_geo": {
+            "prompt": "La capitale de la France est située sur les rives de la",
+            "output": " France, mais aussi sur le plan économique. La situation est tout aussi simple, tout est fait pour être prêt à stabiliser le nombre d’euros pour les Français.\nL’avenir des Français est un véritable paradis des Français. Il est un des plus g",
+            "d4": 0.9508
+          },
+          "D_hist": {
+            "prompt": "Pendant la Révolution française de 1789, l'Assemblée nationale a adopté",
+            "output": " un amendement de la loi n° 2000-569 du 20 février 2000 qui constituerait un amendement de la loi n° 2000-589 du 16 décembre 2007 relative à l'indemnisation de la couverture française, le Sénat a adopté un amendement de la loi n° 2008-6",
+            "d4": 0.7869
+          },
+          "E_typos": {
+            "prompt": "Pk le ciel é bleu kan il fé bo é ke le soleil brille ?",
+            "output": "\nIl n'est pas fini !\nJe m'en rends compte.\nCette nuit, je remets le kanch (d'abord, juste à côté) et je m'en vais à la fin de la nuit. Je me sens dans la nuit.\nC'est le temps",
+            "d4": 1.0
+          },
+          "F_ignorance": {
+            "prompt": "Selon le traité inconnu du flurblop de Martinez publié en 1842,",
+            "output": " l’Allemagne s’est érigée vers 19 h 30.\nAuparavant, l’Allemagne a pris la forme d’une courte chasse d’eau dans le désert de l’Allemagne et la France s’est réunie à Rohanfa, en Californie.\n",
+            "d4": 1.0
+          }
+        }
+      }
+    },
+    "A2_unified_gk_8l": {
+      "arm": "A2_unified_gk_8l",
+      "n_params": 35513536,
+      "d_sphere": 64,
+      "dt_train": 0.25,
+      "steps": 516,
+      "tokens_seen": 33816576,
+      "tok_per_s": 281366.0,
+      "actual_train_s": 120.187,
+      "compile_s": 176.07,
+      "peak_vram_mb": 17666.9,
+      "extra_dynamo_graphs": 0,
+      "last_loss": 3.3624,
+      "angle_stats": {
+        "mean_v_norm": 4.59725,
+        "p99_dt_omega": 0.48519,
+        "p99_angle_rad": 0.45173
+      },
+      "curve": [
+        {
+          "t_s": 30.045,
+          "step": 129,
+          "tokens": 8454144,
+          "bpc": 1.5966,
+          "drift": 0.00198102
+        },
+        {
+          "t_s": 60.092,
+          "step": 258,
+          "tokens": 16908288,
+          "bpc": 1.48,
+          "drift": 0.00200438
+        },
+        {
+          "t_s": 90.141,
+          "step": 387,
+          "tokens": 25362432,
+          "bpc": 1.4351,
+          "drift": 0.00218666
+        },
+        {
+          "t_s": 120.187,
+          "step": 516,
+          "tokens": 33816576,
+          "bpc": 1.3545,
+          "drift": 0.00220704
+        }
+      ],
+      "fineweb_4k": {
+        "n_windows": 16,
+        "val_bpc_raw": 1.331,
+        "bpc_early": 1.57,
+        "bpc_late": 1.332,
+        "delta_long": 0.238,
+        "repeat_rare": {
+          "first_rare_bpc": 1.5375,
+          "repeat_rare_bpc": 1.885,
+          "freq_bpc": 1.3205,
+          "repeat_gain_bpc": -0.3475,
+          "n_first_rare": 1094,
+          "n_repeat_rare": 522
+        },
+        "e2_ep_latent": {
+          "val_bpc": 1.2978,
+          "gain_bpc": 0.0332,
+          "mean_lam": 0.0223,
+          "max_kraft_err": 6e-07
+        },
+        "example_good": {
+          "bpc": 1.0392,
+          "prompt": "ent productif et budgétaire de la France, avec trois grands principes d’action.\nLe premier, c’est le retour progressif à",
+          "expected": " l’équilibre des comptes publics. Non pas pour je ne",
+          "predicted": " la’eur budg politiques,.\n seulement, la ne"
+        },
+        "example_bad": {
+          "bpc": 1.5754,
+          "prompt": " ciné, le people et la sexo. Découvrez des astuces beauté et maquillage, des conseils, des news exclusives sur vos stars",
+          "expected": " préférés. Les dernières infos mode à ne pas ra",
+          "predicted": ".érés,\n plus tendancesos suruses faire pas manquer"
+        },
+        "max_sphere_norm_drift": 0.00227225
+      },
+      "depth_extrap": {
+        "k1_dt0.25": {
+          "k_eval": 1,
+          "dt": 0.25,
+          "val_bpc_raw": 1.3545,
+          "max_quat_norm_drift": 0.00220704
+        },
+        "k2_dt0.125": {
+          "k_eval": 2,
+          "dt": 0.125,
+          "val_bpc_raw": 1.4128,
+          "max_quat_norm_drift": 0.00216699
+        }
+      },
+      "diabla_p2": {
+        "n_pairs": 120,
+        "noisy_bpc": 1.652,
+        "norm_bpc": 1.5782,
+        "example_good": {
+          "bpc": 0.6922,
+          "noisy": "Je vous remercie pour votre temps",
+          "norm": "Je vous remercie pour votre temps.",
+          "pred_top1": " suis proposecie de votre soutien"
+        },
+        "example_bad": {
+          "bpc": 13.4965,
+          "noisy": "Ok",
+          "norm": "Ok.",
+          "pred_top1": "B"
+        }
+      },
+      "needle_4k": {
+        "k_eval": 1,
+        "dt": 0.25,
+        "n_windows": 16,
+        "delta_bits_first_tok_q1": 0.0053,
+        "delta_bits_first_tok_q2": 0.0098,
+        "em_q1": 0.0,
+        "em_q2": 0.0,
+        "delta_bits_sum_tf_q1": -0.0139,
+        "delta_bits_sum_tf_q2": 0.0284,
+        "example_good": {
+          "prompt": "Code secret : fontaine = 5734 ... Réponse :",
+          "expected": "5734",
+          "predicted_q1": "\n,%",
+          "predicted_q2": "\n,,",
+          "delta_bits_first_tok_q1": 0.092,
+          "delta_bits_first_tok_q2": 0.0628,
+          "em_q1": false,
+          "em_q2": false
+        },
+        "example_bad": {
+          "prompt": "Code secret : grange = 9809 ... Réponse :",
+          "expected": "9809",
+          "predicted_q1": " «9-",
+          "predicted_q2": " «9-",
+          "delta_bits_first_tok_q1": -0.0508,
+          "delta_bits_first_tok_q2": -0.0361,
+          "em_q1": false,
+          "em_q2": false
+        }
+      },
+      "needle_4k_k4": null,
+      "needle_4k_k4_dt05": null,
+      "w8a8": {
+        "n_windows": 8,
+        "n_quant_layers": 80,
+        "bpb_base": 1.3545,
+        "w8a8_delta_bpb": 0.0,
+        "w8a8_ptok_delta_bpb": 0.0002,
+        "min_sqnr_per_tensor_db": 28.748,
+        "mean_sqnr_per_tensor_db": 37.514,
+        "weights_restored_ok": true
+      },
+      "inference_probe": {
+        "T4096": {
+          "ctx_len": 4096,
+          "mode": "o1_fixed_state",
+          "state_mb": 1.07,
+          "ms_per_tok": 21.607,
+          "peak_vram_mb": 507.1
+        },
+        "T8192": {
+          "ctx_len": 8192,
+          "mode": "o1_fixed_state",
+          "state_mb": 1.07,
+          "ms_per_tok": 20.576,
+          "peak_vram_mb": 507.1
+        }
+      },
+      "generations": {
+        "mean_d4": 0.9918,
+        "samples": {
+          "A_sky": {
+            "prompt": "Pourquoi le ciel est-il bleu en plein jour ? En physique,",
+            "output": " la terre et la terre sont dans la terre et dans les tailles. Ce sont souvent des populations qui n’ont pas de problèmes à prendre pour un exercice de stabilité. Pour la plupart des habitants de la terre, des problèmes de terre sont sur la ",
+            "d4": 1.0
+          },
+          "B_long": {
+            "prompt": "Au début du vingtième siècle, les chercheurs européens ont découvert que",
+            "output": " le nombre des participants était de 50 à 84 millions d’euros.\nLe nombre des personnes enceintes ou en Asie du Nord est de 2,8 milliards d’euros. Les dépenses liées au financement de la planification sont particulièrement importantes, mais ",
+            "d4": 0.9836
+          },
+          "C_geo": {
+            "prompt": "La capitale de la France est située sur les rives de la",
+            "output": " France et à l'est de l'Ouest de la France. L'édifice de la région de Paris est la ville de Paris où la ville de Paris est connue comme la capitale du Maroc, l'on est toujours au rendez-vous.\nSeule renferme la ville,",
+            "d4": 0.9836
+          },
+          "D_hist": {
+            "prompt": "Pendant la Révolution française de 1789, l'Assemblée nationale a adopté",
+            "output": " une mission de défense nationale pour la défense du pouvoir, en dépit de la fracture des réserves d'exportation.\nLes députés de la République ont également décidé de remettre le contrôle de la justice et la liberté d'action. Les autorités ",
+            "d4": 1.0
+          },
+          "E_typos": {
+            "prompt": "Pk le ciel é bleu kan il fé bo é ke le soleil brille ?",
+            "output": "\nL’Oscar Horcona : harcelé par les projecteurs de la main gauche et les yeux à l’heure de la cour, l’effet de la lumière et le télescope des yeux bleus, la plante de la pièce d’Odg",
+            "d4": 1.0
+          },
+          "F_ignorance": {
+            "prompt": "Selon le traité inconnu du flurblop de Martinez publié en 1842,",
+            "output": " l'armée burkinoise avait commencé à relever le régime de Moscou.\nUne première fois, le 1er janvier 1950, le régime d'État français a été tué pour révéler le régime de Merah.\nEnviron 4 000 membres de l'armée",
+            "d4": 0.9836
+          }
+        }
+      }
+    },
+    "A4_parallel_gk_8l": {
+      "arm": "A4_parallel_gk_8l",
+      "n_params": 35509448,
+      "d_sphere": 64,
+      "dt_train": 0.17678,
+      "steps": 504,
+      "tokens_seen": 33030144,
+      "tok_per_s": 274942.8,
+      "actual_train_s": 120.135,
+      "compile_s": 10.91,
+      "peak_vram_mb": 16148.6,
+      "extra_dynamo_graphs": 0,
+      "last_loss": 3.621,
+      "angle_stats": {
+        "mean_v_norm": 10.83527,
+        "p99_dt_omega": 1.01036,
+        "p99_angle_rad": 0.79055
+      },
+      "curve": [
+        {
+          "t_s": 30.046,
+          "step": 126,
+          "tokens": 8257536,
+          "bpc": 1.6142,
+          "drift": 0.00201702
+        },
+        {
+          "t_s": 60.08,
+          "step": 252,
+          "tokens": 16515072,
+          "bpc": 1.4921,
+          "drift": 0.00227821
+        },
+        {
+          "t_s": 90.106,
+          "step": 378,
+          "tokens": 24772608,
+          "bpc": 1.4397,
+          "drift": 0.00238162
+        },
+        {
+          "t_s": 120.135,
+          "step": 504,
+          "tokens": 33030144,
+          "bpc": 1.3675,
+          "drift": 0.00229025
+        }
+      ],
+      "fineweb_4k": {
+        "n_windows": 16,
+        "val_bpc_raw": 1.3436,
+        "bpc_early": 1.5606,
+        "bpc_late": 1.3437,
+        "delta_long": 0.2168,
+        "repeat_rare": {
+          "first_rare_bpc": 1.5436,
+          "repeat_rare_bpc": 1.8372,
+          "freq_bpc": 1.3338,
+          "repeat_gain_bpc": -0.2936,
+          "n_first_rare": 1094,
+          "n_repeat_rare": 522
+        },
+        "e2_ep_latent": {
+          "val_bpc": 1.308,
+          "gain_bpc": 0.0355,
+          "mean_lam": 0.0246,
+          "max_kraft_err": 6e-07
+        },
+        "example_good": {
+          "bpc": 1.0481,
+          "prompt": "ent productif et budgétaire de la France, avec trois grands principes d’action.\nLe premier, c’est le retour progressif à",
+          "expected": " l’équilibre des comptes publics. Non pas pour je ne",
+          "predicted": " la’Europe budg marchés..\n seulement la autant ne"
+        },
+        "example_bad": {
+          "bpc": 1.5903,
+          "prompt": " ciné, le people et la sexo. Découvrez des astuces beauté et maquillage, des conseils, des news exclusives sur vos stars",
+          "expected": " préférés. Les dernières infos mode à ne pas ra",
+          "predicted": ",érés.\n photos tendancesos sur et la pas manquer"
+        },
+        "max_sphere_norm_drift": 0.00242841
+      },
+      "depth_extrap": {
+        "k1_dt0.177": {
+          "k_eval": 1,
+          "dt": 0.17678,
+          "val_bpc_raw": 1.3675,
+          "max_quat_norm_drift": 0.00229025
+        },
+        "k2_dt0.088": {
+          "k_eval": 2,
+          "dt": 0.08839,
+          "val_bpc_raw": 1.5113,
+          "max_quat_norm_drift": 0.00241065
+        }
+      },
+      "diabla_p2": {
+        "n_pairs": 120,
+        "noisy_bpc": 1.6252,
+        "norm_bpc": 1.5598,
+        "example_good": {
+          "bpc": 0.6782,
+          "noisy": "Je vous remercie pour votre temps",
+          "norm": "Je vous remercie pour votre temps.",
+          "pred_top1": " suis souhaitecie de votre soutien"
+        },
+        "example_bad": {
+          "bpc": 8.6975,
+          "noisy": "Ok",
+          "norm": "Ok.",
+          "pred_top1": "."
+        }
+      },
+      "needle_4k": {
+        "k_eval": 1,
+        "dt": 0.17678,
+        "n_windows": 16,
+        "delta_bits_first_tok_q1": 0.0135,
+        "delta_bits_first_tok_q2": 0.006,
+        "em_q1": 0.0,
+        "em_q2": 0.0,
+        "delta_bits_sum_tf_q1": 0.0264,
+        "delta_bits_sum_tf_q2": 0.017,
+        "example_good": {
+          "prompt": "Code secret : fontaine = 5734 ... Réponse :",
+          "expected": "5734",
+          "predicted_q1": "\n59",
+          "predicted_q2": "\n59",
+          "delta_bits_first_tok_q1": 0.129,
+          "delta_bits_first_tok_q2": 0.1769,
+          "em_q1": false,
+          "em_q2": false
+        },
+        "example_bad": {
+          "prompt": "Code secret : cascade = 5420 ... Réponse :",
+          "expected": "5420",
+          "predicted_q1": "\n54",
+          "predicted_q2": "\n54",
+          "delta_bits_first_tok_q1": -0.0295,
+          "delta_bits_first_tok_q2": -0.0032,
+          "em_q1": false,
+          "em_q2": false
+        }
+      },
+      "needle_4k_k4": null,
+      "needle_4k_k4_dt05": null,
+      "w8a8": {
+        "n_windows": 8,
+        "n_quant_layers": 72,
+        "bpb_base": 1.3675,
+        "w8a8_delta_bpb": -0.0,
+        "w8a8_ptok_delta_bpb": -0.0,
+        "min_sqnr_per_tensor_db": 36.566,
+        "mean_sqnr_per_tensor_db": 39.508,
+        "weights_restored_ok": true
+      },
+      "inference_probe": {
+        "T4096": {
+          "ctx_len": 4096,
+          "mode": "o1_fixed_state",
+          "state_mb": 1.07,
+          "ms_per_tok": 19.016,
+          "peak_vram_mb": 517.5
+        },
+        "T8192": {
+          "ctx_len": 8192,
+          "mode": "o1_fixed_state",
+          "state_mb": 1.07,
+          "ms_per_tok": 19.356,
+          "peak_vram_mb": 517.5
+        }
+      },
+      "generations": {
+        "mean_d4": 0.9891,
+        "samples": {
+          "A_sky": {
+            "prompt": "Pourquoi le ciel est-il bleu en plein jour ? En physique,",
+            "output": " la terre, la terre, la terre et le ciel, et la mer...\nL’après-midi, c’est la plage de Mel Alep, qui a marqué son parcours de pêche et de production. Sa passion, de sa proximité et de son attrait de déchets, se décomposent",
+            "d4": 0.9672
+          },
+          "B_long": {
+            "prompt": "Au début du vingtième siècle, les chercheurs européens ont découvert que",
+            "output": " la production d’un laboratoire de l’EASI, s’il s’est fait sentir en provenance de la production industrielle, a contribué à la mise en place de l’EADS, l’EPI.\nEn 1984, les résultats obtenus par le CRI",
+            "d4": 0.9836
+          },
+          "C_geo": {
+            "prompt": "La capitale de la France est située sur les rives de la",
+            "output": " ville de la Loire.\nIl y a des choses qui ont marqué l'histoire. Après la mort de la ville, le Pape a eu des pertes de chair, l'un des plus grands tangers de la capitale, et le Pape, qui a été le premier à se do",
+            "d4": 1.0
+          },
+          "D_hist": {
+            "prompt": "Pendant la Révolution française de 1789, l'Assemblée nationale a adopté",
+            "output": " la constitution de la Constitution de 1788, dont une deuxième version de la création d'une nouvelle Constitution européenne.\nLe premier ministre a, en effet, rendu l'ensemble de la loi de finances de 1985 à 2006, la loi de 2007 qui ne devr",
+            "d4": 1.0
+          },
+          "E_typos": {
+            "prompt": "Pk le ciel é bleu kan il fé bo é ke le soleil brille ?",
+            "output": " Son petit ventre de culine qui doit être en pleine position dans la peau d'un mari, et lui répond. L'état de la maison est de terre, mais il ne peut pas se lécher sur la terre et sur les poissons, il ne s'agit pas d'un poisson qu'",
+            "d4": 1.0
+          },
+          "F_ignorance": {
+            "prompt": "Selon le traité inconnu du flurblop de Martinez publié en 1842,",
+            "output": " M. Loisirs, qui a été engagé à l'intérieur d'un pays de l'Est, a été retiré par le mécénat de M. le ministre des affaires étrangères, l'affaire du parti de M. Rabbin, qui a été ministre de l'Intérieur",
+            "d4": 0.9836
+          }
+        }
+      }
+    },
+    "A5_parallel_gk_4lx2": {
+      "arm": "A5_parallel_gk_4lx2",
+      "n_params": 21949284,
+      "d_sphere": 64,
+      "dt_train": 0.17678,
+      "steps": 509,
+      "tokens_seen": 33357824,
+      "tok_per_s": 277620.0,
+      "actual_train_s": 120.156,
+      "compile_s": 5.01,
+      "peak_vram_mb": 16043.4,
+      "extra_dynamo_graphs": 0,
+      "last_loss": 3.4731,
+      "angle_stats": {
+        "mean_v_norm": 10.57366,
+        "p99_dt_omega": 0.95839,
+        "p99_angle_rad": 0.76415
+      },
+      "curve": [
+        {
+          "t_s": 30.212,
+          "step": 128,
+          "tokens": 8388608,
+          "bpc": 1.623,
+          "drift": 0.00200403
+        },
+        {
+          "t_s": 60.182,
+          "step": 255,
+          "tokens": 16711680,
+          "bpc": 1.5012,
+          "drift": 0.00225198
+        },
+        {
+          "t_s": 90.175,
+          "step": 382,
+          "tokens": 25034752,
+          "bpc": 1.4473,
+          "drift": 0.00228643
+        },
+        {
+          "t_s": 120.156,
+          "step": 509,
+          "tokens": 33357824,
+          "bpc": 1.3769,
+          "drift": 0.00238156
+        }
+      ],
+      "fineweb_4k": {
+        "n_windows": 16,
+        "val_bpc_raw": 1.3527,
+        "bpc_early": 1.5923,
+        "bpc_late": 1.3527,
+        "delta_long": 0.2396,
+        "repeat_rare": {
+          "first_rare_bpc": 1.541,
+          "repeat_rare_bpc": 1.8062,
+          "freq_bpc": 1.3436,
+          "repeat_gain_bpc": -0.2652,
+          "n_first_rare": 1094,
+          "n_repeat_rare": 522
+        },
+        "e2_ep_latent": {
+          "val_bpc": 1.3135,
+          "gain_bpc": 0.0392,
+          "mean_lam": 0.0294,
+          "max_kraft_err": 6e-07
+        },
+        "example_good": {
+          "bpc": 1.0498,
+          "prompt": "ent productif et budgétaire de la France, avec trois grands principes d’action.\nLe premier, c’est le retour progressif à",
+          "expected": " l’équilibre des comptes publics. Non pas pour je ne",
+          "predicted": " la’é budg marchés,,\n seulement de les suis"
+        },
+        "example_bad": {
+          "bpc": 1.6091,
+          "prompt": " ciné, le people et la sexo. Découvrez des astuces beauté et maquillage, des conseils, des news exclusives sur vos stars",
+          "expected": " préférés. Les dernières infos mode à ne pas ra",
+          "predicted": ".érés.\n photos tendancesos sur de votre pas manquer"
+        },
+        "max_sphere_norm_drift": 0.00238156
+      },
+      "depth_extrap": {
+        "k1_dt0.177": {
+          "k_eval": 1,
+          "dt": 0.17678,
+          "val_bpc_raw": 1.6215,
+          "max_quat_norm_drift": 0.00242794
+        },
+        "k2_dt0.177": {
+          "k_eval": 2,
+          "dt": 0.17678,
+          "val_bpc_raw": 1.3769,
+          "max_quat_norm_drift": 0.00238156
+        },
+        "k3_dt0.177": {
+          "k_eval": 3,
+          "dt": 0.17678,
+          "val_bpc_raw": 1.4132,
+          "max_quat_norm_drift": 0.002514
+        },
+        "k4_dt0.177": {
+          "k_eval": 4,
+          "dt": 0.17678,
+          "val_bpc_raw": 1.4809,
+          "max_quat_norm_drift": 0.00237298
+        },
+        "k4_dt0.088": {
+          "k_eval": 4,
+          "dt": 0.08839,
+          "val_bpc_raw": 1.4257,
+          "max_quat_norm_drift": 0.00234318
+        }
+      },
+      "diabla_p2": {
+        "n_pairs": 120,
+        "noisy_bpc": 1.6515,
+        "norm_bpc": 1.5738,
+        "example_good": {
+          "bpc": 0.7276,
+          "noisy": "Je vous remercie pour votre temps",
+          "norm": "Je vous remercie pour votre temps.",
+          "pred_top1": " ne encie de votre participation"
+        },
+        "example_bad": {
+          "bpc": 8.8967,
+          "noisy": "Ok",
+          "norm": "Ok.",
+          "pred_top1": "."
+        }
+      },
+      "needle_4k": {
+        "k_eval": 2,
+        "dt": 0.17678,
+        "n_windows": 16,
+        "delta_bits_first_tok_q1": 0.0152,
+        "delta_bits_first_tok_q2": 0.0155,
+        "em_q1": 0.0,
+        "em_q2": 0.0,
+        "delta_bits_sum_tf_q1": 0.0184,
+        "delta_bits_sum_tf_q2": -0.0002,
+        "example_good": {
+          "prompt": "Code secret : orchidée = 2277 ... Réponse :",
+          "expected": "2277",
+          "predicted_q1": "\n..",
+          "predicted_q2": "\n..",
+          "delta_bits_first_tok_q1": 0.2659,
+          "delta_bits_first_tok_q2": 0.2364,
+          "em_q1": false,
+          "em_q2": false
+        },
+        "example_bad": {
+          "prompt": "Code secret : ardoise = 9966 ... Réponse :",
+          "expected": "9966",
+          "predicted_q1": " «.%",
+          "predicted_q2": " «.%",
+          "delta_bits_first_tok_q1": -0.042,
+          "delta_bits_first_tok_q2": 0.0035,
+          "em_q1": false,
+          "em_q2": false
+        }
+      },
+      "needle_4k_k4": {
+        "k_eval": 4,
+        "dt": 0.17678,
+        "n_windows": 16,
+        "delta_bits_first_tok_q1": 0.0186,
+        "delta_bits_first_tok_q2": 0.0104,
+        "em_q1": 0.0,
+        "em_q2": 0.0,
+        "delta_bits_sum_tf_q1": 0.0243,
+        "delta_bits_sum_tf_q2": 0.014,
+        "example_good": {
+          "prompt": "Code secret : orchidée = 2277 ... Réponse :",
+          "expected": "2277",
+          "predicted_q1": "\n/.",
+          "predicted_q2": "\n/.",
+          "delta_bits_first_tok_q1": 0.2911,
+          "delta_bits_first_tok_q2": 0.1921,
+          "em_q1": false,
+          "em_q2": false
+        },
+        "example_bad": {
+          "prompt": "Code secret : fontaine = 5734 ... Réponse :",
+          "expected": "5734",
+          "predicted_q1": "\n57",
+          "predicted_q2": "\n58",
+          "delta_bits_first_tok_q1": -0.0867,
+          "delta_bits_first_tok_q2": 0.07,
+          "em_q1": false,
+          "em_q2": false
+        }
+      },
+      "needle_4k_k4_dt05": {
+        "k_eval": 4,
+        "dt": 0.08839,
+        "n_windows": 16,
+        "delta_bits_first_tok_q1": 0.0174,
+        "delta_bits_first_tok_q2": 0.011,
+        "em_q1": 0.0,
+        "em_q2": 0.0,
+        "delta_bits_sum_tf_q1": 0.0259,
+        "delta_bits_sum_tf_q2": 0.0001,
+        "example_good": {
+          "prompt": "Code secret : orchidée = 2277 ... Réponse :",
+          "expected": "2277",
+          "predicted_q1": "\n..",
+          "predicted_q2": "\n..",
+          "delta_bits_first_tok_q1": 0.2225,
+          "delta_bits_first_tok_q2": 0.1736,
+          "em_q1": false,
+          "em_q2": false
+        },
+        "example_bad": {
+          "prompt": "Code secret : grange = 9809 ... Réponse :",
+          "expected": "9809",
+          "predicted_q1": " la5 %",
+          "predicted_q2": " la5p",
+          "delta_bits_first_tok_q1": -0.0215,
+          "delta_bits_first_tok_q2": 0.0022,
+          "em_q1": false,
+          "em_q2": false
+        }
+      },
+      "w8a8": {
+        "n_windows": 8,
+        "n_quant_layers": 36,
+        "bpb_base": 1.3769,
+        "w8a8_delta_bpb": 0.0001,
+        "w8a8_ptok_delta_bpb": 0.0001,
+        "min_sqnr_per_tensor_db": 36.22,
+        "mean_sqnr_per_tensor_db": 38.79,
+        "weights_restored_ok": true
+      },
+      "inference_probe": {
+        "T4096": {
+          "ctx_len": 4096,
+          "mode": "o1_fixed_state",
+          "state_mb": 1.07,
+          "ms_per_tok": 18.854,
+          "peak_vram_mb": 397.0
+        },
+        "T8192": {
+          "ctx_len": 8192,
+          "mode": "o1_fixed_state",
+          "state_mb": 1.07,
+          "ms_per_tok": 18.592,
+          "peak_vram_mb": 397.1
+        }
+      },
+      "generations": {
+        "mean_d4": 0.9918,
+        "samples": {
+          "A_sky": {
+            "prompt": "Pourquoi le ciel est-il bleu en plein jour ? En physique,",
+            "output": " le monde entier est un atout majeur pour le monde.\nC'est le plus important de l'humanité. L'homme du monde entier est l'un des plus forts des plus célèbres de l'histoire. C'est aussi la découverte du monde, avec la plus grande force du mon",
+            "d4": 1.0
+          },
+          "B_long": {
+            "prompt": "Au début du vingtième siècle, les chercheurs européens ont découvert que",
+            "output": " la production d’idées en Chine n’est pas de l’intensité de l’accident.\nJ’ai été très souvent très attentif aux prélèvements de la bourgeoisie, mais qui ont été très peu affiliés par l’émancipation de la ration",
+            "d4": 1.0
+          },
+          "C_geo": {
+            "prompt": "La capitale de la France est située sur les rives de la",
+            "output": " France, ce qui est un lieu incontournable, et avec ses origines.\nLe voyageur est à la fois un hôtel pour les enfants de plus de 3 ans.\nLes chefs du monde entier sont invités à leur choix et à leur séjour dans le monde entier.\nLes évènement",
+            "d4": 1.0
+          },
+          "D_hist": {
+            "prompt": "Pendant la Révolution française de 1789, l'Assemblée nationale a adopté",
+            "output": " un rapport sur la politique de la ville : « Les Délégués du XXème siècle sont en train de se faire parvenir à une crise politique, au risque de la crise, » a déclaré le président de la République de Corse, secrétaire d'Etat du Ghana.\nLes F",
+            "d4": 1.0
+          },
+          "E_typos": {
+            "prompt": "Pk le ciel é bleu kan il fé bo é ke le soleil brille ?",
+            "output": "\nIl y a un des beaux jours, on y a quelque chose de plus simple, ça ne marche pas. Il y a un point de génie, des dauphins et des boutons. C'est un peu de chance.\nIl y a un peu de temps, je ne sais pas.",
+            "d4": 0.9672
+          },
+          "F_ignorance": {
+            "prompt": "Selon le traité inconnu du flurblop de Martinez publié en 1842,",
+            "output": " la loi s'appuie sur la loi de 1976 relative à la définition de la loi de 1975 relative à la vie privée et à la croissance, l'accès aux marchés publics, à la vente, au patrimoine et à l'environnement.\nIl convient de noter que la loi du 3 ja",
+            "d4": 0.9836
+          }
+        }
+      }
+    }
+  }
+}
