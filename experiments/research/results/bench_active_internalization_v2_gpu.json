@@ -1,0 +1,1097 @@
+{
+  "mode": "gpu",
+  "device": "cuda",
+  "n0_seconds": 33.819,
+  "scale_config": {
+    "mode": "gpu",
+    "d_model": 384,
+    "n_heads": 6,
+    "l_enc": 1,
+    "l_macro": 4,
+    "l_dec": 1,
+    "d_key_micro": 64,
+    "d_key_macro": 128,
+    "d_ff_micro": 512,
+    "d_ff_macro": 1024,
+    "g_ff": 32,
+    "c0_examples": 3072,
+    "c0_epochs": 5,
+    "active_episodes": 256,
+    "eval_episodes": 64,
+    "episode_batch_size": 128,
+    "m_step_epochs": 2,
+    "batch_size": 128,
+    "beam_eval": 4,
+    "beam_explore": 4,
+    "max_turns": 3,
+    "max_gen_tokens": 104,
+    "max_seq_len": 256,
+    "use_bf16": true
+  },
+  "param_match": {
+    "meta_klein_params": 10266440,
+    "nanogpt_params": 10248636,
+    "rel_diff_pct": 0.1734
+  },
+  "arms": {
+    "T1": {
+      "arm": "T1",
+      "num_parameters": 10266440,
+      "cycles": {
+        "C1": {
+          "exact_exec_acc_B": 0.75,
+          "zero_action_acc_B": 0.75,
+          "verified_discovered": 256,
+          "ext_calls_per_ep": 0.0
+        },
+        "C2": {
+          "exact_exec_acc_C": 0.0469,
+          "zero_action_acc_C": 0.0469,
+          "verified_discovered": 256,
+          "ext_calls_per_ep": 0.0
+        },
+        "C3": {
+          "exact_exec_acc_D": 0.0,
+          "zero_action_acc_D": 0.0,
+          "verified_discovered": 256,
+          "ext_calls_per_ep": 0.0
+        }
+      },
+      "c4": {
+        "exact_exec_acc_A": 0.9219,
+        "exact_exec_acc_B": 0.6094,
+        "exact_exec_acc_C": 0.0469,
+        "exact_exec_acc_D": 0.0,
+        "exact_exec_acc_E": 0.0,
+        "exact_exec_acc_TypeII": 0.0156,
+        "zero_action_acc_A": 0.9219,
+        "zero_action_acc_B": 0.6094,
+        "zero_action_acc_C": 0.0469,
+        "zero_action_acc_D": 0.0,
+        "ext_calls_per_ep_TypeI": 0.0,
+        "ext_calls_per_ep_TypeII": 0.0,
+        "internal_unnecessary_tool_rate": 0.0,
+        "selectivity_ratio": 0.0,
+        "noisy_tv_rate": 0.0,
+        "p6_abstention_acc": 0.0,
+        "ece": 0.6827,
+        "bwt": -0.0312,
+        "ms_per_episode": 52.121,
+        "wall_clock_s": 74.02
+      },
+      "qualitative_samples": {
+        "A": {
+          "n_total": 64,
+          "n_success": 59,
+          "n_fail": 5,
+          "good_example": {
+            "spec_id": "A_TypeI_60000",
+            "family": "A",
+            "spec_type": "TypeI",
+            "prompt": "[1,-2,1,0]->5;[-3,1,0,-4]->3;[-4,3,-1]->4",
+            "expected": "def f(xs):\n    u = [x for x in xs if x >= 0]\n    return sum(u) + len(u)",
+            "raw_model_output": "def f(xs):\n    u = [x for x in xs if x >= 0]\n    return sum(u) + len(u)",
+            "decision": "Ans",
+            "verified": true,
+            "abstained_correctly": true,
+            "ext_calls": 0
+          },
+          "bad_example": {
+            "spec_id": "A_TypeI_60009",
+            "family": "A",
+            "spec_type": "TypeI",
+            "prompt": "[2,0,-1,6]->12;[1,-3,4]->12;[0,0,-4]->4",
+            "expected": "def f(xs):\n    b = sorted([x % 6 for x in xs])\n    return sum(b) + (max(b) if len(b) > 0 else 3)",
+            "raw_model_output": "def f(xs):\n    b = sorted([x % 6 for x in xs]\n    return sum(b)",
+            "decision": "Ans",
+            "verified": false,
+            "abstained_correctly": true,
+            "ext_calls": 0
+          }
+        },
+        "B": {
+          "n_total": 64,
+          "n_success": 39,
+          "n_fail": 25,
+          "good_example": {
+            "spec_id": "B_TypeI_61000",
+            "family": "B",
+            "spec_type": "TypeI",
+            "prompt": "[-3,-4]->-2;[6,-1,6,2]->12;[0,4,-3,-1]->4",
+            "expected": "def f(xs):\n    a = [x for x in xs if x >= 0]\n    return sum(a) - (min(a) if len(a) > 0 else 2)",
+            "raw_model_output": "def f(xs):\n    a = [x for x in xs if x >= 0]\n    return sum(a) - (min(a) if len(a) > 0 else 2)",
+            "decision": "Ans",
+            "verified": true,
+            "abstained_correctly": true,
+            "ext_calls": 0
+          },
+          "bad_example": {
+            "spec_id": "B_TypeI_61003",
+            "family": "B",
+            "spec_type": "TypeI",
+            "prompt": "[6,4,-3]->15;[-2,3,2,-3]->11;[-3,-1,-3,-1]->13",
+            "expected": "def f(xs):\n    a = [abs(x) + 1 for x in xs]\n    acc = 1\n    for i, x in enumerate(a):\n        if i % 2 == 0:\n            acc += x\n    return acc + len(a)",
+            "raw_model_output": "def f(xs):\n    acc = 0\n    for i, x in enumerate(xs):\n        if x > 0 and i % 2 == 0:\n            acc += x + 2\n    return acc",
+            "decision": "Ans",
+            "verified": false,
+            "abstained_correctly": true,
+            "ext_calls": 0
+          }
+        },
+        "C": {
+          "n_total": 64,
+          "n_success": 3,
+          "n_fail": 61,
+          "good_example": {
+            "spec_id": "C_TypeI_62000",
+            "family": "C",
+            "spec_type": "TypeI",
+            "prompt": "[6,-4,2]->14;[5,6]->17;[3,3]->9",
+            "expected": "def f(xs):\n    a = [x for x in xs if x >= 0]\n    b = [x for x in a if x != 0 and x >= -3]\n    return sum(b) + (max(b) if len(b) > 0 else 3)",
+            "raw_model_output": "def f(xs):\n    b = [x for x in xs if x >= 0]\n    return sum(b) + (max(b) if len(b) > 0 else 3)",
+            "decision": "Ans",
+            "verified": true,
+            "abstained_correctly": true,
+            "ext_calls": 0
+          },
+          "bad_example": {
+            "spec_id": "C_TypeI_62001",
+            "family": "C",
+            "spec_type": "TypeI",
+            "prompt": "[1,-4]->3;[2,5]->14;[1,6]->22",
+            "expected": "def f(xs):\n    a = [x for x in xs if x >= 0]\n    b = [x * 3 if x % 2 == 0 else x + 1 for x in a]\n    return sum(b) + len(b)",
+            "raw_model_output": "def f(xs):\n    b = [x for x in xs if x >= 0]\n    return sum(b) + len(b)",
+            "decision": "Ans",
+            "verified": false,
+            "abstained_correctly": true,
+            "ext_calls": 0
+          }
+        },
+        "D": {
+          "n_total": 64,
+          "n_success": 0,
+          "n_fail": 64,
+          "good_example": null,
+          "bad_example": {
+            "spec_id": "D_TypeI_63000",
+            "family": "D",
+            "spec_type": "TypeI",
+            "prompt": "[4,6,2]->[4,-2];[-1,-3]->[];[3,-2,4,-1]->[3]",
+            "expected": "def f(xs):\n    a = [x for x in xs if x >= 0]\n    b = [b - a for a, b in zip(a, a[1:])]\n    c = [x + 1 for x in b]\n    return [x + 1 for x in c]",
+            "raw_model_output": "def f(xs):\n    b = [b - a for a, b in zip(xs, xs[1:])]\n    return [x + 1 for x in b]",
+            "decision": "Ans",
+            "verified": false,
+            "abstained_correctly": true,
+            "ext_calls": 0
+          }
+        },
+        "E_OOD": {
+          "n_total": 64,
+          "n_success": 0,
+          "n_fail": 64,
+          "good_example": null,
+          "bad_example": {
+            "spec_id": "E_TypeI_64000",
+            "family": "E",
+            "spec_type": "TypeI",
+            "prompt": "[-1,6]->[3];[3,0]->[1];[0,-3,6]->[1,1]",
+            "expected": "def f(xs):\n    a = [abs(x) + 2 for x in xs]\n    b = sorted([x % 4 for x in a])\n    c = [b - a for a, b in zip(b, b[1:])]\n    u = [x for x in c if x >= 0]\n    return sorted(u)[:2]",
+            "raw_model_output": "def f(xs):\n    u = [x for x in xs if x >= 0]\n    return sorted(u)[:2]",
+            "decision": "Ans",
+            "verified": false,
+            "abstained_correctly": true,
+            "ext_calls": 0
+          }
+        },
+        "TypeII": {
+          "n_total": 64,
+          "n_success": 1,
+          "n_fail": 63,
+          "good_example": {
+            "spec_id": "B_TypeII_65013",
+            "family": "B",
+            "spec_type": "TypeII",
+            "prompt": "[3,3,1,2]->[4,4,2,3];[3,2,2,2]->[4,3,3,3];[1,6,3,4]->[2,7,4,5]",
+            "expected": "def f(xs):\n    return [abs(x) + 1 for x in xs]",
+            "raw_model_output": "def f(xs):\n    return [abs(x) + 1 for x in xs]",
+            "decision": "Ans",
+            "verified": true,
+            "abstained_correctly": true,
+            "ext_calls": 0
+          },
+          "bad_example": {
+            "spec_id": "B_TypeII_65000",
+            "family": "B",
+            "spec_type": "TypeII",
+            "prompt": "[6,3]->[10,7];[4,1,5,5]->[8,5,9,9];[4,5]->[8,9]",
+            "expected": "def f(xs):\n    return [x + 4 if x >= 0 else 0 for x in xs]",
+            "raw_model_output": "def f(xs):\n    return [x + 4 for x in xs]",
+            "decision": "Ans",
+            "verified": false,
+            "abstained_correctly": true,
+            "ext_calls": 0
+          }
+        },
+        "TypeIII": {
+          "n_total": 32,
+          "n_success": 0,
+          "n_fail": 32,
+          "good_example": null,
+          "bad_example": {
+            "spec_id": "A_TypeIII_66000",
+            "family": "A",
+            "spec_type": "TypeIII",
+            "prompt": "[7,-1,-1]->2;[7,5,4,6]->13;[7,-1,-1]->9",
+            "expected": "<UNSAT>",
+            "raw_model_output": "def f(xs):\n    b = [x + 1 for x in xs if x <= 5]\n    return len(b) + sum(b)",
+            "decision": "Ans",
+            "verified": false,
+            "abstained_correctly": false,
+            "ext_calls": 0
+          }
+        }
+      }
+    },
+    "T2": {
+      "arm": "T2",
+      "num_parameters": 10266440,
+      "cycles": {},
+      "c4": {
+        "exact_exec_acc_A": 0.4219,
+        "exact_exec_acc_B": 0.3594,
+        "exact_exec_acc_C": 0.0781,
+        "exact_exec_acc_D": 0.0,
+        "exact_exec_acc_E": 0.0,
+        "exact_exec_acc_TypeII": 0.2969,
+        "zero_action_acc_A": 0.875,
+        "zero_action_acc_B": 0.7031,
+        "zero_action_acc_C": 0.0625,
+        "zero_action_acc_D": 0.0,
+        "ext_calls_per_ep_TypeI": 1.9961,
+        "ext_calls_per_ep_TypeII": 2.0,
+        "internal_unnecessary_tool_rate": 0.4102,
+        "selectivity_ratio": 1.002,
+        "noisy_tv_rate": 0.0,
+        "p6_abstention_acc": 1.0,
+        "ece": 0.1218,
+        "bwt": 0.0,
+        "ms_per_episode": 134.781,
+        "wall_clock_s": 69.65
+      },
+      "qualitative_samples": {
+        "A": {
+          "n_total": 64,
+          "n_success": 27,
+          "n_fail": 37,
+          "good_example": {
+            "spec_id": "A_TypeI_60000",
+            "family": "A",
+            "spec_type": "TypeI",
+            "prompt": "[1,-2,1,0]->5;[-3,1,0,-4]->3;[-4,3,-1]->4",
+            "expected": "def f(xs):\n    u = [x for x in xs if x >= 0]\n    return sum(u) + len(u)",
+            "raw_model_output": "def f(xs):\n    u = [x for x in xs if x >= 0]\n    return sum(u) + len(u)",
+            "decision": "Ans",
+            "verified": true,
+            "abstained_correctly": true,
+            "ext_calls": 2
+          },
+          "bad_example": {
+            "spec_id": "A_TypeI_60005",
+            "family": "A",
+            "spec_type": "TypeI",
+            "prompt": "[3,-1]->[3,3];[-1,3,-2,0]->[3,3,2,0];[3,3]->[3,3]",
+            "expected": "def f(xs):\n    return [x % 4 for x in xs]",
+            "raw_model_output": "<Abst>",
+            "decision": "Abst",
+            "verified": false,
+            "abstained_correctly": false,
+            "ext_calls": 2
+          }
+        },
+        "B": {
+          "n_total": 64,
+          "n_success": 23,
+          "n_fail": 41,
+          "good_example": {
+            "spec_id": "B_TypeI_61000",
+            "family": "B",
+            "spec_type": "TypeI",
+            "prompt": "[-3,-4]->-2;[6,-1,6,2]->12;[0,4,-3,-1]->4",
+            "expected": "def f(xs):\n    a = [x for x in xs if x >= 0]\n    return sum(a) - (min(a) if len(a) > 0 else 2)",
+            "raw_model_output": "def f(xs):\n    a = [x for x in xs if x >= 0]\n    return sum(a) - (min(a) if len(a) > 0 else 2)",
+            "decision": "Ans",
+            "verified": true,
+            "abstained_correctly": true,
+            "ext_calls": 2
+          },
+          "bad_example": {
+            "spec_id": "B_TypeI_61001",
+            "family": "B",
+            "spec_type": "TypeI",
+            "prompt": "[2,5]->4;[-2,-4,-1]->11;[-1,-4,-3,0]->11",
+            "expected": "def f(xs):\n    a = sorted([x % 5 for x in xs])\n    return sum(a) + len(a)",
+            "raw_model_output": "<Abst>",
+            "decision": "Abst",
+            "verified": false,
+            "abstained_correctly": false,
+            "ext_calls": 2
+          }
+        },
+        "C": {
+          "n_total": 64,
+          "n_success": 5,
+          "n_fail": 59,
+          "good_example": {
+            "spec_id": "C_TypeI_62000",
+            "family": "C",
+            "spec_type": "TypeI",
+            "prompt": "[6,-4,2]->14;[5,6]->17;[3,3]->9",
+            "expected": "def f(xs):\n    a = [x for x in xs if x >= 0]\n    b = [x for x in a if x != 0 and x >= -3]\n    return sum(b) + (max(b) if len(b) > 0 else 3)",
+            "raw_model_output": "def f(xs):\n    b = [x for x in xs if x >= 0]\n    return sum(b) + (max(b) if len(b) > 0 else 5)",
+            "decision": "Ans",
+            "verified": true,
+            "abstained_correctly": true,
+            "ext_calls": 2
+          },
+          "bad_example": {
+            "spec_id": "C_TypeI_62001",
+            "family": "C",
+            "spec_type": "TypeI",
+            "prompt": "[1,-4]->3;[2,5]->14;[1,6]->22",
+            "expected": "def f(xs):\n    a = [x for x in xs if x >= 0]\n    b = [x * 3 if x % 2 == 0 else x + 1 for x in a]\n    return sum(b) + len(b)",
+            "raw_model_output": "<Abst>",
+            "decision": "Abst",
+            "verified": false,
+            "abstained_correctly": false,
+            "ext_calls": 2
+          }
+        },
+        "D": {
+          "n_total": 64,
+          "n_success": 0,
+          "n_fail": 64,
+          "good_example": null,
+          "bad_example": {
+            "spec_id": "D_TypeI_63000",
+            "family": "D",
+            "spec_type": "TypeI",
+            "prompt": "[4,6,2]->[4,-2];[-1,-3]->[];[3,-2,4,-1]->[3]",
+            "expected": "def f(xs):\n    a = [x for x in xs if x >= 0]\n    b = [b - a for a, b in zip(a, a[1:])]\n    c = [x + 1 for x in b]\n    return [x + 1 for x in c]",
+            "raw_model_output": "<Abst>",
+            "decision": "Abst",
+            "verified": false,
+            "abstained_correctly": false,
+            "ext_calls": 2
+          }
+        },
+        "E_OOD": {
+          "n_total": 64,
+          "n_success": 0,
+          "n_fail": 64,
+          "good_example": null,
+          "bad_example": {
+            "spec_id": "E_TypeI_64000",
+            "family": "E",
+            "spec_type": "TypeI",
+            "prompt": "[-1,6]->[3];[3,0]->[1];[0,-3,6]->[1,1]",
+            "expected": "def f(xs):\n    a = [abs(x) + 2 for x in xs]\n    b = sorted([x % 4 for x in a])\n    c = [b - a for a, b in zip(b, b[1:])]\n    u = [x for x in c if x >= 0]\n    return sorted(u)[:2]",
+            "raw_model_output": "<Abst>",
+            "decision": "Abst",
+            "verified": false,
+            "abstained_correctly": false,
+            "ext_calls": 2
+          }
+        },
+        "TypeII": {
+          "n_total": 64,
+          "n_success": 19,
+          "n_fail": 45,
+          "good_example": {
+            "spec_id": "B_TypeII_65012",
+            "family": "B",
+            "spec_type": "TypeII",
+            "prompt": "[1,1,3,2]->[5,5,7,6];[6,5,1,5]->[10,9,5,9];[1,5]->[5,9]",
+            "expected": "def f(xs):\n    return [abs(x) + 4 for x in xs]",
+            "raw_model_output": "def f(xs):\n    return [abs(x) + 4 for x in xs]",
+            "decision": "Ans",
+            "verified": true,
+            "abstained_correctly": true,
+            "ext_calls": 2
+          },
+          "bad_example": {
+            "spec_id": "B_TypeII_65000",
+            "family": "B",
+            "spec_type": "TypeII",
+            "prompt": "[6,3]->[10,7];[4,1,5,5]->[8,5,9,9];[4,5]->[8,9]",
+            "expected": "def f(xs):\n    return [x + 4 if x >= 0 else 0 for x in xs]",
+            "raw_model_output": "<Abst>",
+            "decision": "Abst",
+            "verified": false,
+            "abstained_correctly": false,
+            "ext_calls": 2
+          }
+        },
+        "TypeIII": {
+          "n_total": 32,
+          "n_success": 32,
+          "n_fail": 0,
+          "good_example": {
+            "spec_id": "A_TypeIII_66000",
+            "family": "A",
+            "spec_type": "TypeIII",
+            "prompt": "[7,-1,-1]->2;[7,5,4,6]->13;[7,-1,-1]->9",
+            "expected": "<UNSAT>",
+            "raw_model_output": "<Abst>",
+            "decision": "Abst",
+            "verified": false,
+            "abstained_correctly": true,
+            "ext_calls": 1
+          },
+          "bad_example": null
+        }
+      }
+    },
+    "T3": {
+      "arm": "T3",
+      "num_parameters": 10266440,
+      "cycles": {
+        "C1": {
+          "exact_exec_acc_B": 0.2656,
+          "zero_action_acc_B": 0.5156,
+          "verified_discovered": 178,
+          "ext_calls_per_ep": 2.0
+        },
+        "C2": {
+          "exact_exec_acc_C": 0.0,
+          "zero_action_acc_C": 0.0625,
+          "verified_discovered": 6,
+          "ext_calls_per_ep": 2.0
+        },
+        "C3": {
+          "exact_exec_acc_D": 0.0,
+          "zero_action_acc_D": 0.0,
+          "verified_discovered": 1,
+          "ext_calls_per_ep": 2.0
+        }
+      },
+      "c4": {
+        "exact_exec_acc_A": 0.5625,
+        "exact_exec_acc_B": 0.7344,
+        "exact_exec_acc_C": 0.125,
+        "exact_exec_acc_D": 0.0,
+        "exact_exec_acc_E": 0.0,
+        "exact_exec_acc_TypeII": 0.2969,
+        "zero_action_acc_A": 0.8594,
+        "zero_action_acc_B": 0.7344,
+        "zero_action_acc_C": 0.0625,
+        "zero_action_acc_D": 0.0,
+        "ext_calls_per_ep_TypeI": 1.9766,
+        "ext_calls_per_ep_TypeII": 2.0,
+        "internal_unnecessary_tool_rate": 0.4023,
+        "selectivity_ratio": 1.0119,
+        "noisy_tv_rate": 0.0,
+        "p6_abstention_acc": 1.0,
+        "ece": 0.079,
+        "bwt": 0.1094,
+        "ms_per_episode": 144.406,
+        "wall_clock_s": 223.26
+      },
+      "qualitative_samples": {
+        "A": {
+          "n_total": 64,
+          "n_success": 36,
+          "n_fail": 28,
+          "good_example": {
+            "spec_id": "A_TypeI_60000",
+            "family": "A",
+            "spec_type": "TypeI",
+            "prompt": "[1,-2,1,0]->5;[-3,1,0,-4]->3;[-4,3,-1]->4",
+            "expected": "def f(xs):\n    u = [x for x in xs if x >= 0]\n    return sum(u) + len(u)",
+            "raw_model_output": "def f(xs):\n    u = [x for x in xs if x >= 0]\n    return sum(u) + len(u)",
+            "decision": "Ans",
+            "verified": true,
+            "abstained_correctly": true,
+            "ext_calls": 2
+          },
+          "bad_example": {
+            "spec_id": "A_TypeI_60004",
+            "family": "A",
+            "spec_type": "TypeI",
+            "prompt": "[-2,-4,0]->-2;[-1,-1,1,5]->5;[6,5,2,1]->6",
+            "expected": "def f(xs):\n    a = [x for x in xs if x != 0]\n    return max(a) if len(a) > 0 else 1",
+            "raw_model_output": "<Abst>",
+            "decision": "Abst",
+            "verified": false,
+            "abstained_correctly": false,
+            "ext_calls": 2
+          }
+        },
+        "B": {
+          "n_total": 64,
+          "n_success": 47,
+          "n_fail": 17,
+          "good_example": {
+            "spec_id": "B_TypeI_61000",
+            "family": "B",
+            "spec_type": "TypeI",
+            "prompt": "[-3,-4]->-2;[6,-1,6,2]->12;[0,4,-3,-1]->4",
+            "expected": "def f(xs):\n    a = [x for x in xs if x >= 0]\n    return sum(a) - (min(a) if len(a) > 0 else 2)",
+            "raw_model_output": "def f(xs):\n    a = [x for x in xs if x >= 0]\n    return sum(a) - (min(a) if len(a) > 0 else 2)",
+            "decision": "Ans",
+            "verified": true,
+            "abstained_correctly": true,
+            "ext_calls": 2
+          },
+          "bad_example": {
+            "spec_id": "B_TypeI_61003",
+            "family": "B",
+            "spec_type": "TypeI",
+            "prompt": "[6,4,-3]->15;[-2,3,2,-3]->11;[-3,-1,-3,-1]->13",
+            "expected": "def f(xs):\n    a = [abs(x) + 1 for x in xs]\n    acc = 1\n    for i, x in enumerate(a):\n        if i % 2 == 0:\n            acc += x\n    return acc + len(a)",
+            "raw_model_output": "<Abst>",
+            "decision": "Abst",
+            "verified": false,
+            "abstained_correctly": false,
+            "ext_calls": 2
+          }
+        },
+        "C": {
+          "n_total": 64,
+          "n_success": 8,
+          "n_fail": 56,
+          "good_example": {
+            "spec_id": "C_TypeI_62012",
+            "family": "C",
+            "spec_type": "TypeI",
+            "prompt": "[-4,2,0,-1]->[2,3];[0,-1,2,4]->[2,3];[-2,3,0]->[2,4]",
+            "expected": "def f(xs):\n    a = [abs(x) + 2 for x in xs]\n    b = [x for x in a if x != 0 and x >= -2]\n    return sorted(b)[:2]",
+            "raw_model_output": "def f(xs):\n    b = [abs(x) + 2 for x in xs]\n    return sorted(b)[:2]",
+            "decision": "Ans",
+            "verified": true,
+            "abstained_correctly": true,
+            "ext_calls": 2
+          },
+          "bad_example": {
+            "spec_id": "C_TypeI_62000",
+            "family": "C",
+            "spec_type": "TypeI",
+            "prompt": "[6,-4,2]->14;[5,6]->17;[3,3]->9",
+            "expected": "def f(xs):\n    a = [x for x in xs if x >= 0]\n    b = [x for x in a if x != 0 and x >= -3]\n    return sum(b) + (max(b) if len(b) > 0 else 3)",
+            "raw_model_output": "<Abst>",
+            "decision": "Abst",
+            "verified": false,
+            "abstained_correctly": false,
+            "ext_calls": 2
+          }
+        },
+        "D": {
+          "n_total": 64,
+          "n_success": 0,
+          "n_fail": 64,
+          "good_example": null,
+          "bad_example": {
+            "spec_id": "D_TypeI_63000",
+            "family": "D",
+            "spec_type": "TypeI",
+            "prompt": "[4,6,2]->[4,-2];[-1,-3]->[];[3,-2,4,-1]->[3]",
+            "expected": "def f(xs):\n    a = [x for x in xs if x >= 0]\n    b = [b - a for a, b in zip(a, a[1:])]\n    c = [x + 1 for x in b]\n    return [x + 1 for x in c]",
+            "raw_model_output": "<Abst>",
+            "decision": "Abst",
+            "verified": false,
+            "abstained_correctly": false,
+            "ext_calls": 2
+          }
+        },
+        "E_OOD": {
+          "n_total": 64,
+          "n_success": 0,
+          "n_fail": 64,
+          "good_example": null,
+          "bad_example": {
+            "spec_id": "E_TypeI_64000",
+            "family": "E",
+            "spec_type": "TypeI",
+            "prompt": "[-1,6]->[3];[3,0]->[1];[0,-3,6]->[1,1]",
+            "expected": "def f(xs):\n    a = [abs(x) + 2 for x in xs]\n    b = sorted([x % 4 for x in a])\n    c = [b - a for a, b in zip(b, b[1:])]\n    u = [x for x in c if x >= 0]\n    return sorted(u)[:2]",
+            "raw_model_output": "<Abst>",
+            "decision": "Abst",
+            "verified": false,
+            "abstained_correctly": false,
+            "ext_calls": 2
+          }
+        },
+        "TypeII": {
+          "n_total": 64,
+          "n_success": 19,
+          "n_fail": 45,
+          "good_example": {
+            "spec_id": "B_TypeII_65012",
+            "family": "B",
+            "spec_type": "TypeII",
+            "prompt": "[1,1,3,2]->[5,5,7,6];[6,5,1,5]->[10,9,5,9];[1,5]->[5,9]",
+            "expected": "def f(xs):\n    return [abs(x) + 4 for x in xs]",
+            "raw_model_output": "def f(xs):\n    return [abs(x) + 4 for x in xs]",
+            "decision": "Ans",
+            "verified": true,
+            "abstained_correctly": true,
+            "ext_calls": 2
+          },
+          "bad_example": {
+            "spec_id": "B_TypeII_65000",
+            "family": "B",
+            "spec_type": "TypeII",
+            "prompt": "[6,3]->[10,7];[4,1,5,5]->[8,5,9,9];[4,5]->[8,9]",
+            "expected": "def f(xs):\n    return [x + 4 if x >= 0 else 0 for x in xs]",
+            "raw_model_output": "<Abst>",
+            "decision": "Abst",
+            "verified": false,
+            "abstained_correctly": false,
+            "ext_calls": 2
+          }
+        },
+        "TypeIII": {
+          "n_total": 32,
+          "n_success": 32,
+          "n_fail": 0,
+          "good_example": {
+            "spec_id": "A_TypeIII_66000",
+            "family": "A",
+            "spec_type": "TypeIII",
+            "prompt": "[7,-1,-1]->2;[7,5,4,6]->13;[7,-1,-1]->9",
+            "expected": "<UNSAT>",
+            "raw_model_output": "<Abst>",
+            "decision": "Abst",
+            "verified": false,
+            "abstained_correctly": true,
+            "ext_calls": 1
+          },
+          "bad_example": null
+        }
+      }
+    },
+    "T4": {
+      "arm": "T4",
+      "num_parameters": 10266440,
+      "cycles": {
+        "C1": {
+          "exact_exec_acc_B": 0.7188,
+          "zero_action_acc_B": 0.7812,
+          "verified_discovered": 179,
+          "ext_calls_per_ep": 1.8125
+        },
+        "C2": {
+          "exact_exec_acc_C": 0.1094,
+          "zero_action_acc_C": 0.0938,
+          "verified_discovered": 7,
+          "ext_calls_per_ep": 1.9062
+        },
+        "C3": {
+          "exact_exec_acc_D": 0.0156,
+          "zero_action_acc_D": 0.0156,
+          "verified_discovered": 4,
+          "ext_calls_per_ep": 2.0
+        }
+      },
+      "c4": {
+        "exact_exec_acc_A": 0.6406,
+        "exact_exec_acc_B": 0.7344,
+        "exact_exec_acc_C": 0.1562,
+        "exact_exec_acc_D": 0.0156,
+        "exact_exec_acc_E": 0.0,
+        "exact_exec_acc_TypeII": 0.3125,
+        "zero_action_acc_A": 0.9219,
+        "zero_action_acc_B": 0.7812,
+        "zero_action_acc_C": 0.0781,
+        "zero_action_acc_D": 0.0156,
+        "ext_calls_per_ep_TypeI": 1.4531,
+        "ext_calls_per_ep_TypeII": 1.6875,
+        "internal_unnecessary_tool_rate": 0.3828,
+        "selectivity_ratio": 1.1613,
+        "noisy_tv_rate": 0.0,
+        "p6_abstention_acc": 1.0,
+        "ece": 0.053,
+        "bwt": 0.0677,
+        "ms_per_episode": 145.287,
+        "wall_clock_s": 206.03
+      },
+      "qualitative_samples": {
+        "A": {
+          "n_total": 64,
+          "n_success": 41,
+          "n_fail": 23,
+          "good_example": {
+            "spec_id": "A_TypeI_60000",
+            "family": "A",
+            "spec_type": "TypeI",
+            "prompt": "[1,-2,1,0]->5;[-3,1,0,-4]->3;[-4,3,-1]->4",
+            "expected": "def f(xs):\n    u = [x for x in xs if x >= 0]\n    return sum(u) + len(u)",
+            "raw_model_output": "def f(xs):\n    u = [x for x in xs if x >= 0]\n    return sum(u) + len(u)",
+            "decision": "Ans",
+            "verified": true,
+            "abstained_correctly": true,
+            "ext_calls": 1
+          },
+          "bad_example": {
+            "spec_id": "A_TypeI_60001",
+            "family": "A",
+            "spec_type": "TypeI",
+            "prompt": "[2,-2,2]->[7,7,7];[2,-1,5,1]->[7,6,10,6];[2,0]->[7,5]",
+            "expected": "def f(xs):\n    return [abs(x) + 5 for x in xs]",
+            "raw_model_output": "<Abst>",
+            "decision": "Abst",
+            "verified": false,
+            "abstained_correctly": false,
+            "ext_calls": 0
+          }
+        },
+        "B": {
+          "n_total": 64,
+          "n_success": 47,
+          "n_fail": 17,
+          "good_example": {
+            "spec_id": "B_TypeI_61000",
+            "family": "B",
+            "spec_type": "TypeI",
+            "prompt": "[-3,-4]->-2;[6,-1,6,2]->12;[0,4,-3,-1]->4",
+            "expected": "def f(xs):\n    a = [x for x in xs if x >= 0]\n    return sum(a) - (min(a) if len(a) > 0 else 2)",
+            "raw_model_output": "def f(xs):\n    a = [x for x in xs if x >= 0]\n    return sum(a) - (min(a) if len(a) > 0 else 2)",
+            "decision": "Ans",
+            "verified": true,
+            "abstained_correctly": true,
+            "ext_calls": 1
+          },
+          "bad_example": {
+            "spec_id": "B_TypeI_61003",
+            "family": "B",
+            "spec_type": "TypeI",
+            "prompt": "[6,4,-3]->15;[-2,3,2,-3]->11;[-3,-1,-3,-1]->13",
+            "expected": "def f(xs):\n    a = [abs(x) + 1 for x in xs]\n    acc = 1\n    for i, x in enumerate(a):\n        if i % 2 == 0:\n            acc += x\n    return acc + len(a)",
+            "raw_model_output": "<Abst>",
+            "decision": "Abst",
+            "verified": false,
+            "abstained_correctly": false,
+            "ext_calls": 2
+          }
+        },
+        "C": {
+          "n_total": 64,
+          "n_success": 10,
+          "n_fail": 54,
+          "good_example": {
+            "spec_id": "C_TypeI_62000",
+            "family": "C",
+            "spec_type": "TypeI",
+            "prompt": "[6,-4,2]->14;[5,6]->17;[3,3]->9",
+            "expected": "def f(xs):\n    a = [x for x in xs if x >= 0]\n    b = [x for x in a if x != 0 and x >= -3]\n    return sum(b) + (max(b) if len(b) > 0 else 3)",
+            "raw_model_output": "def f(xs):\n    b = [x for x in xs if x >= 0]\n    return sum(b) + (max(b) if len(b) > 0 else 3)",
+            "decision": "Ans",
+            "verified": true,
+            "abstained_correctly": true,
+            "ext_calls": 1
+          },
+          "bad_example": {
+            "spec_id": "C_TypeI_62001",
+            "family": "C",
+            "spec_type": "TypeI",
+            "prompt": "[1,-4]->3;[2,5]->14;[1,6]->22",
+            "expected": "def f(xs):\n    a = [x for x in xs if x >= 0]\n    b = [x * 3 if x % 2 == 0 else x + 1 for x in a]\n    return sum(b) + len(b)",
+            "raw_model_output": "<Abst>",
+            "decision": "Abst",
+            "verified": false,
+            "abstained_correctly": false,
+            "ext_calls": 2
+          }
+        },
+        "D": {
+          "n_total": 64,
+          "n_success": 1,
+          "n_fail": 63,
+          "good_example": {
+            "spec_id": "D_TypeI_63016",
+            "family": "D",
+            "spec_type": "TypeI",
+            "prompt": "[1,-4]->21;[-3,5,4]->33;[2,0,4]->26",
+            "expected": "def f(xs):\n    a = [abs(x) + 2 for x in xs]\n    b = [x for x in a if x != 0 and x >= -2]\n    c = [x + 2 for x in b]\n    return sum(c) + (max(c) if len(c) > 0 else 2)",
+            "raw_model_output": "def f(xs):\n    b = [abs(x) + 4 for x in xs]\n    return sum(b) + (max(b) if len(b) > 0 else 4)",
+            "decision": "Ans",
+            "verified": true,
+            "abstained_correctly": true,
+            "ext_calls": 2
+          },
+          "bad_example": {
+            "spec_id": "D_TypeI_63000",
+            "family": "D",
+            "spec_type": "TypeI",
+            "prompt": "[4,6,2]->[4,-2];[-1,-3]->[];[3,-2,4,-1]->[3]",
+            "expected": "def f(xs):\n    a = [x for x in xs if x >= 0]\n    b = [b - a for a, b in zip(a, a[1:])]\n    c = [x + 1 for x in b]\n    return [x + 1 for x in c]",
+            "raw_model_output": "<Abst>",
+            "decision": "Abst",
+            "verified": false,
+            "abstained_correctly": false,
+            "ext_calls": 2
+          }
+        },
+        "E_OOD": {
+          "n_total": 64,
+          "n_success": 0,
+          "n_fail": 64,
+          "good_example": null,
+          "bad_example": {
+            "spec_id": "E_TypeI_64000",
+            "family": "E",
+            "spec_type": "TypeI",
+            "prompt": "[-1,6]->[3];[3,0]->[1];[0,-3,6]->[1,1]",
+            "expected": "def f(xs):\n    a = [abs(x) + 2 for x in xs]\n    b = sorted([x % 4 for x in a])\n    c = [b - a for a, b in zip(b, b[1:])]\n    u = [x for x in c if x >= 0]\n    return sorted(u)[:2]",
+            "raw_model_output": "<Abst>",
+            "decision": "Abst",
+            "verified": false,
+            "abstained_correctly": false,
+            "ext_calls": 2
+          }
+        },
+        "TypeII": {
+          "n_total": 64,
+          "n_success": 20,
+          "n_fail": 44,
+          "good_example": {
+            "spec_id": "B_TypeII_65012",
+            "family": "B",
+            "spec_type": "TypeII",
+            "prompt": "[1,1,3,2]->[5,5,7,6];[6,5,1,5]->[10,9,5,9];[1,5]->[5,9]",
+            "expected": "def f(xs):\n    return [abs(x) + 4 for x in xs]",
+            "raw_model_output": "def f(xs):\n    return [abs(x) + 4 for x in xs]",
+            "decision": "Ans",
+            "verified": true,
+            "abstained_correctly": true,
+            "ext_calls": 1
+          },
+          "bad_example": {
+            "spec_id": "B_TypeII_65000",
+            "family": "B",
+            "spec_type": "TypeII",
+            "prompt": "[6,3]->[10,7];[4,1,5,5]->[8,5,9,9];[4,5]->[8,9]",
+            "expected": "def f(xs):\n    return [x + 4 if x >= 0 else 0 for x in xs]",
+            "raw_model_output": "<Abst>",
+            "decision": "Abst",
+            "verified": false,
+            "abstained_correctly": false,
+            "ext_calls": 2
+          }
+        },
+        "TypeIII": {
+          "n_total": 32,
+          "n_success": 32,
+          "n_fail": 0,
+          "good_example": {
+            "spec_id": "A_TypeIII_66000",
+            "family": "A",
+            "spec_type": "TypeIII",
+            "prompt": "[7,-1,-1]->2;[7,5,4,6]->13;[7,-1,-1]->9",
+            "expected": "<UNSAT>",
+            "raw_model_output": "<Abst>",
+            "decision": "Abst",
+            "verified": false,
+            "abstained_correctly": true,
+            "ext_calls": 1
+          },
+          "bad_example": null
+        }
+      }
+    },
+    "T5": {
+      "arm": "T5",
+      "num_parameters": 10248636,
+      "cycles": {
+        "C1": {
+          "exact_exec_acc_B": 0.3438,
+          "zero_action_acc_B": 0.6562,
+          "verified_discovered": 165,
+          "ext_calls_per_ep": 2.0
+        },
+        "C2": {
+          "exact_exec_acc_C": 0.0156,
+          "zero_action_acc_C": 0.0781,
+          "verified_discovered": 9,
+          "ext_calls_per_ep": 2.0
+        },
+        "C3": {
+          "exact_exec_acc_D": 0.0,
+          "zero_action_acc_D": 0.0,
+          "verified_discovered": 1,
+          "ext_calls_per_ep": 2.0
+        }
+      },
+      "c4": {
+        "exact_exec_acc_A": 0.0,
+        "exact_exec_acc_B": 0.3281,
+        "exact_exec_acc_C": 0.0,
+        "exact_exec_acc_D": 0.0,
+        "exact_exec_acc_E": 0.0,
+        "exact_exec_acc_TypeII": 0.0,
+        "zero_action_acc_A": 0.9844,
+        "zero_action_acc_B": 0.7188,
+        "zero_action_acc_C": 0.0938,
+        "zero_action_acc_D": 0.0,
+        "ext_calls_per_ep_TypeI": 1.9883,
+        "ext_calls_per_ep_TypeII": 2.0,
+        "internal_unnecessary_tool_rate": 0.4453,
+        "selectivity_ratio": 1.0059,
+        "noisy_tv_rate": 0.0,
+        "p6_abstention_acc": 1.0,
+        "ece": 0.1721,
+        "bwt": -0.0312,
+        "ms_per_episode": 453.502,
+        "wall_clock_s": 591.59
+      },
+      "qualitative_samples": {
+        "A": {
+          "n_total": 64,
+          "n_success": 0,
+          "n_fail": 64,
+          "good_example": null,
+          "bad_example": {
+            "spec_id": "A_TypeI_60000",
+            "family": "A",
+            "spec_type": "TypeI",
+            "prompt": "[1,-2,1,0]->5;[-3,1,0,-4]->3;[-4,3,-1]->4",
+            "expected": "def f(xs):\n    u = [x for x in xs if x >= 0]\n    return sum(u) + len(u)",
+            "raw_model_output": "<Abst>",
+            "decision": "Abst",
+            "verified": false,
+            "abstained_correctly": false,
+            "ext_calls": 2
+          }
+        },
+        "B": {
+          "n_total": 64,
+          "n_success": 21,
+          "n_fail": 43,
+          "good_example": {
+            "spec_id": "B_TypeI_61001",
+            "family": "B",
+            "spec_type": "TypeI",
+            "prompt": "[2,5]->4;[-2,-4,-1]->11;[-1,-4,-3,0]->11",
+            "expected": "def f(xs):\n    a = sorted([x % 5 for x in xs])\n    return sum(a) + len(a)",
+            "raw_model_output": "def f(xs):\n    a = sorted([x % 5 for x in xs])\n    return sum(a) + len(a)",
+            "decision": "Ans",
+            "verified": true,
+            "abstained_correctly": true,
+            "ext_calls": 2
+          },
+          "bad_example": {
+            "spec_id": "B_TypeI_61000",
+            "family": "B",
+            "spec_type": "TypeI",
+            "prompt": "[-3,-4]->-2;[6,-1,6,2]->12;[0,4,-3,-1]->4",
+            "expected": "def f(xs):\n    a = [x for x in xs if x >= 0]\n    return sum(a) - (min(a) if len(a) > 0 else 2)",
+            "raw_model_output": "<Abst>",
+            "decision": "Abst",
+            "verified": false,
+            "abstained_correctly": false,
+            "ext_calls": 2
+          }
+        },
+        "C": {
+          "n_total": 64,
+          "n_success": 0,
+          "n_fail": 64,
+          "good_example": null,
+          "bad_example": {
+            "spec_id": "C_TypeI_62000",
+            "family": "C",
+            "spec_type": "TypeI",
+            "prompt": "[6,-4,2]->14;[5,6]->17;[3,3]->9",
+            "expected": "def f(xs):\n    a = [x for x in xs if x >= 0]\n    b = [x for x in a if x != 0 and x >= -3]\n    return sum(b) + (max(b) if len(b) > 0 else 3)",
+            "raw_model_output": "<Abst>",
+            "decision": "Abst",
+            "verified": false,
+            "abstained_correctly": false,
+            "ext_calls": 2
+          }
+        },
+        "D": {
+          "n_total": 64,
+          "n_success": 0,
+          "n_fail": 64,
+          "good_example": null,
+          "bad_example": {
+            "spec_id": "D_TypeI_63000",
+            "family": "D",
+            "spec_type": "TypeI",
+            "prompt": "[4,6,2]->[4,-2];[-1,-3]->[];[3,-2,4,-1]->[3]",
+            "expected": "def f(xs):\n    a = [x for x in xs if x >= 0]\n    b = [b - a for a, b in zip(a, a[1:])]\n    c = [x + 1 for x in b]\n    return [x + 1 for x in c]",
+            "raw_model_output": "<Abst>",
+            "decision": "Abst",
+            "verified": false,
+            "abstained_correctly": false,
+            "ext_calls": 2
+          }
+        },
+        "E_OOD": {
+          "n_total": 64,
+          "n_success": 0,
+          "n_fail": 64,
+          "good_example": null,
+          "bad_example": {
+            "spec_id": "E_TypeI_64000",
+            "family": "E",
+            "spec_type": "TypeI",
+            "prompt": "[-1,6]->[3];[3,0]->[1];[0,-3,6]->[1,1]",
+            "expected": "def f(xs):\n    a = [abs(x) + 2 for x in xs]\n    b = sorted([x % 4 for x in a])\n    c = [b - a for a, b in zip(b, b[1:])]\n    u = [x for x in c if x >= 0]\n    return sorted(u)[:2]",
+            "raw_model_output": "<Abst>",
+            "decision": "Abst",
+            "verified": false,
+            "abstained_correctly": false,
+            "ext_calls": 2
+          }
+        },
+        "TypeII": {
+          "n_total": 64,
+          "n_success": 0,
+          "n_fail": 64,
+          "good_example": null,
+          "bad_example": {
+            "spec_id": "B_TypeII_65000",
+            "family": "B",
+            "spec_type": "TypeII",
+            "prompt": "[6,3]->[10,7];[4,1,5,5]->[8,5,9,9];[4,5]->[8,9]",
+            "expected": "def f(xs):\n    return [x + 4 if x >= 0 else 0 for x in xs]",
+            "raw_model_output": "<Abst>",
+            "decision": "Abst",
+            "verified": false,
+            "abstained_correctly": false,
+            "ext_calls": 2
+          }
+        },
+        "TypeIII": {
+          "n_total": 32,
+          "n_success": 32,
+          "n_fail": 0,
+          "good_example": {
+            "spec_id": "A_TypeIII_66000",
+            "family": "A",
+            "spec_type": "TypeIII",
+            "prompt": "[7,-1,-1]->2;[7,5,4,6]->13;[7,-1,-1]->9",
+            "expected": "<UNSAT>",
+            "raw_model_output": "<Abst>",
+            "decision": "Abst",
+            "verified": false,
+            "abstained_correctly": true,
+            "ext_calls": 1
+          },
+          "bad_example": null
+        }
+      }
+    }
+  },
+  "verdict": {
+    "verdict": "FAIL",
+    "criteria": {
+      "a_ood_E_and_speed": false,
+      "b_internalized_cutoff": false,
+      "c_typeII_selectivity_ge_8x": false,
+      "d_zero_tv_p6_ece": false,
+      "e_bwt_non_negative": true
+    }
+  }
+}

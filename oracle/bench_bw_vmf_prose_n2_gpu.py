@@ -16,6 +16,7 @@ os.environ.setdefault("TORCHINDUCTOR_FX_GRAPH_CACHE", "1")
 import torch
 import torch.nn.functional as F
 from torch import Tensor, nn
+from torch.utils.checkpoint import checkpoint as _ckpt
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -31,6 +32,7 @@ from oracle import bw_vmf_chunk as _bwc
 from oracle import bw_vmf_crp as _bw
 from oracle import bw_vmf_kernels as _bwk
 from oracle import klein_gdn as _kgdn
+from oracle import meta_klein_gdn as _mkgdn
 from oracle import sl2c_spinor as _sl2c
 from oracle import unified_od_lm as _uod
 from oracle.bench_n2_unified import _seed_all, _sync
@@ -45,6 +47,7 @@ PROSE_BW_ARMS: tuple[str, ...] = (
     "A7_bw_vmf_conv_8l",
     "A8_bw_vmf_chunk_8l",
     "G1_klein_gdn_8l",
+    "M1_meta_klein_gdn",
 )
 
 
@@ -63,11 +66,14 @@ class _ProseEvalAdapter(nn.Module):
         self.is_gpt = isinstance(m, _uod.ModdedNanoGPTCore)
         self.is_bw = isinstance(m, (_bw.BWVMFCRPLoopedLM, _bwc.BWVMFChunkLM))
         self.is_kgdn = isinstance(m, _kgdn.KleinGDNLM)
+        self.is_mkgdn = isinstance(m, _mkgdn.MetaKleinGDNLM)
         self.is_gk = isinstance(m, _uod.UnifiedODLM)
-        self.mode = "gk" if (self.is_gk or self.is_bw or self.is_kgdn) else "euler"
+        self.mode = "gk" if (self.is_gk or self.is_bw or self.is_kgdn or self.is_mkgdn) else "euler"
         if self.is_gpt:
             self.cfg = _CompatCfg(1, 1.0)
-        elif isinstance(m, (_bw.BWVMFCRPLoopedLM, _bwc.BWVMFChunkLM, _kgdn.KleinGDNLM)):
+        elif isinstance(
+            m, (_bw.BWVMFCRPLoopedLM, _bwc.BWVMFChunkLM, _kgdn.KleinGDNLM, _mkgdn.MetaKleinGDNLM)
+        ):
             self.cfg = _CompatCfg(m.cfg.k_train, 1.0)
         else:
             assert isinstance(m, _uod.UnifiedODLM)
@@ -77,7 +83,10 @@ class _ProseEvalAdapter(nn.Module):
         if isinstance(self.m, _uod.ModdedNanoGPTCore):
             out: Tensor = self.m(x)
             return out
-        if isinstance(self.m, (_bw.BWVMFCRPLoopedLM, _bwc.BWVMFChunkLM, _kgdn.KleinGDNLM)):
+        if isinstance(
+            self.m,
+            (_bw.BWVMFCRPLoopedLM, _bwc.BWVMFChunkLM, _kgdn.KleinGDNLM, _mkgdn.MetaKleinGDNLM),
+        ):
             return self.m.forward_prose(x, n_loops=n_loops, dt=dt)
         out2: Tensor = self.m(x, n_loops=n_loops, dt=dt)
         return out2
@@ -89,7 +98,14 @@ class _ProseEvalAdapter(nn.Module):
             h = self.m(x, return_hidden=True)
             return self.m.apply_softcap(self.m.head(h)), h, None
         assert isinstance(
-            self.m, (_uod.UnifiedODLM, _bw.BWVMFCRPLoopedLM, _bwc.BWVMFChunkLM, _kgdn.KleinGDNLM)
+            self.m,
+            (
+                _uod.UnifiedODLM,
+                _bw.BWVMFCRPLoopedLM,
+                _bwc.BWVMFChunkLM,
+                _kgdn.KleinGDNLM,
+                _mkgdn.MetaKleinGDNLM,
+            ),
         )
         return self.m.forward_logits_hidden_drift(x, n_loops=n_loops, dt=dt)
 
@@ -102,6 +118,7 @@ class _ProseEvalAdapter(nn.Module):
                 _bw.BWVMFCRPLoopedLM,
                 _bwc.BWVMFChunkLM,
                 _kgdn.KleinGDNLM,
+                _mkgdn.MetaKleinGDNLM,
             ),
         )
         return self.m.init_decode_states(bsz, dev, dtype)
@@ -115,6 +132,7 @@ class _ProseEvalAdapter(nn.Module):
                 _bw.BWVMFCRPLoopedLM,
                 _bwc.BWVMFChunkLM,
                 _kgdn.KleinGDNLM,
+                _mkgdn.MetaKleinGDNLM,
             ),
         )
         return self.m.step_decode(tok, st)  # type: ignore[arg-type]
@@ -132,8 +150,42 @@ class _ProseHiddenTrunk(nn.Module):
         return out
 
 
+class _MetaProseHiddenTrunk(nn.Module):
+    """Tronc compilable pour `MetaKleinGDNLM` retournant un tuple plat de tenseurs."""
+
+    def __init__(self, m: _mkgdn.MetaKleinGDNLM) -> None:
+        super().__init__()
+        self.m = m
+
+    def forward(self, ids: Tensor) -> tuple[Tensor, Tensor, Tensor, Tensor, Tensor, Tensor]:
+        h, aux = self.m(ids, return_hidden=True, return_aux=True)
+        return h, aux.p_t, aux.log_p, aux.log_1mp, aux.z_t, aux.b_hat
+
+
+def _ce_chunk_per_token(fh_c: Tensor, hw: Tensor, ft_c: Tensor) -> Tensor:
+    lg = F.linear(fh_c, hw)
+    return F.cross_entropy(lg.float(), ft_c, ignore_index=-100, reduction="none")
+
+
+def _chunked_ce_per_token(h: Tensor, hw: Tensor, tgt: Tensor, ck: int = 4096) -> Tensor:
+    """Calcule `ell [B, T]` par chunks avec checkpointing VRAM sans matérialiser `[B, T, V]`."""
+    fh, ft = h.reshape(-1, int(h.shape[-1])), tgt.reshape(-1)
+    n = int(ft.numel())
+    use_ckpt = torch.is_grad_enabled() and (fh.requires_grad or hw.requires_grad)
+    parts: list[Tensor] = []
+    for s in range(0, n, ck):
+        hc, tc = fh[s : s + ck], ft[s : s + ck]
+        if use_ckpt:
+            part = _ckpt(_ce_chunk_per_token, hc, hw, tc, use_reentrant=False)
+            assert isinstance(part, Tensor)
+        else:
+            part = _ce_chunk_per_token(hc, hw, tc)
+        parts.append(part)
+    return torch.cat(parts, dim=0).reshape_as(tgt)
+
+
 class _ProseMuonAdamW(_sl2c.BoundsMuonAdamW):
-    """Étend `BoundsMuonAdamW` en routant `w_gates`, `raw_tau`, `raw_b_*`, `raw_omega` vers `adam_gates` (`p_rkhs` reste `adam_nodecay`, `wd=0.0`)."""
+    """Étend `BoundsMuonAdamW` en routant `w_gates`, `raw_tau`, `raw_b_*`, `raw_omega`, `.router.*` et `.gamma_macro` vers `adam_gates` (`wd=0.0`)."""
 
     def __init__(self, model: nn.Module, **kw: float) -> None:
         super().__init__(model, **kw)
@@ -144,10 +196,18 @@ class _ProseMuonAdamW(_sl2c.BoundsMuonAdamW):
             ".raw_b_null",
             ".raw_b_birth",
             ".raw_omega",
+            ".gamma_macro",
         )
-        move = [
-            p for n, p in model.named_parameters() if p.requires_grad and n.endswith(gate_suffixes)
-        ]
+
+        def _is_gate_param(name: str) -> bool:
+            return (
+                name.endswith(gate_suffixes)
+                or name == "gamma_macro"
+                or ".router." in name
+                or name.startswith("router.")
+            )
+
+        move = [p for n, p in model.named_parameters() if p.requires_grad and _is_gate_param(n)]
         if not move:
             return
         ids = {id(p) for p in move}
@@ -176,7 +236,7 @@ class _ProseMuonAdamW(_sl2c.BoundsMuonAdamW):
         lr_g = 0.5 * self.lr_adam_base
         self.adam.add_param_group({"params": move, "lr": lr_g, "weight_decay": 0.0})
         self._adam_base_lrs = (*self._adam_base_lrs, lr_g)
-        for n in [k for k in self.param_routing if k.endswith(gate_suffixes)]:
+        for n in [k for k in self.param_routing if _is_gate_param(k)]:
             self.param_routing[n] = "adam_gates"
 
 
@@ -275,6 +335,26 @@ def build_prose_arm(
             chunk_size=(16 if smoke else min(int(chunk_size), 64)),
         )
         return _kgdn.KleinGDNLM(cfg_g)
+    if arm == "M1_meta_klein_gdn":
+        if smoke:
+            cfg_m = _mkgdn.MetaKleinGDNConfig(
+                vocab_size=vocab_size,
+                tie_weights=False,
+                d_model=64,
+                n_heads=4,
+                l_enc=1,
+                l_macro=2,
+                l_dec=1,
+                d_key_micro=16,
+                d_key_macro=32,
+                d_ff_micro=64,
+                d_ff_macro=128,
+                use_fla=use_triton,
+                chunk_size=16,
+            )
+        else:
+            cfg_m = _mkgdn.MetaKleinGDNConfig.prose_35m(vocab_size=vocab_size, use_fla=use_triton)
+        return _mkgdn.MetaKleinGDNLM(cfg_m)
     raise ValueError(f"Bras inconnu : {arm} (attendu dans {PROSE_BW_ARMS})")
 
 
@@ -1348,22 +1428,137 @@ def _check_klein_gdn_fla_parity_cuda(
     return report
 
 
+def _check_meta_klein_gdn_fla_varlen_parity_cuda(
+    dev: torch.device,
+    chunk_size: int,
+) -> dict[str, object]:
+    """Vérifie en preflight CUDA `fla` varlen RBW multi-chunks + `K_i=1` + Dummy Tail & `pad=0`."""
+    del chunk_size
+    if not _kgdn.FLA_AVAILABLE:
+        raise RuntimeError("fla.ops.gated_delta_rule requis pour M1_meta_klein_gdn sur CUDA")
+    prev_tf32 = bool(torch.backends.cuda.matmul.allow_tf32)
+    torch.backends.cuda.matmul.allow_tf32 = False
+    try:
+        torch.manual_seed(2030)
+        n_h, d_k, d_v = 4, 128, 64
+        cases = (
+            ("multi_chunk_k1_tail", 256, [0, 1, 75, 210, 256], 3),
+            ("multi_chunk_exact_pad0", 192, [0, 75, 192], 2),
+        )
+        case_reports: dict[str, dict[str, object]] = {}
+        for case_name, m_pad, cu_list, n_active in cases:
+            m_real = cu_list[n_active]
+            q0 = F.normalize(torch.randn((1, m_pad, n_h, d_k), device=dev), p=2.0, dim=-1)
+            k0 = F.normalize(torch.randn((1, m_pad, n_h, d_k), device=dev), p=2.0, dim=-1)
+            v0 = torch.randn((1, m_pad, n_h, d_v), device=dev) * 0.5
+            b0 = 0.2 + 1.5 * torch.rand((1, m_pad, n_h), device=dev)
+            g0 = -0.002 - 0.5 * torch.rand((1, m_pad, n_h), device=dev)
+            if m_real < m_pad:
+                q0[:, m_real:] = 0.0
+                k0[:, m_real:] = 0.0
+                v0[:, m_real:] = 0.0
+                b0[:, m_real:] = 0.0
+                g0[:, m_real:] = 0.0
+            cu = torch.tensor(cu_list, device=dev, dtype=torch.long)
+
+            qr, kr, vr, br, gr = (
+                x.detach().clone().requires_grad_(True) for x in (q0, k0, v0, b0, g0)
+            )
+            qf, kf, vf, bf, gf = (
+                x.detach().clone().requires_grad_(True) for x in (q0, k0, v0, b0, g0)
+            )
+            yr, sr = _mkgdn._rbw_gdn_varlen_torch(
+                qr, kr, vr, br, gr, cu, n_active=n_active, output_final_state=True
+            )
+            yf, sf = _mkgdn.rbw_gdn_varlen_scan(
+                qf, kf, vf, bf, gf, cu, n_active=n_active, use_fla=True, output_final_state=True
+            )
+            assert sr is not None and sf is not None
+            fwd_y_abs = float((yr[:, :m_real] - yf[:, :m_real]).abs().max().item())
+            fwd_s_abs = float((sr - sf).abs().max().item())
+
+            dy = torch.randn_like(yr)
+            if m_real < m_pad:
+                dy[:, m_real:] = 0.0
+            ds = torch.randn_like(sr) * 0.1
+            torch.autograd.backward((yr * dy).sum() + (sr * ds).sum())
+            torch.autograd.backward((yf * dy).sum() + (sf * ds).sum())
+            bwd_rel: dict[str, float] = {}
+            for name, xr, xt in zip(
+                ("dq", "dk", "dv", "dbeta", "dg"),
+                (qr, kr, vr, br, gr),
+                (qf, kf, vf, bf, gf),
+                strict=True,
+            ):
+                assert xr.grad is not None and xt.grad is not None, (
+                    f"Gradient manquant pour {name} ({case_name})"
+                )
+                bwd_rel[name] = float(
+                    (xr.grad - xt.grad).norm().item() / xr.grad.norm().clamp_min(1e-6).item()
+                )
+            if fwd_y_abs >= 2e-2 or fwd_s_abs >= 2e-2 or max(bwd_rel.values()) >= 2e-2:
+                raise RuntimeError(
+                    f"Échec parité fla varlen RBW ({case_name}) : "
+                    f"fwd_y={fwd_y_abs:.3e}, fwd_s={fwd_s_abs:.3e}, bwd={bwd_rel}"
+                )
+            case_reports[case_name] = {
+                "fwd_y_max_abs": round(fwd_y_abs, 6),
+                "fwd_s_max_abs": round(fwd_s_abs, 6),
+                "bwd_rel_l2": {k: round(v, 6) for k, v in bwd_rel.items()},
+            }
+
+        # Sonde modèle complet avec K_0=0, K_1>0 (Dummy Tail + BF16 autocast + gradients finis)
+        m_probe = build_prose_arm(
+            "M1_meta_klein_gdn", vocab_size=64, smoke=True, use_triton=True, chunk_size=16
+        ).to(dev)
+        assert isinstance(m_probe, _mkgdn.MetaKleinGDNLM)
+        ids_p = torch.randint(0, 64, (2, 24), device=dev)
+        z_p = torch.zeros((2, 24), device=dev)
+        z_p[1, [2, 7, 13, 19]] = 1.0
+        with torch.amp.autocast(dev.type, torch.bfloat16, enabled=True):
+            lg_p = m_probe(ids_p, force_z=z_p)
+        torch.autograd.backward(lg_p.float().pow(2).mean())
+        if not bool(torch.isfinite(lg_p).all().item()):
+            raise RuntimeError("Logits non finis en sonde preflight M1_meta_klein_gdn")
+        for p_name, p_val in m_probe.named_parameters():
+            if p_val.grad is not None and not bool(torch.isfinite(p_val.grad).all().item()):
+                raise RuntimeError(f"Gradient non fini en sonde M1_meta_klein_gdn : {p_name}")
+        del m_probe
+
+        report: dict[str, object] = {
+            "fla_available": _kgdn.FLA_AVAILABLE,
+            "cases": case_reports,
+        }
+        print(f"[meta_klein_gdn_fla_varlen_parity] {report}", flush=True)
+        return report
+    finally:
+        torch.backends.cuda.matmul.allow_tf32 = prev_tf32
+
+
 @torch.inference_mode()
 def _probe_inference_all(
     m: nn.Module, va: Tensor, dev: torch.device, ctxs: tuple[int, ...], ng: int
 ) -> dict[str, object]:
-    """Mesure VRAM & `ms/tok` réels (`B=1`) pour `ModdedNanoGPT`, `UnifiedODLM`, `BW-vMF*` et `KleinGDNLM`."""
+    """Mesure VRAM & `ms/tok` réels (`B=1`) pour `ModdedNanoGPT`, `UnifiedODLM`, `BW-vMF*`, `KleinGDNLM` et `MetaKleinGDNLM`."""
     if isinstance(m, (_uod.ModdedNanoGPTCore, _uod.UnifiedODLM)):
         return _uvm._probe_inference(m, va, dev, ctxs, ng)
-    assert isinstance(m, (_bw.BWVMFCRPLoopedLM, _bwc.BWVMFChunkLM, _kgdn.KleinGDNLM))
+    assert isinstance(
+        m, (_bw.BWVMFCRPLoopedLM, _bwc.BWVMFChunkLM, _kgdn.KleinGDNLM, _mkgdn.MetaKleinGDNLM)
+    )
     cu, wt = dev.type == "cuda", m.training
     out: dict[str, object] = {}
     dt_s = torch.bfloat16 if cu else torch.float32
     mode_name = (
-        "o1_klein_gdn_state"
-        if isinstance(m, _kgdn.KleinGDNLM)
+        "o1_meta_klein_gdn_state"
+        if isinstance(m, _mkgdn.MetaKleinGDNLM)
         else (
-            "o1_bw_vmf_chunk_state" if isinstance(m, _bwc.BWVMFChunkLM) else "o1_bw_vmf_crp_state"
+            "o1_klein_gdn_state"
+            if isinstance(m, _kgdn.KleinGDNLM)
+            else (
+                "o1_bw_vmf_chunk_state"
+                if isinstance(m, _bwc.BWVMFChunkLM)
+                else "o1_bw_vmf_crp_state"
+            )
         )
     )
     m.eval()
@@ -1382,13 +1577,26 @@ def _probe_inference_all(
             for i in range(prefill_n):
                 with torch.amp.autocast(dev.type, torch.bfloat16, enabled=cu):
                     _, _, st = m.step_decode(pf[:, i], st)  # type: ignore[arg-type]
-            if isinstance(m, _kgdn.KleinGDNLM):
+            if isinstance(m, _mkgdn.MetaKleinGDNLM):
+                assert isinstance(st, _mkgdn.MetaDecodeState)
+                sb = (
+                    sum(
+                        int(s.m_mat.numel() * s.m_mat.element_size())
+                        for s in (*st.enc_states, *st.macro_states, *st.dec_states)
+                    )
+                    + int(st.prev_h_enc.numel() * st.prev_h_enc.element_size())
+                    + int(st.last_delta_m.numel() * st.last_delta_m.element_size())
+                    + int(st.router_phase.numel() * st.router_phase.element_size())
+                )
+            elif isinstance(m, _kgdn.KleinGDNLM):
+                assert isinstance(st, list)
                 sb = sum(
                     int(s.m_mat.numel() * s.m_mat.element_size())
                     for s in st
                     if isinstance(s, _kgdn.KleinGDNState)
                 )
             elif isinstance(m, _bwc.BWVMFChunkLM):
+                assert isinstance(st, list)
                 sb = sum(
                     int(t.numel() * t.element_size())
                     for s in st
@@ -1408,6 +1616,7 @@ def _probe_inference_all(
                     if t is not None
                 )
             else:
+                assert isinstance(st, list)
                 sb = sum(
                     int(t.numel() * t.element_size())
                     for s in st
@@ -1432,19 +1641,30 @@ def _probe_inference_all(
                 torch.cuda.reset_peak_memory_stats(dev)
             _sync(dev)
             t0 = time.perf_counter()
-            for _ in range(ng):
+            for step_i in range(ng):
+                tok_step = (
+                    pf[:, (prefill_n + step_i) % tl]
+                    if isinstance(m, _mkgdn.MetaKleinGDNLM)
+                    else tok1
+                )
                 with torch.amp.autocast(dev.type, torch.bfloat16, enabled=cu):
-                    _, _, st = m.step_decode(tok1, st)  # type: ignore[arg-type]
+                    _, _, st = m.step_decode(tok_step, st)  # type: ignore[arg-type]
             _sync(dev)
             ms = 1000.0 * (time.perf_counter() - t0) / max(1, ng)
             vr = float(torch.cuda.max_memory_allocated(dev)) / (1024.0**2) if cu else 0.0
-            out[f"T{tl}"] = {
+            entry: dict[str, object] = {
                 "ctx_len": tl,
                 "mode": mode_name,
                 "state_mb": round(sb / (1024.0**2), 3),
                 "ms_per_tok": round(ms, 3),
                 "peak_vram_mb": round(vr, 1),
             }
+            if isinstance(m, _mkgdn.MetaKleinGDNLM):
+                assert isinstance(st, _mkgdn.MetaDecodeState)
+                entry["macro_skip_rate"] = round(
+                    1.0 - float(st.macro_steps_total) / float(max(1, st.tokens_total)), 4
+                )
+            out[f"T{tl}"] = entry
             del st
     finally:
         if wt:
@@ -1454,16 +1674,87 @@ def _probe_inference_all(
 
 @torch.inference_mode()
 def _bw_prose_diagnostics(
-    m: _bw.BWVMFCRPLoopedLM | _bwc.BWVMFChunkLM | _kgdn.KleinGDNLM,
+    m: _bw.BWVMFCRPLoopedLM | _bwc.BWVMFChunkLM | _kgdn.KleinGDNLM | _mkgdn.MetaKleinGDNLM,
     va: Tensor,
     sl: int,
     dev: torch.device,
 ) -> dict[str, object]:
-    """Mesure les diagnostics par couche (`tau`, `b_null`, `g_omega`, `alpha`, `beta`, `g_o`)."""
+    """Mesure les diagnostics par couche (`tau`, `b_null`, `g_omega`, `alpha`, `beta`, `g_o`, routeur)."""
     was_t = m.training
     m.eval()
     try:
         x_ids = va[:sl].to(dev, torch.long).unsqueeze(0)
+        if isinstance(m, _mkgdn.MetaKleinGDNLM):
+            with torch.amp.autocast(dev.type, torch.bfloat16, enabled=dev.type == "cuda"):
+                _, aux = m(x_ids, return_aux=True)
+            p_mean = float(aux.p_t.detach().float().mean().item())
+            ent = float(
+                -(aux.p_t * aux.log_p + (1.0 - aux.p_t) * aux.log_1mp)
+                .detach()
+                .float()
+                .mean()
+                .item()
+            )
+            st_enc = m._run_enc(m._resolve_init(x_ids, None))
+            z_bool = aux.z_t.bool()
+            m_real = int(z_bool.sum().item())
+            macro_stats: dict[str, list[float]] = {
+                "tau_mean": [],
+                "g_omega_mean": [],
+                "mean_alpha": [],
+                "mean_beta": [],
+                "mean_go": [],
+            }
+            if m_real > 0:
+                u_k = st_enc[z_bool].float().unsqueeze(0)
+                k_act = z_bool.sum(dim=1).to(torch.long)
+                k_act = k_act[k_act > 0]
+                n_active = int(k_act.numel())
+                m_pad = _mkgdn._choose_bucket(m_real, m.cfg.buckets)
+                cu_act = torch.cat(
+                    (torch.zeros((1,), device=dev, dtype=torch.long), k_act.cumsum(dim=0)), dim=0
+                )
+                seq_ids = torch.arange(n_active, device=dev, dtype=torch.long)
+                pos_real = (
+                    torch.arange(m_real, device=dev, dtype=torch.long)
+                    - cu_act[torch.repeat_interleave(seq_ids, k_act)]
+                )
+                cu_seqlens = (
+                    torch.cat((cu_act, torch.tensor([m_pad], device=dev, dtype=torch.long)), dim=0)
+                    if m_pad > m_real
+                    else cu_act
+                )
+                c_write = torch.ones((1, m_real), device=dev, dtype=torch.float32)
+                x0_m = u_k if m.cfg.use_x0_skip else None
+                st_cur = u_k
+                for blk in m.macro_blocks:
+                    assert isinstance(blk, _mkgdn.MacroKleinGDNBlock)
+                    x_in = blk._sphere_to_model(st_cur).to(blk.mem.w_q.weight.dtype)
+                    for k_name, v_val in blk.mem.inspect_batch(x_in).items():
+                        macro_stats[k_name].append(v_val)
+                    st_cur, _ = blk.forward_rbw_varlen(
+                        st_cur,
+                        x0=x0_m,
+                        pos_real=pos_real,
+                        c_write=c_write,
+                        cu_seqlens=cu_seqlens,
+                        n_active=n_active,
+                        m_pad=m_pad,
+                        output_final_state=False,
+                    )
+            diag_m: dict[str, object] = {
+                "n_ideas": m_real,
+                "p_mean": round(p_mean, 4),
+                "compression_ratio": round(1.0 / max(1e-4, p_mean), 3),
+                "router_entropy": round(ent, 4),
+                "z_rate": round(float(aux.z_t.detach().float().mean().item()), 4),
+                "b_gate": round(float(m.router.b_gate.detach().float().item()), 4),
+                "gamma_macro_mean": round(float(m.gamma_macro.detach().float().mean().item()), 4),
+            }
+            if m_real > 0:
+                for k_name, vs in macro_stats.items():
+                    diag_m[f"macro_{k_name}"] = round(sum(vs) / len(vs), 4)
+            return diag_m
         x0 = st = m._init_state(x_ids)
         if isinstance(m, _kgdn.KleinGDNLM):
             stats: dict[str, list[float]] = {
@@ -1602,14 +1893,29 @@ def _train_and_eval_arm(
     adp = _ProseEvalAdapter(m)
     sc = m.cfg.logit_softcap if isinstance(m, _uod.ModdedNanoGPTCore) else None
     opt = _ProseMuonAdamW(m, **_mn2._OPT_KW)
-    comp: nn.Module = torch.compile(_ProseHiddenTrunk(m)) if cu else _ProseHiddenTrunk(m)  # type: ignore[assignment]
+    if isinstance(m, _mkgdn.MetaKleinGDNLM):
+        trunk_m = _MetaProseHiddenTrunk(m)
+        comp: nn.Module = torch.compile(trunk_m) if cu else trunk_m  # type: ignore[assignment]
+    else:
+        trunk_p = _ProseHiddenTrunk(m)
+        comp = torch.compile(trunk_p) if cu else trunk_p  # type: ignore[assignment]
     wl, n_tr = mbs * (sl + 1), int(tr_dev.numel())
     xw = tr_dev[:wl].view(mbs, sl + 1) if wl <= n_tr else tr_dev[: sl + 1].expand(mbs, -1)
     _sync(dev)
     t0 = time.perf_counter()
     opt.zero_grad()
     with torch.amp.autocast(dev.type, torch.bfloat16, enabled=cu):
-        loss_w = _uvm._chunked_ce(comp(xw[:, :-1]), m.head.weight, xw[:, 1:], sc)
+        if isinstance(m, _mkgdn.MetaKleinGDNLM):
+            h_w, p_w, lp_w, l1p_w, z_w, bh_w = comp(xw[:, :-1])
+            ell_w = _chunked_ce_per_token(h_w, m.head.weight, xw[:, 1:])
+            loss_w, _ = m.compute_loss_from_per_token_nll(
+                ell_w,
+                xw[:, 1:],
+                _mkgdn.MetaRouterAux(p_w, lp_w, l1p_w, z_w, bh_w),
+                lambda_c_eff=0.0,
+            )
+        else:
+            loss_w = _uvm._chunked_ce(comp(xw[:, :-1]), m.head.weight, xw[:, 1:], sc)
     torch.autograd.backward(loss_w)
     with torch.no_grad():
         for bkt in opt.buckets:
@@ -1625,6 +1931,7 @@ def _train_and_eval_arm(
     ]
     gen = torch.Generator(device=dev).manual_seed(seed + 101)
     curve, s_st, train_s, step, toks, ck_i, last_l = [], 3, 0.0, 0, 0, 0, 0.0
+    last_meta_met: dict[str, float] | None = None
     m.train()
     while (step < s_st) if smoke else (toks < max_tokens if iso_tok_mode else train_s < wall_s):
         t_st = time.perf_counter()
@@ -1636,17 +1943,38 @@ def _train_and_eval_arm(
         opt.set_lr_scale(_mn2._wsd_sqrt_lr(prog))
         opt.zero_grad()
         sloss = torch.zeros((), device=dev, dtype=torch.float32)
+        meta_acc: dict[str, float] = {}
         for _ in range(ga):
             idx = torch.randint(0, max(1, n_tr - sl - 1), (mbs,), device=dev, generator=gen)
             b = tr_dev[idx.unsqueeze(1) + ar]
             with torch.amp.autocast(dev.type, torch.bfloat16, enabled=cu):
-                loss = _uvm._chunked_ce(comp(b[:, :-1]), m.head.weight, b[:, 1:], sc) / float(ga)
+                if isinstance(m, _mkgdn.MetaKleinGDNLM):
+                    lam_c_eff = m.cfg.lambda_c * min(
+                        1.0, prog / max(1e-6, m.cfg.lambda_warmup_frac)
+                    )
+                    h_b, p_b, lp_b, l1p_b, z_b, bh_b = comp(b[:, :-1])
+                    ell_b = _chunked_ce_per_token(h_b, m.head.weight, b[:, 1:])
+                    loss_b, met_b = m.compute_loss_from_per_token_nll(
+                        ell_b,
+                        b[:, 1:],
+                        _mkgdn.MetaRouterAux(p_b, lp_b, l1p_b, z_b, bh_b),
+                        lambda_c_eff=lam_c_eff,
+                    )
+                    loss = loss_b / float(ga)
+                    for mk, mv in met_b.items():
+                        meta_acc[mk] = meta_acc.get(mk, 0.0) + mv / float(ga)
+                else:
+                    loss = _uvm._chunked_ce(comp(b[:, :-1]), m.head.weight, b[:, 1:], sc) / float(
+                        ga
+                    )
             torch.autograd.backward(loss)
             sloss, toks = sloss + loss.detach(), toks + mbs * sl
         clip_grad_norm_fast(m.parameters(), 1.0)
         opt.step()
         _sync(dev)
         train_s, step, last_l = train_s + (time.perf_counter() - t_st), step + 1, float(sloss.item())  # fmt: skip
+        if meta_acc:
+            last_meta_met = {k: round(v, 4) for k, v in meta_acc.items()}
         prog_val = float(toks) if iso_tok_mode else train_s
         if (step == s_st) if smoke else (ck_i < len(ck_targets) and prog_val >= ck_targets[ck_i]):
             bc, dc = _ld._eval_bpc_cfg(
@@ -1659,7 +1987,23 @@ def _train_and_eval_arm(
                 adp.cfg.k_train,
                 adp.cfg.dt_train,
             )
-            curve.append({"t_s": round(train_s, 3), "step": step, "tokens": toks, "bpc": bc, "drift": dc})  # fmt: skip
+            pt_c: dict[str, object] = {
+                "t_s": round(train_s, 3),
+                "step": step,
+                "tokens": toks,
+                "bpc": bc,
+                "drift": dc,
+            }
+            if last_meta_met is not None:
+                pt_c.update(
+                    {
+                        "p_mean": last_meta_met["p_mean"],
+                        "compression_ratio": last_meta_met["compression_ratio"],
+                        "loss_sf": last_meta_met["loss_sf"],
+                        "loss_base": last_meta_met["loss_base"],
+                    }
+                )
+            curve.append(pt_c)
             while ck_i < len(ck_targets) and prog_val >= ck_targets[ck_i]:
                 ck_i += 1
             m.train()
@@ -1692,7 +2036,9 @@ def _train_and_eval_arm(
     gens = _ld._eval_gens(adp, tok, dev, gt)  # type: ignore[arg-type]
     bw_diag = (
         _bw_prose_diagnostics(m, va, sl, dev)
-        if isinstance(m, (_bw.BWVMFCRPLoopedLM, _bwc.BWVMFChunkLM, _kgdn.KleinGDNLM))
+        if isinstance(
+            m, (_bw.BWVMFCRPLoopedLM, _bwc.BWVMFChunkLM, _kgdn.KleinGDNLM, _mkgdn.MetaKleinGDNLM)
+        )
         else None
     )
     n_p = sum(p.numel() for p in m.parameters())
@@ -1703,10 +2049,15 @@ def _train_and_eval_arm(
     tps = float(toks) / max(train_s, 1e-6)
     rr_obj = fw["repeat_rare"]
     assert isinstance(rr_obj, dict)
+    meta_str = (
+        f" p={last_meta_met['p_mean']:.3f} comp={last_meta_met['compression_ratio']:.2f}x"
+        if last_meta_met is not None
+        else ""
+    )
     print(
         f"  [{arm}] p={n_p:,} st={step} {tps / 1000:.1f}Kt/s bpc={fw['val_bpc_raw']} "
         f"rep_gain={rr_obj['repeat_gain_bpc']} ndl_tf={ndl['delta_bits_sum_tf_q1']} "
-        f"dia={dia['noisy_bpc']} w8={w8['w8a8_delta_bpb']} vram={vr:.0f}MB xg={xg}",
+        f"dia={dia['noisy_bpc']} w8={w8['w8a8_delta_bpb']} vram={vr:.0f}MB xg={xg}{meta_str}",
         flush=True,
     )
     return {
@@ -1720,6 +2071,7 @@ def _train_and_eval_arm(
         "peak_vram_mb": round(vr, 1),
         "extra_dynamo_graphs": xg,
         "last_loss": round(last_l, 4),
+        "meta_train_metrics": last_meta_met,
         "bw_diag": bw_diag,
         "curve": curve,
         "fineweb_4k": fw,
@@ -1775,6 +2127,7 @@ def main() -> None:
     chunk_parity: dict[str, float] | None = None
     chunk_parallel_parity: dict[str, object] | None = None
     klein_gdn_parity: dict[str, object] | None = None
+    meta_klein_gdn_parity: dict[str, object] | None = None
     if cu and any(a in ("A6_bw_vmf_8l", "A7_bw_vmf_conv_8l") for a in sel):
         chunk_parity = _check_chunked_triton_parity_cuda(dev, args.chunk_size)
     if cu and "A8_bw_vmf_chunk_8l" in sel:
@@ -1785,6 +2138,8 @@ def main() -> None:
         klein_gdn_parity = _check_klein_gdn_fla_parity_cuda(
             dev, args.chunk_size, vgb, args.micro_batch_size, args.seq_len
         )
+    if cu and "M1_meta_klein_gdn" in sel:
+        meta_klein_gdn_parity = _check_meta_klein_gdn_fla_varlen_parity_cuda(dev, args.chunk_size)
 
     sl = 64 if args.smoke_cpu else args.seq_len
     mbs = 2 if args.smoke_cpu else args.micro_batch_size
@@ -1822,7 +2177,11 @@ def main() -> None:
     res: dict[str, object] = {}
     for arm in sel:
         mbs_arm = min(mbs, max(1, eff // sl))
-        if arm in ("A8_bw_vmf_chunk_8l", "G1_klein_gdn_8l") and cu and vgb < 45.0:
+        if (
+            arm in ("A8_bw_vmf_chunk_8l", "G1_klein_gdn_8l", "M1_meta_klein_gdn")
+            and cu
+            and vgb < 45.0
+        ):
             mbs_arm = min(mbs_arm, 8)
         if sl >= 16384 and cu and vgb < 45.0:
             mbs_arm = min(mbs_arm, 2)
@@ -1857,6 +2216,7 @@ def main() -> None:
                 "chunked_triton_parity": chunk_parity,
                 "chunk_parallel_parity": chunk_parallel_parity,
                 "klein_gdn_parity": klein_gdn_parity,
+                "meta_klein_gdn_parity": meta_klein_gdn_parity,
                 "smoke_cpu": args.smoke_cpu,
                 "seed": args.seed,
                 "seq_len": sl,

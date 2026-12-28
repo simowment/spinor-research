@@ -28,6 +28,7 @@ from oracle import (
     geodesic_fixed_point,
     householder_wy,
     klein_gdn,
+    meta_klein_gdn,
     unified_od_lm,
 )
 
@@ -39,6 +40,7 @@ ArmName = Literal[
     "T5_bw_vmf_persist_bnull_fp",
     "T6_bw_vmf_sovereign_fp",
     "T7_klein_gdn_fp",
+    "T8_meta_klein_gdn_fp",
 ]
 ALL_ARMS: tuple[ArmName, ...] = (
     "T0_gpt_norope_learntau",
@@ -48,6 +50,7 @@ ALL_ARMS: tuple[ArmName, ...] = (
     "T5_bw_vmf_persist_bnull_fp",
     "T6_bw_vmf_sovereign_fp",
     "T7_klein_gdn_fp",
+    "T8_meta_klein_gdn_fp",
 )
 TASK: clrs.TaskName = "clrs_sink_color"
 DEFAULT_OUT = ROOT / "experiments/research/results/bench_bw_vmf_clrs.json"
@@ -111,6 +114,65 @@ class _CLRSKleinGDNWrapper(mars.WrappedCLRS):
         )
 
 
+class _CLRSMetaKleinGDNWrapper(mars.WrappedCLRS):
+    """Enveloppe CLRS dédiée à `MetaKleinGDNLM` (point fixe Macro RBW + routeur causal)."""
+
+    backbone: meta_klein_gdn.MetaKleinGDNLM
+
+    def forward_queries_with_aux(
+        self, records: torch.Tensor, k_iters: int, grad_iters: int
+    ) -> tuple[
+        torch.Tensor,
+        torch.Tensor | None,
+        torch.Tensor,
+        meta_klein_gdn.MetaRouterAux,
+    ]:
+        emb: torch.Tensor = self.encoder(records)
+        eq, aux = self.backbone.forward_equilibrium(
+            k_iters=k_iters, grad_iters=grad_iters, inputs_embeds=emb
+        )
+        lp = eq.logits_prev[:, -clrs.N_QUERIES :] if eq.logits_prev is not None else None
+        vl = eq.vel_sq_last[:, -clrs.N_QUERIES :].mean() if eq.vel_sq_last is not None else eq.final_vel.mean()  # fmt: skip
+        vp = eq.vel_sq_prev[:, -clrs.N_QUERIES :].mean() if eq.vel_sq_prev is not None else vl
+        return eq.logits[:, -clrs.N_QUERIES :], lp, 0.5 * (vp + vl), aux
+
+    def _call_eq(
+        self, emb: torch.Tensor, k_iters: int, grad_iters: int
+    ) -> bw_vmf_chunk.EquilibriumOutput:
+        assert isinstance(self.backbone, meta_klein_gdn.MetaKleinGDNLM)
+        eq, _ = self.backbone.forward_equilibrium(
+            k_iters=k_iters, grad_iters=grad_iters, inputs_embeds=emb
+        )
+        return bw_vmf_chunk.EquilibriumOutput(
+            logits=eq.logits,
+            final_vel=eq.final_vel,
+            mean_vel_tail=eq.mean_vel_tail,
+            max_sphere_drift=eq.max_sphere_drift,
+            vel_trace=eq.vel_trace,
+            logits_prev=eq.logits_prev,
+            vel_sq_last=eq.vel_sq_last,
+            vel_sq_prev=eq.vel_sq_prev,
+        )
+
+    @torch.no_grad()
+    def forward_adaptive(
+        self, records: torch.Tensor, k_max: int, eps_halt: float
+    ) -> bw_vmf_chunk.AdaptiveOutput:
+        assert isinstance(self.backbone, meta_klein_gdn.MetaKleinGDNLM)
+        ad = self.backbone.forward_adaptive(
+            k_max=k_max,
+            eps_halt=eps_halt,
+            k_min=2,
+            inputs_embeds=self.encoder(records),
+        )
+        return bw_vmf_chunk.AdaptiveOutput(
+            logits=ad.logits,
+            k_used=ad.k_used,
+            vel_trace=ad.vel_trace,
+            max_sphere_drift=ad.max_sphere_drift,
+        )
+
+
 def build_arm(
     arm: ArmName, seed: int, scale: Literal["cpu", "gpu", "smoke"], use_triton: bool
 ) -> mars.WrappedCLRS:
@@ -120,6 +182,30 @@ def build_arm(
     bb: nn.Module
     with torch.random.fork_rng(devices=[]):
         torch.manual_seed(seed)
+        if arm == "T8_meta_klein_gdn_fp":
+            if g:
+                mcfg = meta_klein_gdn.MetaKleinGDNConfig.clrs_2m5(
+                    vocab_size=clrs.N_CLASSES, use_fla=use_triton
+                )
+            else:
+                mcfg = meta_klein_gdn.MetaKleinGDNConfig(
+                    vocab_size=clrs.N_CLASSES,
+                    tie_weights=False,
+                    d_model=96,
+                    n_heads=3,
+                    l_enc=1,
+                    l_macro=2,
+                    l_dec=1,
+                    d_key_micro=32,
+                    d_key_macro=64,
+                    d_ff_micro=96,
+                    d_ff_macro=128,
+                    use_fla=use_triton,
+                    chunk_size=cs,
+                )
+            return _CLRSMetaKleinGDNWrapper(
+                meta_klein_gdn.MetaKleinGDNLM(mcfg), mcfg.d_model, lam_fp=0.05
+            )
         if arm == "T0_gpt_norope_learntau":
             gcfg = unified_od_lm.ModdedNanoGPTConfig(
                 clrs.N_CLASSES, d, 2, h, 1344 if g else 408, 64, use_value_residual=False
@@ -439,6 +525,83 @@ def _check_klein_gdn_fla_parity_clrs_cuda(dev: torch.device) -> dict[str, object
         torch.backends.cuda.matmul.allow_tf32 = prev_tf32
 
 
+def _check_meta_klein_gdn_fla_varlen_clrs_cuda(dev: torch.device) -> dict[str, object]:
+    """Vérifie `fla` varlen RBW multi-chunks + `K_i=1` + Dummy Tail & `pad=0` (`K=128, V=64`)."""
+    if not klein_gdn.FLA_AVAILABLE:
+        raise RuntimeError("fla.ops.gated_delta_rule requis pour T8_meta_klein_gdn_fp sur CUDA")
+    prev_tf32 = bool(torch.backends.cuda.matmul.allow_tf32)
+    torch.backends.cuda.matmul.allow_tf32 = False
+    try:
+        torch.manual_seed(2031)
+        n_h, d_k, d_v = 4, 128, 64
+        cases = (
+            ("multi_chunk_k1_tail", 256, [0, 1, 75, 210, 256], 3),
+            ("multi_chunk_exact_pad0", 192, [0, 75, 192], 2),
+        )
+        reports: dict[str, object] = {}
+        for case_name, m_pad, cu_list, n_active in cases:
+            m_real = cu_list[n_active]
+            q0 = F.normalize(torch.randn((1, m_pad, n_h, d_k), device=dev), p=2.0, dim=-1)
+            k0 = F.normalize(torch.randn((1, m_pad, n_h, d_k), device=dev), p=2.0, dim=-1)
+            v0 = torch.randn((1, m_pad, n_h, d_v), device=dev) * 0.5
+            b0 = 0.2 + 1.5 * torch.rand((1, m_pad, n_h), device=dev)
+            g0 = -0.002 - 0.5 * torch.rand((1, m_pad, n_h), device=dev)
+            if m_real < m_pad:
+                q0[:, m_real:] = 0.0
+                k0[:, m_real:] = 0.0
+                v0[:, m_real:] = 0.0
+                b0[:, m_real:] = 0.0
+                g0[:, m_real:] = 0.0
+            cu = torch.tensor(cu_list, device=dev, dtype=torch.long)
+            qr, kr, vr, br, gr = (
+                x.detach().clone().requires_grad_(True) for x in (q0, k0, v0, b0, g0)
+            )
+            qf, kf, vf, bf, gf = (
+                x.detach().clone().requires_grad_(True) for x in (q0, k0, v0, b0, g0)
+            )
+            yr, sr = meta_klein_gdn._rbw_gdn_varlen_torch(
+                qr, kr, vr, br, gr, cu, n_active=n_active, output_final_state=True
+            )
+            yf, sf = meta_klein_gdn.rbw_gdn_varlen_scan(
+                qf, kf, vf, bf, gf, cu, n_active=n_active, use_fla=True, output_final_state=True
+            )
+            assert sr is not None and sf is not None
+            fwd_y = float((yr[:, :m_real] - yf[:, :m_real]).abs().max().item())
+            fwd_s = float((sr - sf).abs().max().item())
+            dy = torch.randn_like(yr)
+            if m_real < m_pad:
+                dy[:, m_real:] = 0.0
+            ds = torch.randn_like(sr) * 0.1
+            torch.autograd.backward((yr * dy).sum() + (sr * ds).sum())
+            torch.autograd.backward((yf * dy).sum() + (sf * ds).sum())
+            bwd_rel: dict[str, float] = {}
+            for name, xr, xt in zip(
+                ("dq", "dk", "dv", "dbeta", "dg"),
+                (qr, kr, vr, br, gr),
+                (qf, kf, vf, bf, gf),
+                strict=True,
+            ):
+                assert xr.grad is not None and xt.grad is not None, (
+                    f"Gradient manquant pour {name} ({case_name})"
+                )
+                bwd_rel[name] = float(
+                    (xr.grad - xt.grad).norm().item() / xr.grad.norm().clamp_min(1e-6).item()
+                )
+            if fwd_y >= 2e-2 or fwd_s >= 2e-2 or max(bwd_rel.values()) >= 2e-2:
+                raise RuntimeError(
+                    f"Échec parité fla varlen CLRS ({case_name}) : "
+                    f"fwd_y={fwd_y:.3e}, fwd_s={fwd_s:.3e}, bwd={bwd_rel}"
+                )
+            reports[case_name] = {
+                "fwd_y_abs": round(fwd_y, 6),
+                "fwd_s_abs": round(fwd_s, 6),
+                "bwd_rel_l2": bwd_rel,
+            }
+        return reports
+    finally:
+        torch.backends.cuda.matmul.allow_tf32 = prev_tf32
+
+
 def _preflight(
     dev: torch.device,
     scale: Literal["cpu", "gpu", "smoke"],
@@ -463,6 +626,9 @@ def _preflight(
     klein_fla_parity: dict[str, object] | None = None
     if "T7_klein_gdn_fp" in arms and dev.type == "cuda" and triton:
         klein_fla_parity = _check_klein_gdn_fla_parity_clrs_cuda(dev)
+    meta_klein_fla_parity: dict[str, object] | None = None
+    if "T8_meta_klein_gdn_fp" in arms and dev.type == "cuda" and triton:
+        meta_klein_fla_parity = _check_meta_klein_gdn_fla_varlen_clrs_cuda(dev)
 
     b = clrs.sample_batch(
         TASK, clrs.N_NODES, 3, min(bsz, 32 if dev.type == "cuda" else 4), random.Random(999)
@@ -483,10 +649,32 @@ def _preflight(
                 t0 = time.perf_counter()
             m.zero_grad(set_to_none=True)
             with torch.autocast(device_type=dev.type, dtype=torch.bfloat16, enabled=amp):
-                lq, _, vel = m.forward_queries(
-                    rec, 7 if dev.type == "cuda" else 3, 6 if dev.type == "cuda" else 2
-                )
-                loss = F.cross_entropy(lq.reshape(-1, clrs.N_CLASSES), tgt.reshape(-1)) + 0.05 * vel
+                if isinstance(m, _CLRSMetaKleinGDNWrapper):
+                    lq, _, vel, aux = m.forward_queries_with_aux(
+                        rec, 7 if dev.type == "cuda" else 3, 6 if dev.type == "cuda" else 2
+                    )
+                    full_tgt = torch.full(
+                        (rec.shape[0], rec.shape[1]), -100, device=dev, dtype=torch.long
+                    )
+                    full_tgt[:, -clrs.N_QUERIES :] = tgt
+                    ell = torch.zeros_like(full_tgt, dtype=torch.float32)
+                    ell[:, -clrs.N_QUERIES :] = F.cross_entropy(
+                        lq.float().reshape(-1, clrs.N_CLASSES),
+                        tgt.reshape(-1),
+                        reduction="none",
+                    ).reshape(rec.shape[0], clrs.N_QUERIES)
+                    fe_loss, _ = m.backbone.compute_loss_from_per_token_nll(
+                        ell, full_tgt, aux, lambda_c_eff=m.backbone.cfg.lambda_c
+                    )
+                    loss = fe_loss + m.lam_fp * vel
+                else:
+                    lq, _, vel = m.forward_queries(
+                        rec, 7 if dev.type == "cuda" else 3, 6 if dev.type == "cuda" else 2
+                    )
+                    loss = (
+                        F.cross_entropy(lq.reshape(-1, clrs.N_CLASSES), tgt.reshape(-1))
+                        + 0.05 * vel
+                    )
             torch.autograd.backward(loss)
             if not math.isfinite(float(loss.item())):
                 raise RuntimeError(f"Sonde pré-vol non finie sur {arm}")
@@ -504,6 +692,7 @@ def _preflight(
         "bw_backend": bw_backend,
         "triton_parity": triton_parity,
         "klein_fla_parity": klein_fla_parity,
+        "meta_klein_fla_parity": meta_klein_fla_parity,
         "device": str(dev),
         "params": params,
         "ms_per_step_k7": ms_step,
@@ -516,20 +705,22 @@ def _preflight(
 def _build_clrs_optimizer(
     arm: ArmName, m: nn.Module, lr: float, dev: torch.device
 ) -> torch.optim.AdamW:
-    """Construit AdamW en excluant `p_rkhs` et `w_gates.weight` du `weight_decay` sur `T7_klein_gdn_fp`."""
-    if arm != "T7_klein_gdn_fp":
+    """Construit AdamW en excluant `p_rkhs`, `w_gates.weight`, `.router.*`, `.gamma_macro` du `weight_decay`."""
+    if arm not in ("T7_klein_gdn_fp", "T8_meta_klein_gdn_fp"):
         return exp_harness.build_adamw_groups(m, lr=lr, weight_decay=0.01, fused=dev.type == "cuda")
-    no_decay_suffixes = (".p_rkhs", ".w_gates.weight")
-    decay = [
-        p
-        for n, p in m.named_parameters()
-        if p.requires_grad and p.ndim >= 2 and not n.endswith(no_decay_suffixes)
-    ]
-    no_decay = [
-        p
-        for n, p in m.named_parameters()
-        if p.requires_grad and (p.ndim < 2 or n.endswith(no_decay_suffixes))
-    ]
+    no_decay_suffixes = (".p_rkhs", ".w_gates.weight", ".gamma_macro")
+
+    def _is_no_decay(name: str, p: torch.Tensor) -> bool:
+        return (
+            p.ndim < 2
+            or name.endswith(no_decay_suffixes)
+            or name == "gamma_macro"
+            or ".router." in name
+            or name.startswith("router.")
+        )
+
+    decay = [p for n, p in m.named_parameters() if p.requires_grad and not _is_no_decay(n, p)]
+    no_decay = [p for n, p in m.named_parameters() if p.requires_grad and _is_no_decay(n, p)]
     groups: list[dict[str, object]] = []
     if decay:
         groups.append({"params": decay, "weight_decay": 0.01})
@@ -549,6 +740,7 @@ def _train_eval_one(
     m = build_arm(arm, seed, args.scale, args.use_triton).to(dev)
     opt = _build_clrs_optimizer(arm, m, args.lr, dev)
     rng, amp, t0, last_loss = random.Random(seed + 17), dev.type == "cuda", time.perf_counter(), 0.0  # fmt: skip
+    last_meta_met: dict[str, float] | None = None
     m.train()
     for step in range(args.steps):
         f = step / float(max(1, args.steps))
@@ -570,19 +762,52 @@ def _train_eval_one(
             pg["lr"] = lr_c
         opt.zero_grad(set_to_none=True)
         with torch.autocast(device_type=dev.type, dtype=torch.bfloat16, enabled=amp):
-            lq, lp, vel_q = m.forward_queries(rec, k_it, min(k_it, 6))
-            ce = F.cross_entropy(lq.reshape(-1, clrs.N_CLASSES), tgt.reshape(-1))
-            if lp is not None:
-                ce = 0.5 * (ce + F.cross_entropy(lp.reshape(-1, clrs.N_CLASSES), tgt.reshape(-1)))
-            loss = ce + m.lam_fp * vel_q
+            if isinstance(m, _CLRSMetaKleinGDNWrapper):
+                lq, lp, vel_q, aux = m.forward_queries_with_aux(rec, k_it, min(k_it, 6))
+                full_targets = torch.full(
+                    (rec.shape[0], rec.shape[1]), -100, device=dev, dtype=torch.long
+                )
+                full_targets[:, -clrs.N_QUERIES :] = tgt
+                ell = torch.zeros_like(full_targets, dtype=torch.float32)
+                ell[:, -clrs.N_QUERIES :] = F.cross_entropy(
+                    lq.float().reshape(-1, clrs.N_CLASSES),
+                    tgt.reshape(-1),
+                    reduction="none",
+                ).reshape(rec.shape[0], clrs.N_QUERIES)
+                lam_c_eff = m.backbone.cfg.lambda_c * min(
+                    1.0,
+                    float(step + 1)
+                    / float(max(1, int(m.backbone.cfg.lambda_warmup_frac * args.steps))),
+                )
+                fe_loss, last_meta_met = m.backbone.compute_loss_from_per_token_nll(
+                    ell, full_targets, aux, lambda_c_eff=lam_c_eff
+                )
+                if lp is not None:
+                    ce_cur = F.cross_entropy(lq.reshape(-1, clrs.N_CLASSES), tgt.reshape(-1))
+                    ce_prev = F.cross_entropy(lp.reshape(-1, clrs.N_CLASSES), tgt.reshape(-1))
+                    fe_loss = fe_loss + 0.5 * (ce_prev - ce_cur)
+                loss = fe_loss + m.lam_fp * vel_q
+            else:
+                lq, lp, vel_q = m.forward_queries(rec, k_it, min(k_it, 6))
+                ce = F.cross_entropy(lq.reshape(-1, clrs.N_CLASSES), tgt.reshape(-1))
+                if lp is not None:
+                    ce = 0.5 * (
+                        ce + F.cross_entropy(lp.reshape(-1, clrs.N_CLASSES), tgt.reshape(-1))
+                    )
+                loss = ce + m.lam_fp * vel_q
         torch.autograd.backward(loss)
         torch.nn.utils.clip_grad_norm_(m.parameters(), 1.0)
         opt.step()
         last_loss = _sf(float(loss.item()), 99.0)
         if (step + 1) % 500 == 0:
+            meta_log = (
+                f" p={last_meta_met['p_mean']:.3f} comp={last_meta_met['compression_ratio']:.2f}x"
+                if last_meta_met is not None
+                else ""
+            )
             print(
-                f"    [{arm} s={seed}] step {step + 1}/{args.steps} loss={last_loss:.3f} "
-                f"({time.perf_counter() - t0:.1f}s)",
+                f"    [{arm} s={seed}] step {step + 1}/{args.steps} loss={last_loss:.3f}"
+                f"{meta_log} ({time.perf_counter() - t0:.1f}s)",
                 flush=True,
             )
 
@@ -618,6 +843,10 @@ def _train_eval_one(
         "b_null_max": [],
         "lam_0_mean": [],
     }
+    meta_eval_p: list[float] = []
+    meta_eval_ent: list[float] = []
+    meta_b_gate: float | None = None
+    meta_gamma: float | None = None
     with torch.no_grad():
         for d, b in eval_sets.items():
             rec = b.records.to(dev)
@@ -628,6 +857,18 @@ def _train_eval_one(
             ad = m.forward_adaptive(rec, args.k_adapt_max, eps_halt)
             emb = m.encoder(rec)
             eq40 = m._call_eq(emb, 40, 0)
+            if isinstance(m.backbone, meta_klein_gdn.MetaKleinGDNLM):
+                _, aux_e = m.backbone.forward_equilibrium(
+                    k_iters=args.k_eval, grad_iters=0, inputs_embeds=emb
+                )
+                meta_eval_p.append(float(aux_e.p_t.mean().item()))
+                meta_eval_ent.append(
+                    float(
+                        -(aux_e.p_t * aux_e.log_p + (1.0 - aux_e.p_t) * aux_e.log_1mp).mean().item()
+                    )
+                )
+                meta_b_gate = float(m.backbone.router.b_gate.detach().float().item())
+                meta_gamma = float(m.backbone.gamma_macro.detach().float().mean().item())
             if isinstance(m.backbone, bw_vmf_crp.BWVMFCRPLoopedLM):
                 diag = m.backbone.inspect_diagnostics(
                     emb, k_iters=args.k_eval, n_edge_tokens=int(emb.shape[1]) - clrs.N_QUERIES
@@ -673,10 +914,27 @@ def _train_eval_one(
     bw_diag: dict[str, float] | None = None
     if bw_diag_acc["tau_mean"]:
         bw_diag = {k: round(sum(v) / len(v), 4) for k, v in bw_diag_acc.items()}
+    meta_diag: dict[str, float] | None = None
+    if meta_eval_p:
+        p_eval_m = sum(meta_eval_p) / len(meta_eval_p)
+        meta_diag = {
+            "p_mean_eval": round(p_eval_m, 4),
+            "compression_ratio_eval": round(1.0 / max(1e-4, p_eval_m), 3),
+            "router_entropy_eval": round(sum(meta_eval_ent) / len(meta_eval_ent), 4),
+            "b_gate": round(meta_b_gate or 0.0, 4),
+            "gamma_macro_mean": round(meta_gamma or 1.0, 4),
+        }
+        if last_meta_met is not None:
+            meta_diag["p_mean_train"] = round(last_meta_met["p_mean"], 4)
+            meta_diag["compression_ratio_train"] = round(last_meta_met["compression_ratio"], 3)
     del m, opt
     if dev.type == "cuda":
         torch.cuda.empty_cache()
-    diag_str = f" | diag={bw_diag}" if bw_diag is not None else ""
+    diag_str = (
+        f" | diag={bw_diag}"
+        if bw_diag is not None
+        else (f" | meta={meta_diag}" if meta_diag is not None else "")
+    )
     print(
         f"  {arm} | s={seed} | p={n_p:,} | loss={last_loss:.3f} | ID={aid:.3f} "
         f"OOD={aod:.3f} (ad={aod_ad:.3f}) K40_id={ak40_id:.3f} r(d,K)={rdk:.3f}"
@@ -705,6 +963,8 @@ def _train_eval_one(
     }
     if bw_diag is not None:
         res.update(bw_diag)
+    if meta_diag is not None:
+        res.update(meta_diag)
     return res
 
 
