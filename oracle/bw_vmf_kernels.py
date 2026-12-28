@@ -99,12 +99,13 @@ def _monotone_slot_idx_uint64_ref(c_det: Tensor, birth_mass: Tensor) -> Tensor:
 def _invert_unit_lower_block(r_blk: Tensor) -> Tensor:
     """Inverse `(I - R)` sur `[..., K, K]` strictement triangulaire inférieur."""
     size = int(r_blk.shape[-1])
-    m_blk = torch.eye(size, device=r_blk.device, dtype=r_blk.dtype).expand_as(r_blk).clone()
+    eye = torch.eye(size, device=r_blk.device, dtype=r_blk.dtype).expand_as(r_blk)
+    rows: list[Tensor] = [eye[..., 0:1, :]]
     for row in range(1, size):
-        new_row = torch.matmul(r_blk[..., row : row + 1, :row], m_blk[..., :row, :])
-        new_row[..., 0, row] = 1.0
-        m_blk[..., row : row + 1, :] = new_row
-    return m_blk
+        m_prev = torch.cat(rows, dim=-2)
+        new_row = torch.matmul(r_blk[..., row : row + 1, :row], m_prev) + eye[..., row : row + 1, :]
+        rows.append(new_row)
+    return torch.cat(rows, dim=-2)
 
 
 def _invert_unit_lower_64_block_ref(r_mat: Tensor) -> Tensor:

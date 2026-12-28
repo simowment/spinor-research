@@ -27,6 +27,7 @@ from oracle import (
     exp_harness,
     geodesic_fixed_point,
     householder_wy,
+    klein_gdn,
     unified_od_lm,
 )
 
@@ -37,6 +38,7 @@ ArmName = Literal[
     "T4_bw_vmf_persist_fp",
     "T5_bw_vmf_persist_bnull_fp",
     "T6_bw_vmf_sovereign_fp",
+    "T7_klein_gdn_fp",
 ]
 ALL_ARMS: tuple[ArmName, ...] = (
     "T0_gpt_norope_learntau",
@@ -45,6 +47,7 @@ ALL_ARMS: tuple[ArmName, ...] = (
     "T4_bw_vmf_persist_fp",
     "T5_bw_vmf_persist_bnull_fp",
     "T6_bw_vmf_sovereign_fp",
+    "T7_klein_gdn_fp",
 )
 TASK: clrs.TaskName = "clrs_sink_color"
 DEFAULT_OUT = ROOT / "experiments/research/results/bench_bw_vmf_clrs.json"
@@ -63,10 +66,55 @@ def _sf(val: float, default: float = 0.0) -> float:
     return val if math.isfinite(val) else default
 
 
+class _CLRSKleinGDNWrapper(mars.WrappedCLRS):
+    """Enveloppe CLRS dédiée à `KleinGDNLM` sans modifier `bench_mars_a100_n2.py`."""
+
+    def _call_eq(
+        self, emb: torch.Tensor, k_iters: int, grad_iters: int
+    ) -> bw_vmf_chunk.EquilibriumOutput:
+        assert isinstance(self.backbone, klein_gdn.KleinGDNLM)
+        eq = self.backbone.forward_equilibrium(
+            k_iters=k_iters, grad_iters=grad_iters, inputs_embeds=emb
+        )
+        return bw_vmf_chunk.EquilibriumOutput(
+            logits=eq.logits,
+            final_vel=eq.final_vel,
+            mean_vel_tail=eq.mean_vel_tail,
+            max_sphere_drift=eq.max_sphere_drift,
+            vel_trace=eq.vel_trace,
+            logits_prev=eq.logits_prev,
+            vel_sq_last=eq.vel_sq_last,
+            vel_sq_prev=eq.vel_sq_prev,
+        )
+
+    @torch.no_grad()
+    def forward_adaptive(
+        self, records: torch.Tensor, k_max: int, eps_halt: float
+    ) -> bw_vmf_chunk.AdaptiveOutput:
+        assert isinstance(self.backbone, klein_gdn.KleinGDNLM)
+        t = int(records.shape[1])
+        q = torch.arange(t - clrs.N_QUERIES, t, device=records.device).expand(
+            int(records.shape[0]), -1
+        )
+        ad = self.backbone.forward_adaptive(
+            k_min=2,
+            k_max=k_max,
+            eps_halt=eps_halt,
+            query_pos=q,
+            inputs_embeds=self.encoder(records),
+        )
+        return bw_vmf_chunk.AdaptiveOutput(
+            logits=ad.logits,
+            k_used=ad.k_used,
+            vel_trace=ad.vel_trace,
+            max_sphere_drift=ad.max_sphere_drift,
+        )
+
+
 def build_arm(
-    arm: ArmName, seed: int, scale: Literal["cpu", "gpu"], use_triton: bool
+    arm: ArmName, seed: int, scale: Literal["cpu", "gpu", "smoke"], use_triton: bool
 ) -> mars.WrappedCLRS:
-    """Construit l'un des 3 bras appariés (~2.55M GPU / ~235K CPU, écart `< 1 %`)."""
+    """Construit l'un des bras appariés (~2.56M GPU / ~235K CPU, écart `< 1 %`)."""
     g = scale == "gpu"
     d, h, ds, cs = (320, 5, 64, 64) if g else (96, 3, 32, 32)
     bb: nn.Module
@@ -109,13 +157,6 @@ def build_arm(
                 n_slots=64,
                 chunk_size=cs,
                 kappa=8.0,
-                tau_min=4.0,
-                tau_max=32.0,
-                tau_init=8.0,
-                alpha_bias=-6.0,
-                gate_bias=2.0,
-                read_null_init=0.35,
-                birth_init=2.0,
                 lam_0_init=0.05,
                 use_x0_skip=True,
                 k_train=6,
@@ -124,6 +165,24 @@ def build_arm(
                 prec_update_every=1,
             )
             bb = bw_vmf_chunk.BWVMFChunkLM(scfg)
+        elif arm == "T7_klein_gdn_fp":
+            kcfg = klein_gdn.KleinGDNConfig(
+                vocab_size=clrs.N_CLASSES,
+                d_model=d,
+                n_layers=2,
+                n_heads=h,
+                d_state=128 if g else 64,
+                d_ff=800 if g else 224,
+                rot_frac=0.5,
+                tau_init=1.0,
+                lam_0_init=0.05,
+                use_x0_skip=True,
+                tie_weights=False,
+                k_train=6,
+                use_fla=use_triton,
+                chunk_size=cs,
+            )
+            return _CLRSKleinGDNWrapper(klein_gdn.KleinGDNLM(kcfg), d, lam_fp=0.05)
         else:
             bcfg = bw_vmf_crp.BWVMFCRPConfig(
                 clrs.N_CLASSES,
@@ -152,7 +211,9 @@ def build_arm(
     return mars.WrappedCLRS(bb, d, lam_fp=0.05)
 
 
-def _check_triton_parity_cuda(dev: torch.device, scale: Literal["cpu", "gpu"]) -> dict[str, float]:
+def _check_triton_parity_cuda(
+    dev: torch.device, scale: Literal["cpu", "gpu", "smoke"]
+) -> dict[str, float]:
     """Vérifie strictement la parité Triton vs PyTorch ref (fwd `< 1e-4`, bwd `< 5e-4`)."""
     t_len, bsz, n_h, m = 44, 4, (5 if scale == "gpu" else 3), 64
     d_h = 64 if scale == "gpu" else 32
@@ -332,9 +393,55 @@ def _check_triton_parity_cuda(dev: torch.device, scale: Literal["cpu", "gpu"]) -
         torch.backends.cuda.matmul.allow_tf32 = prev_tf32
 
 
+def _check_klein_gdn_fla_parity_clrs_cuda(dev: torch.device) -> dict[str, object]:
+    """Vérifie `fla` sur la géométrie exacte `CLRS` (`T=44, H=5, K=128, V=64, beta in [0.1, 1.8]`)."""
+    if not klein_gdn.FLA_AVAILABLE:
+        raise RuntimeError("fla.ops.gated_delta_rule requis pour T7_klein_gdn_fp sur CUDA")
+    prev_tf32 = bool(torch.backends.cuda.matmul.allow_tf32)
+    torch.backends.cuda.matmul.allow_tf32 = False
+    try:
+        torch.manual_seed(2029)
+        bsz, t_len, n_h, d_k, d_v = 2, 44, 5, 128, 64
+        q0 = F.normalize(torch.randn((bsz, t_len, n_h, d_k), device=dev), p=2.0, dim=-1)
+        k0 = F.normalize(torch.randn((bsz, t_len, n_h, d_k), device=dev), p=2.0, dim=-1)
+        v0 = torch.randn((bsz, t_len, n_h, d_v), device=dev) * 0.5
+        b0 = 0.1 + 1.7 * torch.rand((bsz, t_len, n_h), device=dev)
+        g0 = -0.001 - 0.999 * torch.rand((bsz, t_len, n_h), device=dev)
+        qr, kr, vr, br, gr = (x.detach().clone().requires_grad_(True) for x in (q0, k0, v0, b0, g0))
+        qf, kf, vf, bf, gf = (x.detach().clone().requires_grad_(True) for x in (q0, k0, v0, b0, g0))
+        y_ref, sf_ref = klein_gdn.klein_gdn_sequential_ref(qr, kr, vr, br, gr, None)
+        y_tst, sf_tst = klein_gdn.klein_gdn_scan(
+            qf, kf, vf, bf, gf, None, chunk_size=64, use_fla=True
+        )
+        assert sf_ref is not None and sf_tst is not None
+        fwd_y = float((y_ref - y_tst).abs().max().item())
+        fwd_s = float((sf_ref - sf_tst).abs().max().item())
+        dy = torch.randn_like(y_ref)
+        ds = torch.randn_like(sf_ref) * 0.1
+        torch.autograd.backward((y_ref * dy).sum() + (sf_ref * ds).sum())
+        torch.autograd.backward((y_tst * dy).sum() + (sf_tst * ds).sum())
+        bwd_rel = {
+            name: float((xr.grad - xt.grad).norm().item() / xr.grad.norm().clamp_min(1e-6).item())
+            for name, xr, xt in zip(
+                ("dq", "dk", "dv", "dbeta", "dg"),
+                (qr, kr, vr, br, gr),
+                (qf, kf, vf, bf, gf),
+                strict=True,
+            )
+            if xr.grad is not None and xt.grad is not None
+        }
+        if fwd_y >= 2e-2 or fwd_s >= 2e-2 or max(bwd_rel.values()) >= 5e-2:
+            raise RuntimeError(
+                f"Échec parité fla CLRS (T=44,H=5) : fwd_y={fwd_y:.3e}, fwd_s={fwd_s:.3e}, bwd={bwd_rel}"
+            )
+        return {"fwd_y_abs": round(fwd_y, 6), "fwd_s_abs": round(fwd_s, 6), "bwd_rel_l2": bwd_rel}
+    finally:
+        torch.backends.cuda.matmul.allow_tf32 = prev_tf32
+
+
 def _preflight(
     dev: torch.device,
-    scale: Literal["cpu", "gpu"],
+    scale: Literal["cpu", "gpu", "smoke"],
     triton: bool,
     bsz: int,
     arms: list[ArmName],
@@ -353,6 +460,9 @@ def _preflight(
     triton_parity: dict[str, float] | None = None
     if has_bw and use_cuda and bw_vmf_crp.TRITON_AVAILABLE:
         triton_parity = _check_triton_parity_cuda(dev, scale)
+    klein_fla_parity: dict[str, object] | None = None
+    if "T7_klein_gdn_fp" in arms and dev.type == "cuda" and triton:
+        klein_fla_parity = _check_klein_gdn_fla_parity_clrs_cuda(dev)
 
     b = clrs.sample_batch(
         TASK, clrs.N_NODES, 3, min(bsz, 32 if dev.type == "cuda" else 4), random.Random(999)
@@ -393,6 +503,7 @@ def _preflight(
         "wy_backend": wy_backend,
         "bw_backend": bw_backend,
         "triton_parity": triton_parity,
+        "klein_fla_parity": klein_fla_parity,
         "device": str(dev),
         "params": params,
         "ms_per_step_k7": ms_step,
@@ -400,6 +511,31 @@ def _preflight(
     }
     print(f"[preflight] {info}", flush=True)
     return info
+
+
+def _build_clrs_optimizer(
+    arm: ArmName, m: nn.Module, lr: float, dev: torch.device
+) -> torch.optim.AdamW:
+    """Construit AdamW en excluant `p_rkhs` et `w_gates.weight` du `weight_decay` sur `T7_klein_gdn_fp`."""
+    if arm != "T7_klein_gdn_fp":
+        return exp_harness.build_adamw_groups(m, lr=lr, weight_decay=0.01, fused=dev.type == "cuda")
+    no_decay_suffixes = (".p_rkhs", ".w_gates.weight")
+    decay = [
+        p
+        for n, p in m.named_parameters()
+        if p.requires_grad and p.ndim >= 2 and not n.endswith(no_decay_suffixes)
+    ]
+    no_decay = [
+        p
+        for n, p in m.named_parameters()
+        if p.requires_grad and (p.ndim < 2 or n.endswith(no_decay_suffixes))
+    ]
+    groups: list[dict[str, object]] = []
+    if decay:
+        groups.append({"params": decay, "weight_decay": 0.01})
+    if no_decay:
+        groups.append({"params": no_decay, "weight_decay": 0.0})
+    return torch.optim.AdamW(groups, lr=lr, fused=dev.type == "cuda")
 
 
 def _train_eval_one(
@@ -411,7 +547,7 @@ def _train_eval_one(
     cal_batch: clrs.Batch,
 ) -> dict[str, object]:
     m = build_arm(arm, seed, args.scale, args.use_triton).to(dev)
-    opt = exp_harness.build_adamw_groups(m, lr=args.lr, weight_decay=0.01, fused=dev.type == "cuda")
+    opt = _build_clrs_optimizer(arm, m, args.lr, dev)
     rng, amp, t0, last_loss = random.Random(seed + 17), dev.type == "cuda", time.perf_counter(), 0.0  # fmt: skip
     m.train()
     for step in range(args.steps):
@@ -575,7 +711,7 @@ def _train_eval_one(
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--device", default="auto")
-    p.add_argument("--scale", choices=("cpu", "gpu"), default="gpu")
+    p.add_argument("--scale", choices=("cpu", "gpu", "smoke"), default="gpu")
     p.add_argument("--steps", type=int, default=4000)
     p.add_argument("--batch-size", type=int, default=32)
     p.add_argument("--lr", type=float, default=1.5e-3)

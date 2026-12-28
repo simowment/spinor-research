@@ -37,14 +37,17 @@ def _nilp_assign_autograd_ref(
 ) -> Tensor:
     b_len, m_slots = int(p_loc.shape[1]), int(c_det.shape[1])
     sidx = _slot_idx_argsort_ref(c_det, p_birth.detach() * g_eff.detach())
-    w_dir = p_mem + p_birth.unsqueeze(-1) * F.one_hot(sidx, num_classes=m_slots).float()
-    x_sol, a_pow = w_dir.to(mm), torch.tril(p_loc, diagonal=-1).to(mm)
+    w_dir = p_mem.to(mm) + p_birth.to(mm).unsqueeze(-1) * F.one_hot(sidx, num_classes=m_slots).to(
+        mm
+    )
+    x_sol, a_pow = w_dir, torch.tril(p_loc, diagonal=-1).to(mm)
     n_steps = (b_len - 1).bit_length()
     for step_s in range(n_steps):
         x_sol = x_sol + torch.bmm(a_pow, x_sol)
         if step_s < n_steps - 1:
             a_pow = torch.bmm(a_pow, a_pow)
-    w = x_sol.float().clamp_min(0.0)
+    out_dt = torch.float64 if mm == torch.float64 else torch.float32
+    w = x_sol.to(out_dt).clamp_min(0.0)
     return w / w.sum(dim=-1, keepdim=True).clamp_min(1e-6)
 
 
@@ -231,3 +234,64 @@ def test_06_b2_backend_and_triton_jit_no_module_globals() -> None:
         }
         leaked = used_names & forbidden_globals
         assert not leaked, f"Constantes globales interdites dans {fn.name}: {leaked}"
+
+
+def test_07_b1_gradcheck() -> None:
+    """Gate N0 #1 : `gradcheck` FP64 sur `(p_mem, p_loc, p_birth)` avec `B1` 5-sorties."""
+    gen = torch.Generator().manual_seed(42)
+    bh, b_len, m_slots = 1, 8, 8
+    tril = torch.ones((b_len, b_len), dtype=torch.bool).tril(diagonal=-1)
+    ge = torch.linspace(0.2, 1.0, b_len, dtype=torch.float64).unsqueeze(0).expand(bh, b_len)
+    cd = torch.linspace(0.1, 1.5, m_slots, dtype=torch.float64).unsqueeze(0).expand(bh, m_slots)
+    g_wa = torch.randn((bh, b_len, m_slots), generator=gen, dtype=torch.float64)
+
+    def _run_case(
+        pm_in: Tensor, pl_in: Tensor, pb_in: Tensor, *, check_pm: bool, eps: float = 1e-7
+    ) -> None:
+        def _loss_fn(pm: Tensor, pl: Tensor, pb: Tensor) -> Tensor:
+            w_a = _nilp_assign_autograd_ref(pm, pl, pb, ge, cd, torch.float64)
+            return (w_a * g_wa).sum()
+
+        pm_t = pm_in.detach().clone().requires_grad_(check_pm)
+        pl_t = pl_in.detach().clone().requires_grad_(True)
+        pb_t = pb_in.detach().clone().requires_grad_(True)
+        if check_pm:
+            assert torch.autograd.gradcheck(
+                _loss_fn, (pm_t, pl_t, pb_t), eps=eps, atol=1e-5, rtol=1e-4
+            )
+        else:
+            assert torch.autograd.gradcheck(
+                lambda pl, pb: _loss_fn(pm_t, pl, pb),
+                (pl_t, pb_t),
+                eps=eps,
+                atol=1e-5,
+                rtol=1e-4,
+            )
+
+        pm_f = pm_in.float().detach().clone().requires_grad_(True)
+        pl_f = pl_in.float().detach().clone().requires_grad_(True)
+        pb_f = pb_in.float().detach().clone().requires_grad_(True)
+        w_a, m_inv, x_sol, inv_s, sidx = bw_vmf_nilp_assign_fwd(
+            pm_f, pl_f, pb_f, ge.float(), cd.float(), use_triton=False
+        )
+        g_ana = bw_vmf_nilp_assign_bwd(
+            g_wa.float(), w_a, m_inv, x_sol, inv_s, sidx, use_triton=False
+        )
+        loss_64 = _loss_fn(pm_f.double(), pl_f.double(), pb_f.double())
+        g_auto = torch.autograd.grad(loss_64, (pm_f, pl_f, pb_f))
+        for name, ga, ge_t in zip(("g_pm", "g_pl", "g_pb"), g_ana, g_auto, strict=True):
+            abs_err = float((ga - ge_t.float()).abs().max().item())
+            denom = float(ge_t.float().abs().max().clamp_min(1.0).item())
+            assert abs_err / denom < 1e-4, f"{name}: abs={abs_err:.3e}, rel={abs_err / denom:.3e}"
+
+    probs = torch.softmax(
+        torch.randn((bh, b_len, m_slots + b_len + 1), generator=gen, dtype=torch.float64) * 0.5, -1
+    )
+    pm1 = probs[..., :m_slots]
+    pl1 = torch.where(tril, probs[..., m_slots : m_slots + b_len], 0.0)
+    pb1 = torch.linspace(0.30, 0.10, b_len, dtype=torch.float64).unsqueeze(0)
+    _run_case(pm1, pl1, pb1, check_pm=True)
+    _run_case(torch.zeros_like(pm1), pl1, pb1, check_pm=False)
+    pb_tiny = torch.linspace(8.0e-8, 1.0e-8, b_len, dtype=torch.float64).unsqueeze(0)
+    pl_tiny = torch.where(tril, torch.full((bh, b_len, b_len), 0.1, dtype=torch.float64), 0.0)
+    _run_case(torch.zeros_like(pm1), pl_tiny, pb_tiny, check_pm=False, eps=1e-10)

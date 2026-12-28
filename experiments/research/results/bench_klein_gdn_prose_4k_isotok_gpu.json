@@ -1,0 +1,261 @@
+{
+  "experiment_id": "BW_VMF_CRP_VS_GPT_UNIFIED_PROSE_4K_N2_GPU",
+  "meta": {
+    "gpu_name": "NVIDIA A100-SXM4-40GB",
+    "vram_total_gb": 39.49,
+    "torch_version": "2.14.1+cu130",
+    "triton_available": true,
+    "fla_available": true,
+    "bw_triton_available": true,
+    "bw_cuda_ext_available": true,
+    "bw_cuda_ext_loaded": false,
+    "bw_cuda_ext_error": null,
+    "chunked_triton_parity": null,
+    "chunk_parallel_parity": null,
+    "klein_gdn_parity": {
+      "fla_available": true,
+      "fwd_y_max_abs": 0.003867,
+      "fwd_s_max_abs": 0.005588,
+      "bwd_rel_l2": {
+        "dq": 0.004498,
+        "dk": 0.004536,
+        "dv": 0.004095,
+        "dbeta": 0.004106,
+        "dg": 0.004517,
+        "ds0": 0.002396
+      },
+      "clrs_t44_h5_fwd_y_abs": 0.003887,
+      "clrs_t44_h5_fwd_s_abs": 0.002549,
+      "clrs_t44_h5_bwd_rel_l2": {
+        "dq": 0.004508,
+        "dk": 0.004533,
+        "dv": 0.004094,
+        "dbeta": 0.004224,
+        "dg": 0.005129
+      },
+      "step_decode_max_abs": 3.1386036425828934e-05,
+      "state_comov_max_abs": 0.0017496682703495026,
+      "mbs_bench": 8,
+      "seq_len_bench": 4096,
+      "layer_fwd_ms": 7.35,
+      "layer_bwd_ms": 19.23,
+      "peak_vram_gb": 1.84,
+      "est_8l_kt_s": 154.1
+    },
+    "smoke_cpu": false,
+    "seed": 0,
+    "seq_len": 4096,
+    "chunk_size": 64,
+    "prec_update_every": 1,
+    "max_tokens": 93650944,
+    "eff_tokens_per_step": 65536,
+    "micro_batch_size": 16,
+    "wall_s": 1200.0,
+    "vocab_size": 8192,
+    "rare_vocab": 1638,
+    "train_tokens": 24414322,
+    "val_tokens": 144217,
+    "diabla_pairs": 801,
+    "total_elapsed_s": 1115.14
+  },
+  "arms": {
+    "G1_klein_gdn_8l": {
+      "arm": "G1_klein_gdn_8l",
+      "n_params": 35619152,
+      "steps": 1429,
+      "tokens_seen": 93650944,
+      "tok_per_s": 268338.3,
+      "actual_train_s": 349.003,
+      "compile_s": 84.69,
+      "peak_vram_mb": 13132.5,
+      "extra_dynamo_graphs": 0,
+      "last_loss": 3.0704,
+      "bw_diag": {
+        "tau_mean": 0.8106,
+        "g_omega_mean": 0.2137,
+        "mean_alpha": 0.8744,
+        "mean_beta": 0.4953,
+        "mean_go": 0.3403
+      },
+      "curve": [
+        {
+          "t_s": 87.562,
+          "step": 358,
+          "tokens": 23461888,
+          "bpc": 1.4477,
+          "drift": 1.2e-07
+        },
+        {
+          "t_s": 174.716,
+          "step": 715,
+          "tokens": 46858240,
+          "bpc": 1.3589,
+          "drift": 1.8e-07
+        },
+        {
+          "t_s": 261.861,
+          "step": 1072,
+          "tokens": 70254592,
+          "bpc": 1.316,
+          "drift": 1.8e-07
+        },
+        {
+          "t_s": 349.003,
+          "step": 1429,
+          "tokens": 93650944,
+          "bpc": 1.2516,
+          "drift": 1.8e-07
+        }
+      ],
+      "fineweb_4k": {
+        "n_windows": 16,
+        "val_bpc_raw": 1.22,
+        "bpc_early": 1.4652,
+        "bpc_late": 1.2138,
+        "delta_long": 0.2514,
+        "repeat_rare": {
+          "first_rare_bpc": 1.4205,
+          "repeat_rare_bpc": 1.5233,
+          "freq_bpc": 1.212,
+          "repeat_gain_bpc": -0.1028,
+          "n_first_rare": 1094,
+          "n_repeat_rare": 522
+        },
+        "e2_ep_latent": {
+          "val_bpc": 1.2035,
+          "gain_bpc": 0.0165,
+          "mean_lam": 0.0192,
+          "max_kraft_err": 4.8e-07
+        },
+        "example_good": {
+          "bpc": 0.9871,
+          "prompt": "ent productif et budgétaire de la France, avec trois grands principes d’action.\nLe premier, c’est le retour progressif à",
+          "expected": " l’équilibre des comptes publics. Non pas pour je ne",
+          "predicted": " la’équilibre budg finances..\n seulement dans les le"
+        },
+        "example_bad": {
+          "bpc": 1.4497,
+          "prompt": " ciné, le people et la sexo. Découvrez des astuces beauté et maquillage, des conseils, des news exclusives sur vos stars",
+          "expected": " préférés. Les dernières infos mode à ne pas ra",
+          "predicted": ",érés,\n vidéos tendancesos sur et suivre pas manquer"
+        },
+        "max_sphere_norm_drift": 1.8e-07,
+        "nll_by_chunk_pos": {
+          "pos0": 3.1491,
+          "pos1_3": 3.2508,
+          "pos4_15": 3.2784,
+          "pos16_63": 3.2672
+        }
+      },
+      "diabla_p2": {
+        "n_pairs": 120,
+        "noisy_bpc": 1.5326,
+        "norm_bpc": 1.4505,
+        "example_good": {
+          "bpc": 0.7274,
+          "noisy": "Je vous remercie pour votre temps",
+          "norm": "Je vous remercie pour votre temps.",
+          "pred_top1": " ne demandecie. votre soutien"
+        },
+        "example_bad": {
+          "bpc": 8.6549,
+          "noisy": "Ok",
+          "norm": "Ok.",
+          "pred_top1": "p"
+        }
+      },
+      "needle_4k": {
+        "k_eval": 1,
+        "dt": 1.0,
+        "n_windows": 16,
+        "delta_bits_first_tok_q1": 0.0269,
+        "delta_bits_first_tok_q2": 0.019,
+        "em_q1": 0.0,
+        "em_q2": 0.0,
+        "delta_bits_sum_tf_q1": 0.0937,
+        "delta_bits_sum_tf_q2": 0.0837,
+        "example_good": {
+          "prompt": "Code secret : fontaine = 5734 ... Réponse :",
+          "expected": "5734",
+          "predicted_q1": "\n57",
+          "predicted_q2": "\n57",
+          "delta_bits_first_tok_q1": 0.2187,
+          "delta_bits_first_tok_q2": 0.1679,
+          "em_q1": false,
+          "em_q2": false
+        },
+        "example_bad": {
+          "prompt": "Code secret : marmotte = 8302 ... Réponse :",
+          "expected": "8302",
+          "predicted_q1": "\n00 euros",
+          "predicted_q2": "\n5 euros",
+          "delta_bits_first_tok_q1": -0.076,
+          "delta_bits_first_tok_q2": 0.0271,
+          "em_q1": false,
+          "em_q2": false
+        }
+      },
+      "w8a8": {
+        "n_windows": 8,
+        "n_quant_layers": 64,
+        "bpb_base": 1.2516,
+        "w8a8_delta_bpb": 0.001,
+        "w8a8_ptok_delta_bpb": 0.0003,
+        "min_sqnr_per_tensor_db": 23.445,
+        "mean_sqnr_per_tensor_db": 37.477,
+        "weights_restored_ok": true
+      },
+      "inference_probe": {
+        "T4096": {
+          "ctx_len": 4096,
+          "mode": "o1_klein_gdn_state",
+          "state_mb": 2.0,
+          "ms_per_tok": 28.169,
+          "peak_vram_mb": 511.6
+        },
+        "T8192": {
+          "ctx_len": 8192,
+          "mode": "o1_klein_gdn_state",
+          "state_mb": 2.0,
+          "ms_per_tok": 28.119,
+          "peak_vram_mb": 511.6
+        }
+      },
+      "generations": {
+        "mean_d4": 1.0,
+        "samples": {
+          "A_sky": {
+            "prompt": "Pourquoi le ciel est-il bleu en plein jour ? En physique,",
+            "output": " il est vrai que le ciel est brûlé par le ciel, et, par la suite, le ciel n'a plus de sens. Mais en plus, il est possible de pousser des sableaux lumineux dans les profondeurs du monde.\nPour parvenir à un niveau plus élevé de lumière,",
+            "d4": 1.0
+          },
+          "B_long": {
+            "prompt": "Au début du vingtième siècle, les chercheurs européens ont découvert que",
+            "output": " la plupart des scientifiques ont découvert de nombreux virus du pental Momo, et de nombreuses espèces sont apparues à l'époque.\nPour Hans Joelim, professeur de scientifique à l'Université de Nantes, l'étude montre que, pour le nombre d'ann",
+            "d4": 1.0
+          },
+          "C_geo": {
+            "prompt": "La capitale de la France est située sur les rives de la",
+            "output": " Loire, et depuis les années 1990, le centre historique de la capitale, entre la frontière avec la France et la France, a été créé en 1996, à l’initiative de la Grande-Bretagne.\nLes événements récents de la capitale\nLa ville de Paris est un",
+            "d4": 1.0
+          },
+          "D_hist": {
+            "prompt": "Pendant la Révolution française de 1789, l'Assemblée nationale a adopté",
+            "output": " une loi relative à la protection des civils.\nLe Conseil constitutionnel a jugé utile de mettre en place un système juridique de protection des personnes en situation de handicap. Il s'agit de la loi du 16 février 1911 portant ratification ",
+            "d4": 1.0
+          },
+          "E_typos": {
+            "prompt": "Pk le ciel é bleu kan il fé bo é ke le soleil brille ?",
+            "output": "\nLa mort du 2e est l'âge de mortalité :\nLa mortalité ébène est, par l'interdiction du mort, de 2 à 3 jours par jour.\nLe fait d'être mort est le premier jour où le mort est mort.\nLe meurtre est une rupture,",
+            "d4": 1.0
+          },
+          "F_ignorance": {
+            "prompt": "Selon le traité inconnu du flurblop de Martinez publié en 1842,",
+            "output": " l’Europe « se confond avec la République et les Etats-Unis ».\nLe traité de l’Europe s’inscrit dans le cadre de l’accord du 19 novembre 1914 relatif à l’implantation des nations d’Europe et des Pays-Bas.\nLes discussions se",
+            "d4": 1.0
+          }
+        }
+      }
+    }
+  }
+}

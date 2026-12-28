@@ -201,9 +201,10 @@ class BWVMFChunkConfig:
     tau_max: float | None = None
     tau_init: float | None = None
     alpha_bias: float = -6.0
+    alpha_bias_range: tuple[float, float] | None = (-8.52, -3.89)
     gate_bias: float = 2.0
     read_null_init: float = 0.0
-    birth_init: float = 2.0
+    birth_init: float = 0.0
     lam_0_init: float = 0.05
     use_x0_skip: bool = True
     tie_weights: bool = False
@@ -389,6 +390,67 @@ def _bw_vmf_read_only(
     return y_bh.reshape(bsz, n_heads, seq_len, d_h)
 
 
+def _rope_angles(g_omega: Tensor, phi_rot: Tensor, pos: Tensor) -> tuple[Tensor, Tensor]:
+    """Calcule `(cos_theta, sin_theta)` FP32 `[BH, L, n_pairs]` pour RoPE partiel intra-bloc."""
+    theta = (
+        g_omega.float().view(-1, 1, 1) * pos.float().view(1, -1, 1) * phi_rot.float().view(1, 1, -1)
+    )
+    return torch.cos(theta), torch.sin(theta)
+
+
+def _rotate_partial_fwd(u: Tensor, cos_t: Tensor, sin_t: Tensor) -> Tensor:
+    """Applique `R(theta)` sur les `2 * n_pairs` premières dims de `u` et garde le reste NoPE."""
+    n_pairs = int(cos_t.shape[-1])
+    if n_pairs == 0:
+        return u
+    d_rot = 2 * n_pairs
+    u_f = u[..., :d_rot].float()
+    u_e = u_f[..., 0::2]
+    u_o = u_f[..., 1::2]
+    r_e = u_e * cos_t - u_o * sin_t
+    r_o = u_e * sin_t + u_o * cos_t
+    u_rot_part = torch.stack((r_e, r_o), dim=-1).flatten(-2).to(u.dtype)
+    if d_rot == int(u.shape[-1]):
+        return u_rot_part
+    return torch.cat((u_rot_part, u[..., d_rot:]), dim=-1)
+
+
+def _rotate_partial_bwd(
+    g_u_rot: Tensor, u_rot: Tensor, cos_t: Tensor, sin_t: Tensor
+) -> tuple[Tensor, Tensor]:
+    """Inverse `R(-theta)` sur `g_u_rot` et retourne `(g_u_unrot, g_theta)` en FP32."""
+    n_pairs = int(cos_t.shape[-1])
+    if n_pairs == 0:
+        z_theta = torch.zeros(
+            (int(g_u_rot.shape[0]), int(g_u_rot.shape[1]), 0),
+            device=g_u_rot.device,
+            dtype=torch.float32,
+        )
+        return g_u_rot.float(), z_theta
+    d_rot = 2 * n_pairs
+    g_f = g_u_rot[..., :d_rot].float()
+    g_e = g_f[..., 0::2]
+    g_o = g_f[..., 1::2]
+    ur_f = u_rot[..., :d_rot].float()
+    ur_e = ur_f[..., 0::2]
+    ur_o = ur_f[..., 1::2]
+    g_theta = g_o * ur_e - g_e * ur_o
+    gu_e = g_e * cos_t + g_o * sin_t
+    gu_o = -g_e * sin_t + g_o * cos_t
+    g_rot_part = torch.stack((gu_e, gu_o), dim=-1).flatten(-2)
+    if d_rot == int(g_u_rot.shape[-1]):
+        return g_rot_part, g_theta
+    return torch.cat((g_rot_part, g_u_rot[..., d_rot:].float()), dim=-1), g_theta
+
+
+def _resolve_rot_params(
+    g_omega: Tensor | None, phi_rot: Tensor | None, n_heads: int, device: torch.device
+) -> tuple[Tensor, Tensor]:
+    gw = torch.zeros((n_heads,), device=device, dtype=torch.float32) if g_omega is None else g_omega
+    pr = torch.empty((0,), device=device, dtype=torch.float32) if phi_rot is None else phi_rot
+    return gw, pr
+
+
 _PreAssignCtx = tuple[
     Tensor,  # 0: uh_qkm [BH, 2B+M, d_h] mm_dtype
     Tensor,  # 1: u_inv_norm [BH, 2B+M, 1] fp32
@@ -423,10 +485,12 @@ def _bw_vmf_chunk_pre_assign(
     tau: Tensor,
     b_null: Tensor,
     b_birth: Tensor,
+    g_omega: Tensor,
+    phi_rot: Tensor,
     tril: Tensor,
     kappa: float,
 ) -> tuple[Tensor, Tensor, Tensor, Tensor, Tensor, _PreAssignCtx]:
-    """Étape 1 compilable `fullgraph=True` : `bmm #1..#4` + Éq. 2 + Éq. 1 (zéro noyau externe)."""
+    """Étape 1 compilable `fullgraph=True` : `bmm #1..#6` + RoPE partiel `s_q_loc` + Éq. 2 + Éq. 1."""
     bh, b_len, d_h = q_c.shape
     m_slots = int(k_prev.shape[1])
     mm_dtype = q_c.dtype
@@ -454,16 +518,21 @@ def _bw_vmf_chunk_pre_assign(
     uh_k = uh_qkm[:, b_len : 2 * b_len, :]
     uh_m = uh_qkm[:, 2 * b_len :, :]
 
-    # 2. bmm #2 fusionné : toutes les similarités cosinus blanchies dans [-1, 1]
-    sim_all = (
-        torch.bmm(torch.cat((uh_k, uh_q), dim=1), torch.cat((uh_m, uh_k), dim=1).transpose(1, 2))
-        .float()
-        .clamp(-1.0, 1.0)
-    )  # [BH, 2B, M + B]
-    s_k_mem = sim_all[:, :b_len, :m_slots]
-    s_k_loc = sim_all[:, :b_len, m_slots:]
-    s_q_mem = sim_all[:, b_len:, :m_slots]
-    s_q_loc = sim_all[:, b_len:, m_slots:]
+    # 2. Similarités cosinus blanchies : NoPE pur 64D sur (s_k_mem, s_k_loc, s_q_mem), RoPE partiel sur s_q_loc
+    s_kq_mem = (
+        torch.bmm(torch.cat((uh_k, uh_q), dim=1), uh_m.transpose(1, 2)).float().clamp(-1.0, 1.0)
+    )
+    s_k_mem = s_kq_mem[:, :b_len, :]
+    s_q_mem = s_kq_mem[:, b_len:, :]
+    s_k_loc = torch.bmm(uh_k, uh_k.transpose(1, 2)).float().clamp(-1.0, 1.0)
+    if int(phi_rot.shape[0]) > 0:
+        pos = torch.arange(b_len, device=q_c.device, dtype=torch.float32)
+        cos_t, sin_t = _rope_angles(g_omega, phi_rot, pos)
+        uh_q_rot = _rotate_partial_fwd(uh_q, cos_t, sin_t)
+        uh_k_rot = _rotate_partial_fwd(uh_k, cos_t, sin_t)
+    else:
+        uh_q_rot, uh_k_rot = uh_q, uh_k
+    s_q_loc = torch.bmm(uh_q_rot, uh_k_rot.transpose(1, 2)).float().clamp(-1.0, 1.0)
 
     # 3. Éq. 2 : Softmax CRP exact unifié [M slots passés || j < i locaux || b_birth]
     empty_mem = (c_det <= 0.0).unsqueeze(1)  # [BH, 1, M]
@@ -487,7 +556,7 @@ def _bw_vmf_chunk_pre_assign(
     p_loc = torch.where(tril, probs_k[..., m_slots : m_slots + b_len], 0.0)
     p_birth = probs_k[..., -1]  # [BH, B]
 
-    # bmm #3 : surprise lisse avec v_mc détaché (zéro bmm en backward !)
+    # Surprise lisse avec v_mc détaché (zéro bmm en backward !)
     v_mc = torch.cat((v_mm, v_c), dim=1)  # [BH, M + B, d_h]
     p_comb_d = torch.cat((p_mem.detach(), p_loc.detach()), dim=-1).to(mm_dtype)
     v_hat = torch.bmm(p_comb_d, v_mc.detach()).float()
@@ -511,7 +580,7 @@ def _bw_vmf_chunk_pre_assign(
         (a_all[..., :m_slots], torch.where(tril, a_all[..., m_slots : m_slots + b_len], 0.0)),
         dim=-1,
     ).to(mm_dtype)
-    # bmm #4 : lecture hybride [M + B]
+    # Lecture hybride [M + B]
     y_c = torch.bmm(a_comb, v_mc)  # [BH, B, d_h]
 
     pre_ctx: _PreAssignCtx = (
@@ -535,6 +604,7 @@ def _bw_vmf_chunk_post_assign(
     alpha_c: Tensor,
     p_birth: Tensor,
     w_assign: Tensor,
+    slot_idx: Tensor,
     k_prev: Tensor,
     v_prev: Tensor,
     sigma_prev: Tensor,
@@ -543,7 +613,7 @@ def _bw_vmf_chunk_post_assign(
     kappa: float,
     dt: float = 1.0,
 ) -> tuple[Tensor, Tensor, Tensor, Tensor, _PostAssignCtx]:
-    """Étape 3 compilable `fullgraph=True` : Éq. 3 + `bmm #5` + `sigma_new` exact sans Cholesky."""
+    """Étape 3 compilable `fullgraph=True` : Éq. 3 (éviction directe `p_birth * b_oh`) + `sigma_new` SPD."""
     bh, b_len, d_h = k_c.shape
     m_slots = int(k_prev.shape[1])
     mm_dtype = k_c.dtype
@@ -555,10 +625,11 @@ def _bw_vmf_chunk_post_assign(
     g_eff_f = g_eff.float()
     p_birth_f = p_birth.float()
     w_assign_f = w_assign.float()
+    b_oh = F.one_hot(slot_idx.to(torch.int64), num_classes=m_slots).to(torch.float32)
 
-    # 6. Éq. 3 : Mise à jour causale exacte en log-espace (éviction sur p_birth seul) + bmm #5
+    # 6. Éq. 3 : Mise à jour causale exacte en log-espace (éviction directe sur naissance b_oh)
     a_total = g_eff_f.unsqueeze(-1) * w_assign_f  # [BH, B, M]
-    raw_ae = (g_eff_f * p_birth_f).unsqueeze(-1) * w_assign_f
+    raw_ae = (g_eff_f * p_birth_f).unsqueeze(-1) * b_oh
     a_evict = raw_ae.clamp(0.0, _WRITE_CAP)  # [BH, B, M]
     decay_step = -(a_f * g_eff_f).unsqueeze(-1)
     log_stay = decay_step + torch.log1p(-a_evict)  # [BH, B, M] <= 0
@@ -620,6 +691,9 @@ def _bw_vmf_chunk_core(
     b_null: Tensor,
     b_birth: Tensor,
     kappa: float,
+    *,
+    g_omega: Tensor | None = None,
+    phi_rot: Tensor | None = None,
 ) -> tuple[Tensor, Tensor, Tensor, Tensor, Tensor]:
     """Cœur de référence pur PyTorch retournant `(y_c, k_new, v_new, c_new, g_eff)`."""
     bh, b_len, d_h = q_c.shape
@@ -645,15 +719,21 @@ def _bw_vmf_chunk_core(
     uh_k = uh_qkm[:, b_len : 2 * b_len, :]
     uh_m = uh_qkm[:, 2 * b_len :, :]
 
-    sim_all = (
-        torch.bmm(torch.cat((uh_k, uh_q), dim=1), torch.cat((uh_m, uh_k), dim=1).transpose(1, 2))
-        .float()
-        .clamp(-1.0, 1.0)
+    s_kq_mem = (
+        torch.bmm(torch.cat((uh_k, uh_q), dim=1), uh_m.transpose(1, 2)).float().clamp(-1.0, 1.0)
     )
-    s_k_mem = sim_all[:, :b_len, :m_slots]
-    s_k_loc = sim_all[:, :b_len, m_slots:]
-    s_q_mem = sim_all[:, b_len:, :m_slots]
-    s_q_loc = sim_all[:, b_len:, m_slots:]
+    s_k_mem = s_kq_mem[:, :b_len, :]
+    s_q_mem = s_kq_mem[:, b_len:, :]
+    s_k_loc = torch.bmm(uh_k, uh_k.transpose(1, 2)).float().clamp(-1.0, 1.0)
+    if phi_rot is not None and int(phi_rot.shape[0]) > 0:
+        assert g_omega is not None
+        pos = torch.arange(b_len, device=q_c.device, dtype=torch.float32)
+        cos_t, sin_t = _rope_angles(g_omega, phi_rot, pos)
+        uh_q_rot = _rotate_partial_fwd(uh_q, cos_t, sin_t)
+        uh_k_rot = _rotate_partial_fwd(uh_k, cos_t, sin_t)
+    else:
+        uh_q_rot, uh_k_rot = uh_q, uh_k
+    s_q_loc = torch.bmm(uh_q_rot, uh_k_rot.transpose(1, 2)).float().clamp(-1.0, 1.0)
 
     tril = torch.ones((b_len, b_len), device=q_c.device, dtype=torch.bool).tril(diagonal=-1)
     empty_mem = (c_det <= 0.0).unsqueeze(1)
@@ -698,9 +778,12 @@ def _bw_vmf_chunk_core(
     ).to(mm_dtype)
     y_c = torch.bmm(a_comb, v_mc)
 
-    w_assign = _bw_vmf_monotone_assign(p_mem, p_loc, p_birth, g_eff, c_det, mm_dtype)
+    w_assign, _, _, _, _, slot_idx = _bw_vmf_monotone_assign_with_m(
+        p_mem, p_loc, p_birth, g_eff, c_det, mm_dtype
+    )
+    b_oh = F.one_hot(slot_idx.to(torch.int64), num_classes=m_slots).to(torch.float32)
     a_total = g_eff.unsqueeze(-1) * w_assign
-    a_evict = ((g_eff * p_birth).unsqueeze(-1) * w_assign).clamp(0.0, _WRITE_CAP)
+    a_evict = ((g_eff * p_birth).unsqueeze(-1) * b_oh).clamp(0.0, _WRITE_CAP)
     log_stay = -(a_f * g_eff).unsqueeze(-1) + torch.log1p(-a_evict)
     l_rev_inc = log_stay.flip(1).cumsum(dim=1).flip(1)
     if b_len > 1:
@@ -733,6 +816,7 @@ def _bw_vmf_chunk_bwd_post(
     v_prev: Tensor,
     c_prev: Tensor,
     w_assign_s: Tensor,
+    slot_idx_s: Tensor,
     w_eff: Tensor,
     beta_old: Tensor,
     k_new: Tensor,
@@ -781,8 +865,10 @@ def _bw_vmf_chunk_bwd_post(
     g_v_c_post = g_vk_c[:, :, :d_h]
     g_k_c_post = g_vk_c[:, :, d_h:]
 
-    # Log-espace causale Éq. 3 : beta_old, w_eff -> a_total, a_evict, decay_step
-    raw_ae = (g_eff * p_birth_f).unsqueeze(-1) * w_assign
+    # Log-espace causale Éq. 3 : beta_old, w_eff -> a_total, a_evict (p_birth * b_oh direct)
+    s_i64 = slot_idx_s.to(torch.int64)
+    b_oh = F.one_hot(s_i64, num_classes=m_slots).to(torch.float32)
+    raw_ae = (g_eff * p_birth_f).unsqueeze(-1) * b_oh
     a_evict = raw_ae.clamp(0.0, _WRITE_CAP)
     decay_step = -(a_f * g_eff).unsqueeze(-1)
     log_stay = decay_step + torch.log1p(-a_evict)
@@ -802,11 +888,10 @@ def _bw_vmf_chunk_bwd_post(
     g_a_evict = -g_log_stay / (1.0 - a_evict)
     mask_ae = (raw_ae >= 0.0) & (raw_ae <= _WRITE_CAP)
     g_raw_ae = torch.where(mask_ae, g_a_evict, 0.0)
-    g_w_assign = g_a_total * g_eff.unsqueeze(-1) + g_raw_ae * (g_eff * p_birth_f).unsqueeze(-1)
-    g_g_eff_post = (g_a_total * w_assign).sum(dim=-1) + (g_raw_ae * w_assign).sum(
-        dim=-1
-    ) * p_birth_f
-    g_p_birth_post = (g_raw_ae * w_assign).sum(dim=-1) * g_eff
+    g_w_assign = g_a_total * g_eff.unsqueeze(-1)
+    g_ae_slot = g_raw_ae.gather(-1, s_i64.unsqueeze(-1)).squeeze(-1)
+    g_g_eff_post = (g_a_total * w_assign).sum(dim=-1) + g_ae_slot * p_birth_f
+    g_p_birth_post = g_ae_slot * g_eff
     return (
         g_w_assign,
         g_g_eff_post,
@@ -842,6 +927,8 @@ def _bw_vmf_chunk_bwd_pre(
     tau: Tensor,
     b_null: Tensor,
     b_birth: Tensor,
+    g_omega: Tensor,
+    phi_rot: Tensor,
     uh_qkm: Tensor,
     u_inv_norm: Tensor,
     u_norm_ok: Tensor,
@@ -852,10 +939,10 @@ def _bw_vmf_chunk_bwd_pre(
     g_eff: Tensor,
     tril: Tensor,
     kappa: float,
-) -> tuple[Tensor, Tensor, Tensor, Tensor, Tensor, Tensor, Tensor, Tensor, Tensor, Tensor]:
-    """Étape 3 backward compilable `fullgraph=True` (6 `bmm`, 0 `autograd.grad`, 0 noyau externe).
+) -> tuple[Tensor, Tensor, Tensor, Tensor, Tensor, Tensor, Tensor, Tensor, Tensor, Tensor, Tensor]:
+    """Étape 3 backward compilable `fullgraph=True` (11 `bmm`, 0 `autograd.grad`, 0 noyau externe).
 
-    Retourne `(dq_c, dk_c, dv_c, dg_c, da_c, dtau, db_null, db_birth, dk_prev, dv_prev)`.
+    Retourne `(dq_c, dk_c, dv_c, dg_c, da_c, dtau, db_null, db_birth, dg_omega, dk_prev, dv_prev)`.
     """
     bh, b_len, d_h = q_c.shape
     m_slots = int(k_prev.shape[1])
@@ -877,25 +964,42 @@ def _bw_vmf_chunk_bwd_pre(
     uh_q = uh_qkm_mm[:, :b_len, :]
     uh_k = uh_qkm_mm[:, b_len : 2 * b_len, :]
     uh_m = uh_qkm_mm[:, 2 * b_len :, :]
-    uh_kq = torch.cat((uh_k, uh_q), dim=1)
-    uh_mk = torch.cat((uh_m, uh_k), dim=1)
-    sim_all_raw = torch.bmm(uh_kq, uh_mk.transpose(1, 2)).float()  # bmm #1 (recompute)
-    sim_all_ok = (sim_all_raw >= -1.0) & (sim_all_raw <= 1.0)
-    sim_all = sim_all_raw.clamp(-1.0, 1.0)
-    s_k_mem = sim_all[:, :b_len, :m_slots]
-    s_k_loc = sim_all[:, :b_len, m_slots:]
-    s_q_mem = sim_all[:, b_len:, :m_slots]
-    s_q_loc = sim_all[:, b_len:, m_slots:]
+    uh_kq_nope = torch.cat((uh_k, uh_q), dim=1)
 
-    # 1. Lecture y_c = a_comb @ v_mc (bmm #2 et bmm #3)
+    s_kq_mem_raw = torch.bmm(uh_kq_nope, uh_m.transpose(1, 2)).float()  # bmm #1
+    s_kq_mem_ok = (s_kq_mem_raw >= -1.0) & (s_kq_mem_raw <= 1.0)
+    s_kq_mem = s_kq_mem_raw.clamp(-1.0, 1.0)
+    s_k_mem = s_kq_mem[:, :b_len, :]
+    s_q_mem = s_kq_mem[:, b_len:, :]
+
+    s_k_loc_raw = torch.bmm(uh_k, uh_k.transpose(1, 2)).float()  # bmm #2
+    s_k_loc_ok = (s_k_loc_raw >= -1.0) & (s_k_loc_raw <= 1.0)
+    s_k_loc = s_k_loc_raw.clamp(-1.0, 1.0)
+
+    has_rot = int(phi_rot.shape[0]) > 0
+    if has_rot:
+        pos = torch.arange(b_len, device=q_c.device, dtype=torch.float32)
+        cos_t, sin_t = _rope_angles(g_omega, phi_rot, pos)
+        uh_q_rot = _rotate_partial_fwd(uh_q, cos_t, sin_t)
+        uh_k_rot = _rotate_partial_fwd(uh_k, cos_t, sin_t)
+    else:
+        pos = torch.empty((0,), device=q_c.device, dtype=torch.float32)
+        cos_t = torch.empty((bh, b_len, 0), device=q_c.device, dtype=torch.float32)
+        sin_t = cos_t
+        uh_q_rot, uh_k_rot = uh_q, uh_k
+    s_q_loc_raw = torch.bmm(uh_q_rot, uh_k_rot.transpose(1, 2)).float()  # bmm #3
+    s_q_loc_ok = (s_q_loc_raw >= -1.0) & (s_q_loc_raw <= 1.0)
+    s_q_loc = s_q_loc_raw.clamp(-1.0, 1.0)
+
+    # 1. Lecture y_c = a_comb @ v_mc (bmm #4 et bmm #5)
     a_comb_mm = torch.cat(
         (a_all[..., :m_slots], torch.where(tril, a_all[..., m_slots : m_slots + b_len], 0.0)),
         dim=-1,
     ).to(mm_dtype)
     v_mc_mm = torch.cat((v_f.to(mm_dtype), v_c), dim=1)
     dy_mm = dy_c.to(mm_dtype)
-    g_a_comb = torch.bmm(dy_mm, v_mc_mm.transpose(1, 2)).float()  # bmm #2
-    g_v_mc = torch.bmm(a_comb_mm.transpose(1, 2), dy_mm).float()  # bmm #3
+    g_a_comb = torch.bmm(dy_mm, v_mc_mm.transpose(1, 2)).float()  # bmm #4
+    g_v_mc = torch.bmm(a_comb_mm.transpose(1, 2), dy_mm).float()  # bmm #5
     g_v_prev = g_v_prev_post + g_v_mc[:, :m_slots, :]
     g_v_c = g_v_c_post + g_v_mc[:, m_slots:, :]
 
@@ -960,27 +1064,40 @@ def _bw_vmf_chunk_bwd_pre(
     )
     g_b_birth = g_l_birth.sum(dim=1)
 
-    # 5. Similarités cosinus blanchies sim_all (bmm #4 et bmm #5, réutilise uh_kq / uh_mk)
-    g_sim_raw = torch.cat(
-        (
-            torch.cat((g_s_k_mem, g_s_k_loc), dim=-1),
-            torch.cat((g_s_q_mem, g_s_q_loc), dim=-1),
-        ),
-        dim=1,
+    # 5. Similarités cosinus blanchies + RoPE inverse sur s_q_loc (bmm #6..#10)
+    g_s_kq_mem = torch.where(s_kq_mem_ok, torch.cat((g_s_k_mem, g_s_q_mem), dim=1), 0.0).to(
+        mm_dtype
     )
-    g_sim_mm = torch.where(sim_all_ok, g_sim_raw, 0.0).to(mm_dtype)
-    g_uh_kq = torch.bmm(g_sim_mm, uh_mk).float()  # bmm #4
-    g_uh_mk = torch.bmm(g_sim_mm.transpose(1, 2), uh_kq).float()  # bmm #5
-    g_uh_q = g_uh_kq[:, b_len:, :]
-    g_uh_k = g_uh_kq[:, :b_len, :] + g_uh_mk[:, m_slots:, :]
-    g_uh_m = g_uh_mk[:, :m_slots, :]
+    g_uh_kq_mem = torch.bmm(g_s_kq_mem, uh_m).float()  # bmm #6
+    g_uh_m = torch.bmm(g_s_kq_mem.transpose(1, 2), uh_kq_nope).float()  # bmm #7
+
+    g_s_k_loc_mm = torch.where(s_k_loc_ok, g_s_k_loc, 0.0).to(mm_dtype)
+    g_uh_k_loc = torch.bmm(g_s_k_loc_mm + g_s_k_loc_mm.transpose(1, 2), uh_k).float()  # bmm #8
+
+    g_s_q_loc_mm = torch.where(s_q_loc_ok, g_s_q_loc, 0.0).to(mm_dtype)
+    g_uq_r_full = torch.bmm(g_s_q_loc_mm, uh_k_rot).float()  # bmm #9
+    g_uk_r_full = torch.bmm(g_s_q_loc_mm.transpose(1, 2), uh_q_rot).float()  # bmm #10
+    if has_rot:
+        g_uh_q_rot, g_theta_q = _rotate_partial_bwd(g_uq_r_full, uh_q_rot, cos_t, sin_t)
+        g_uh_k_rot, g_theta_k = _rotate_partial_bwd(g_uk_r_full, uh_k_rot, cos_t, sin_t)
+        g_theta = g_theta_q + g_theta_k
+        dg_omega = (g_theta * (pos.float().view(1, b_len, 1) * phi_rot.float().view(1, 1, -1))).sum(
+            dim=(1, 2)
+        )
+    else:
+        g_uh_q_rot = g_uq_r_full
+        g_uh_k_rot = g_uk_r_full
+        dg_omega = torch.zeros((bh,), device=q_c.device, dtype=torch.float32)
+
+    g_uh_q = g_uh_kq_mem[:, b_len:, :] + g_uh_q_rot
+    g_uh_k = g_uh_kq_mem[:, :b_len, :] + g_uh_k_loc + g_uh_k_rot
     g_uh_qkm = torch.cat((g_uh_q, g_uh_k, g_uh_m), dim=1)
 
-    # 6. Normalisation + projection blanchie u_qkm = x_qkm @ W_T (bmm #6, W_T détaché)
+    # 6. Normalisation + projection blanchie u_qkm = x_qkm @ W_T (bmm #11, W_T détaché)
     uh_f = uh_qkm.float()
     proj = (g_uh_qkm * uh_f).sum(dim=-1, keepdim=True) * uh_f
     g_u_qkm = (g_uh_qkm - torch.where(u_norm_ok, proj, 0.0)) * u_inv_norm
-    g_x_qkm = torch.bmm(g_u_qkm.to(mm_dtype), wt_mm.transpose(1, 2)).float()  # bmm #6
+    g_x_qkm = torch.bmm(g_u_qkm.to(mm_dtype), wt_mm.transpose(1, 2)).float()  # bmm #11
     g_q_c = g_x_qkm[:, :b_len, :].to(q_c.dtype)
     g_k_c = (g_k_c_post + g_x_qkm[:, b_len : 2 * b_len, :]).to(k_c.dtype)
     g_k_prev = g_k_prev_post + g_x_qkm[:, 2 * b_len :, :]
@@ -993,6 +1110,7 @@ def _bw_vmf_chunk_bwd_pre(
         g_tau,
         g_b_null,
         g_b_birth,
+        dg_omega,
         g_k_prev,
         g_v_prev,
     )
@@ -1018,10 +1136,26 @@ def _bw_vmf_chunk_step_impl(
     eye: Tensor | None = None,
     eye_b: Tensor | None = None,
     update_whitener: bool = True,
+    g_omega: Tensor | None = None,
+    phi_rot: Tensor | None = None,
 ) -> tuple[Tensor, Tensor, Tensor, Tensor, Tensor, Tensor]:
     """Un bloc complet `Chunk-Parallel BW-vMF-CRP` (`core` + mise à jour SPD `Sigma, W_T`)."""
     y_c, k_new, v_new, c_new, g_eff = _bw_vmf_chunk_core(
-        q_c, k_c, v_c, g_c, alpha_c, k_prev, v_prev, w_t_prev, c_prev, tau, b_null, b_birth, kappa
+        q_c,
+        k_c,
+        v_c,
+        g_c,
+        alpha_c,
+        k_prev,
+        v_prev,
+        w_t_prev,
+        c_prev,
+        tau,
+        b_null,
+        b_birth,
+        kappa,
+        g_omega=g_omega,
+        phi_rot=phi_rot,
     )
     sigma_new, wt_new = _bw_vmf_update_sigma_whitener(
         sigma_prev,
@@ -1038,10 +1172,10 @@ def _bw_vmf_chunk_step_impl(
     return y_c, k_new, v_new, sigma_new, wt_new, c_new
 
 
-_COMPILED_CHUNK_CORE_CACHE: dict[tuple[str, torch.dtype], object] = {}
+_COMPILED_CHUNK_CORE_CACHE: dict[tuple[str, torch.dtype, int], object] = {}
 
 
-_GraphKey = tuple[int, int, int, int, int, int, torch.dtype]
+_GraphKey = tuple[int, int, int, int, int, int, int, torch.dtype]
 
 
 class _GraphLease:
@@ -1051,7 +1185,7 @@ class _GraphLease:
 
 
 class _ChunkScanGraphRunner:
-    """Runner `torch.cuda.CUDAGraph` full-chunks par couche et signature `(bh,n_full,cs,m,d_h,pe,dt)`.
+    """Runner `torch.cuda.CUDAGraph` full-chunks par couche et signature `(bh,n_full,cs,m,d_h,pe,nr,dt)`.
 
     Partage un `graph_pool_handle` unique entre `fwd_graph` et `bwd_graph` pour épingler les
     tenseurs sauvegardés directement sans aucune copie `.copy_()` intermédiaire.
@@ -1060,7 +1194,7 @@ class _ChunkScanGraphRunner:
     def __init__(
         self, key: _GraphKey, device: torch.device, mm_dtype: torch.dtype, kappa: float
     ) -> None:
-        bh, n_full, cs, m_slots, d_h, p_every, _ = key
+        bh, n_full, cs, m_slots, d_h, p_every, n_rot_pairs, _ = key
         self.key = key
         self.bh = bh
         self.n_full = n_full
@@ -1068,6 +1202,7 @@ class _ChunkScanGraphRunner:
         self.m_slots = m_slots
         self.d_h = d_h
         self.pe = p_every
+        self.n_rot_pairs = n_rot_pairs
         self.kappa = float(kappa)
         self.mm_dtype = mm_dtype
         self.pool = torch.cuda.graph_pool_handle()
@@ -1084,6 +1219,8 @@ class _ChunkScanGraphRunner:
         self.tau_bh = torch.empty((bh,), device=device, dtype=torch.float32)
         self.bn_bh = torch.empty_like(self.tau_bh)
         self.bb_bh = torch.empty_like(self.tau_bh)
+        self.g_omega_bh = torch.empty_like(self.tau_bh)
+        self.phi_rot = torch.empty((n_rot_pairs,), device=device, dtype=torch.float32)
         self.k0 = torch.empty((bh, m_slots, d_h), device=device, dtype=torch.float32)
         self.v0 = torch.empty_like(self.k0)
         self.s0 = torch.empty((bh, d_h, d_h), device=device, dtype=torch.float32)
@@ -1125,6 +1262,7 @@ class _ChunkScanGraphRunner:
         self.dtau_out: Tensor = self.tau_bh
         self.dbn_out: Tensor = self.bn_bh
         self.dbb_out: Tensor = self.bb_bh
+        self.dg_omega_out: Tensor = self.g_omega_bh
         self.dk0_out: Tensor = self.k0
         self.dv0_out: Tensor = self.v0
 
@@ -1152,6 +1290,16 @@ class _ChunkScanGraphRunner:
             self.tau_bh.fill_(8.0)
             self.bn_bh.fill_(0.0)
             self.bb_bh.fill_(0.0)
+            self.g_omega_bh.fill_(0.5)
+            if n_rot_pairs > 0:
+                self.phi_rot.copy_(
+                    10000.0
+                    ** (
+                        -2.0
+                        * torch.arange(n_rot_pairs, device=device, dtype=torch.float32)
+                        / float(2 * n_rot_pairs)
+                    )
+                )
             self.k0.copy_(
                 F.normalize(
                     torch.randn((bh, m_slots, d_h), device=device, dtype=torch.float32),
@@ -1216,6 +1364,8 @@ class _ChunkScanGraphRunner:
                     self.tau_bh,
                     self.bn_bh,
                     self.bb_bh,
+                    self.g_omega_bh,
+                    self.phi_rot,
                     self.tril,
                     self.kappa,
                 )
@@ -1229,6 +1379,7 @@ class _ChunkScanGraphRunner:
                     self.a_full[0],
                     pre_c[8],
                     wa,
+                    si,
                     self.k0,
                     self.v0,
                     self.s0,
@@ -1249,6 +1400,7 @@ class _ChunkScanGraphRunner:
                     self.v0,
                     self.c0,
                     wa,
+                    si,
                     post_c[0],
                     post_c[1],
                     kn,
@@ -1276,6 +1428,8 @@ class _ChunkScanGraphRunner:
                     self.tau_bh,
                     self.bn_bh,
                     self.bb_bh,
+                    self.g_omega_bh,
+                    self.phi_rot,
                     *pre_c[:8],
                     self.tril,
                     self.kappa,
@@ -1305,6 +1459,8 @@ class _ChunkScanGraphRunner:
                     self.tau_bh,
                     self.bn_bh,
                     self.bb_bh,
+                    self.g_omega_bh,
+                    self.phi_rot,
                     self.tril,
                     self.kappa,
                 )
@@ -1316,6 +1472,7 @@ class _ChunkScanGraphRunner:
                     self.a_full[ci],
                     pre_c[8],
                     wa,
+                    si,
                     k_in,
                     v_in,
                     sc,
@@ -1344,6 +1501,7 @@ class _ChunkScanGraphRunner:
             dtau = torch.zeros_like(self.tau_bh)
             dbn = torch.zeros_like(self.bn_bh)
             dbb = torch.zeros_like(self.bb_bh)
+            dg_omega = torch.zeros_like(self.g_omega_bh)
             for ci in range(self.n_full - 1, -1, -1):
                 k_in, v_in, p_in, c_in, k_nxt, pre_c, wa, mi, xs, is_, si, post_c = self._saved[ci]
                 bp = bwd_post_fn(  # type: ignore[operator]
@@ -1358,6 +1516,7 @@ class _ChunkScanGraphRunner:
                     v_in,
                     c_in,
                     wa,
+                    si,
                     post_c[0],
                     post_c[1],
                     k_nxt,
@@ -1385,6 +1544,8 @@ class _ChunkScanGraphRunner:
                     self.tau_bh,
                     self.bn_bh,
                     self.bb_bh,
+                    self.g_omega_bh,
+                    self.phi_rot,
                     *pre_c[:8],
                     self.tril,
                     self.kappa,
@@ -1397,7 +1558,8 @@ class _ChunkScanGraphRunner:
                 dtau.add_(gr[5])
                 dbn.add_(gr[6])
                 dbb.add_(gr[7])
-                dkc, dvc = gr[8], gr[9]
+                dg_omega.add_(gr[8])
+                dkc, dvc = gr[9], gr[10]
             self.dq_out = torch.stack(dq_l[::-1], dim=1)
             self.dk_out = torch.stack(dk_l[::-1], dim=1)
             self.dv_out = torch.stack(dv_l[::-1], dim=1)
@@ -1406,13 +1568,16 @@ class _ChunkScanGraphRunner:
             self.dtau_out = dtau
             self.dbn_out = dbn
             self.dbb_out = dbb
+            self.dg_omega_out = dg_omega
             self.dk0_out = dkc
             self.dv0_out = dvc
         self.captured = True
 
 
-def _get_chunk_core_fn(use_compile: bool, mode: str, dtype: torch.dtype) -> object:
-    """Retourne une étape compilable cléée par `(mode, dtype)` (0 noyau Triton/CUDA dans Dynamo)."""
+def _get_chunk_core_fn(
+    use_compile: bool, mode: str, dtype: torch.dtype, n_rot_pairs: int = 0
+) -> object:
+    """Retourne une étape compilable cléée par `(mode, dtype, n_rot_pairs)` (0 noyau dans Dynamo)."""
     fn_map: dict[str, object] = {
         "pre_assign": _bw_vmf_chunk_pre_assign,
         "post_assign": _bw_vmf_chunk_post_assign,
@@ -1422,7 +1587,7 @@ def _get_chunk_core_fn(use_compile: bool, mode: str, dtype: torch.dtype) -> obje
     base_fn = fn_map[mode]
     if not use_compile:
         return base_fn
-    key = (mode, dtype)
+    key = (mode, dtype, int(n_rot_pairs))
     if key not in _COMPILED_CHUNK_CORE_CACHE:
         _COMPILED_CHUNK_CORE_CACHE[key] = torch.compile(base_fn, fullgraph=True, mode="default")  # type: ignore[call-overload]
     return _COMPILED_CHUNK_CORE_CACHE[key]
@@ -1442,6 +1607,8 @@ def bw_vmf_chunk_scan_ref(
     chunk_size: int = 64,
     kappa: float = 8.0,
     prec_update_every: int = 1,
+    g_omega: Tensor | None = None,
+    phi_rot: Tensor | None = None,
 ) -> tuple[Tensor, BWVMFChunkState]:
     """Scan de référence PyTorch non-checkpointé (autograd direct) sur `q, k, v [B_bsz, H, T, d_h]`."""
     bsz, n_heads, seq_len, d_h = q.shape
@@ -1450,6 +1617,7 @@ def bw_vmf_chunk_scan_ref(
     cs = max(1, int(chunk_size))
     p_every = max(1, int(prec_update_every))
 
+    g_omega_use, phi_rot_use = _resolve_rot_params(g_omega, phi_rot, n_heads, q.device)
     q_bh = q.reshape(bh, seq_len, d_h)
     k_bh = k.reshape(bh, seq_len, d_h)
     v_bh = v.reshape(bh, seq_len, d_h)
@@ -1458,6 +1626,7 @@ def bw_vmf_chunk_scan_ref(
     tau_bh = tau.view(1, n_heads).expand(bsz, n_heads).reshape(bh)
     bn_bh = b_null.view(1, n_heads).expand(bsz, n_heads).reshape(bh)
     bb_bh = b_birth.view(1, n_heads).expand(bsz, n_heads).reshape(bh)
+    gw_bh = g_omega_use.view(1, n_heads).expand(bsz, n_heads).reshape(bh)
 
     k_cur = init_state.keys.reshape(bh, m_slots, d_h)
     v_cur = init_state.values.reshape(bh, m_slots, d_h)
@@ -1489,6 +1658,8 @@ def bw_vmf_chunk_scan_ref(
             eye=eye,
             eye_b=eye_b,
             update_whitener=update_prec,
+            g_omega=gw_bh,
+            phi_rot=phi_rot_use,
         )
         ys.append(y_c)
 
@@ -1512,6 +1683,8 @@ def _bw_vmf_chunk_scan_eval_compiled(
     tau: Tensor,
     b_null: Tensor,
     b_birth: Tensor,
+    g_omega: Tensor,
+    phi_rot: Tensor,
     init_state: BWVMFChunkState,
     *,
     chunk_size: int,
@@ -1528,6 +1701,7 @@ def _bw_vmf_chunk_scan_eval_compiled(
     p_every = max(1, int(prec_update_every))
     n_full = seq_len // cs
     t_full = n_full * cs
+    n_rot_pairs = int(phi_rot.shape[0])
 
     q_bh = q.contiguous().reshape(bh, seq_len, d_h)
     k_bh = k.contiguous().reshape(bh, seq_len, d_h)
@@ -1537,6 +1711,8 @@ def _bw_vmf_chunk_scan_eval_compiled(
     tau_bh = tau.float().view(1, n_heads).expand(bsz, n_heads).contiguous().reshape(bh)
     bn_bh = b_null.float().view(1, n_heads).expand(bsz, n_heads).contiguous().reshape(bh)
     bb_bh = b_birth.float().view(1, n_heads).expand(bsz, n_heads).contiguous().reshape(bh)
+    gw_bh = g_omega.float().view(1, n_heads).expand(bsz, n_heads).contiguous().reshape(bh)
+    pr_f = phi_rot.float().contiguous()
 
     k_cur = init_state.keys.float().contiguous().reshape(bh, m_slots, d_h)
     v_cur = init_state.values.float().contiguous().reshape(bh, m_slots, d_h)
@@ -1548,8 +1724,8 @@ def _bw_vmf_chunk_scan_eval_compiled(
 
     # Compile sur séquences >= 2 blocs (eval T=4096 B=1 rapide) ; garde DiaBLa court eager
     compile_active = bool(use_compile and q.is_cuda and (bh >= 32 or n_full >= 2))
-    pre_fn = _get_chunk_core_fn(compile_active, "pre_assign", q.dtype)
-    post_fn = _get_chunk_core_fn(compile_active, "post_assign", q.dtype)
+    pre_fn = _get_chunk_core_fn(compile_active, "pre_assign", q.dtype, n_rot_pairs)
+    post_fn = _get_chunk_core_fn(compile_active, "post_assign", q.dtype, n_rot_pairs)
     with torch.no_grad():
         if n_full > 0:
             tril_cs = torch.ones((cs, cs), device=q.device, dtype=torch.bool).tril(diagonal=-1)
@@ -1573,10 +1749,12 @@ def _bw_vmf_chunk_scan_eval_compiled(
                     tau_bh,
                     bn_bh,
                     bb_bh,
+                    gw_bh,
+                    pr_f,
                     tril_cs,
                     kappa,
                 )
-                w_assign, _, _, _, _ = bw_vmf_nilp_assign_fwd(
+                w_assign, _, _, _, slot_idx = bw_vmf_nilp_assign_fwd(
                     p_mem, p_loc, p_birth, g_eff, c_cur, use_triton=use_kernels
                 )
                 k_cur, v_cur, c_cur, sig_cur, _ = post_fn(  # type: ignore[operator]
@@ -1586,6 +1764,7 @@ def _bw_vmf_chunk_scan_eval_compiled(
                     a_full[ci],
                     p_birth,
                     w_assign,
+                    slot_idx,
                     k_cur,
                     v_cur,
                     sig_cur,
@@ -1619,10 +1798,12 @@ def _bw_vmf_chunk_scan_eval_compiled(
                 tau_bh,
                 bn_bh,
                 bb_bh,
+                gw_bh,
+                pr_f,
                 tril_t,
                 kappa,
             )
-            w_assign, _, _, _, _ = bw_vmf_nilp_assign_fwd(
+            w_assign, _, _, _, slot_idx = bw_vmf_nilp_assign_fwd(
                 p_mem, p_loc, p_birth, g_eff, c_cur, use_triton=use_kernels
             )
             k_cur, v_cur, c_cur, sig_cur, _ = _bw_vmf_chunk_post_assign(
@@ -1632,6 +1813,7 @@ def _bw_vmf_chunk_scan_eval_compiled(
                 at_c,
                 p_birth,
                 w_assign,
+                slot_idx,
                 k_cur,
                 v_cur,
                 sig_cur,
@@ -1655,7 +1837,7 @@ def _bw_vmf_chunk_scan_eval_compiled(
 
 
 class _BWVMFChunkAutogradFn(torch.autograd.Function):
-    """Autograd 3 étapes avec `B1`/`B2` hors `torch.compile` (9 `bmm`, 0 `autograd.grad`)."""
+    """Autograd 3 étapes avec `B1`/`B2` hors `torch.compile` (13 `bmm`, 0 `autograd.grad`)."""
 
     @staticmethod
     def forward(
@@ -1668,6 +1850,8 @@ class _BWVMFChunkAutogradFn(torch.autograd.Function):
         tau: Tensor,
         b_null: Tensor,
         b_birth: Tensor,
+        g_omega: Tensor,
+        phi_rot: Tensor,
         k_init: Tensor,
         v_init: Tensor,
         sigma_init: Tensor,
@@ -1690,6 +1874,7 @@ class _BWVMFChunkAutogradFn(torch.autograd.Function):
         n_full = seq_len // cs
         t_full = n_full * cs
         has_tail = t_full < seq_len
+        n_rot_pairs = int(phi_rot.shape[0])
 
         q_dtype, k_dtype, v_dtype = q.dtype, k.dtype, v.dtype
         mm_dtype = (
@@ -1716,17 +1901,17 @@ class _BWVMFChunkAutogradFn(torch.autograd.Function):
         )
         if can_graph:
             assert graph_cache is not None
-            g_key: _GraphKey = (bh, n_full, cs, m_slots, d_h, p_every, mm_dtype)
+            g_key: _GraphKey = (bh, n_full, cs, m_slots, d_h, p_every, n_rot_pairs, mm_dtype)
             runner = graph_cache.get(g_key)
             if runner is None:
                 runner = _ChunkScanGraphRunner(g_key, q.device, mm_dtype, float(kappa))
             if not runner.is_leased():
                 if not runner.captured:
                     runner.capture(
-                        _get_chunk_core_fn(True, "pre_assign", mm_dtype),
-                        _get_chunk_core_fn(True, "post_assign", mm_dtype),
-                        _get_chunk_core_fn(True, "bwd_post", mm_dtype),
-                        _get_chunk_core_fn(True, "bwd_pre", mm_dtype),
+                        _get_chunk_core_fn(True, "pre_assign", mm_dtype, n_rot_pairs),
+                        _get_chunk_core_fn(True, "post_assign", mm_dtype, n_rot_pairs),
+                        _get_chunk_core_fn(True, "bwd_post", mm_dtype, n_rot_pairs),
+                        _get_chunk_core_fn(True, "bwd_pre", mm_dtype, n_rot_pairs),
                     )
                     graph_cache[g_key] = runner
                 with torch.no_grad():
@@ -1752,6 +1937,11 @@ class _BWVMFChunkAutogradFn(torch.autograd.Function):
                     runner.bb_bh.copy_(
                         b_birth.float().view(1, n_heads).expand(bsz, n_heads).reshape(bh)
                     )
+                    runner.g_omega_bh.copy_(
+                        g_omega.float().view(1, n_heads).expand(bsz, n_heads).reshape(bh)
+                    )
+                    if n_rot_pairs > 0:
+                        runner.phi_rot.copy_(phi_rot.float())
                     runner.k0.copy_(k_init.float().reshape(bh, m_slots, d_h))
                     runner.v0.copy_(v_init.float().reshape(bh, m_slots, d_h))
                     runner.s0.copy_(sigma_init.float().reshape(bh, d_h, d_h))
@@ -1777,6 +1967,7 @@ class _BWVMFChunkAutogradFn(torch.autograd.Function):
                     tuple(tau.shape),
                     tuple(b_null.shape),
                     tuple(b_birth.shape),
+                    tuple(g_omega.shape),
                     q_dtype,
                     k_dtype,
                     v_dtype,
@@ -1791,6 +1982,8 @@ class _BWVMFChunkAutogradFn(torch.autograd.Function):
         tau_bh = tau.float().view(1, n_heads).expand(bsz, n_heads).contiguous().reshape(bh)
         bn_bh = b_null.float().view(1, n_heads).expand(bsz, n_heads).contiguous().reshape(bh)
         bb_bh = b_birth.float().view(1, n_heads).expand(bsz, n_heads).contiguous().reshape(bh)
+        gw_bh = g_omega.float().view(1, n_heads).expand(bsz, n_heads).contiguous().reshape(bh)
+        pr_f = phi_rot.float().contiguous()
 
         k_cur = k_init.float().contiguous().reshape(bh, m_slots, d_h)
         v_cur = v_init.float().contiguous().reshape(bh, m_slots, d_h)
@@ -1847,8 +2040,8 @@ class _BWVMFChunkAutogradFn(torch.autograd.Function):
                 torch.empty((n_full, bh, m_slots, d_h), device=q.device, dtype=mm_dtype),
             ]
 
-        pre_fn_full = _get_chunk_core_fn(compile_active, "pre_assign", mm_dtype)
-        post_fn_full = _get_chunk_core_fn(compile_active, "post_assign", mm_dtype)
+        pre_fn_full = _get_chunk_core_fn(compile_active, "pre_assign", mm_dtype, n_rot_pairs)
+        post_fn_full = _get_chunk_core_fn(compile_active, "post_assign", mm_dtype, n_rot_pairs)
         saved_tail: list[Tensor] = []
         with torch.no_grad():
             if n_full > 0:
@@ -1879,6 +2072,8 @@ class _BWVMFChunkAutogradFn(torch.autograd.Function):
                         tau_bh,
                         bn_bh,
                         bb_bh,
+                        gw_bh,
+                        pr_f,
                         tril_cs,
                         kappa,
                     )
@@ -1892,6 +2087,7 @@ class _BWVMFChunkAutogradFn(torch.autograd.Function):
                         a_full[ci],
                         pre_ctx[8],
                         w_assign,
+                        slot_idx,
                         k_cur,
                         v_cur,
                         sig_cur,
@@ -1940,6 +2136,8 @@ class _BWVMFChunkAutogradFn(torch.autograd.Function):
                     tau_bh,
                     bn_bh,
                     bb_bh,
+                    gw_bh,
+                    pr_f,
                     tril_t,
                     kappa,
                 )
@@ -1953,6 +2151,7 @@ class _BWVMFChunkAutogradFn(torch.autograd.Function):
                     at_c,
                     pre_ctx_t[8],
                     w_assign,
+                    slot_idx,
                     k_cur,
                     v_cur,
                     sig_cur,
@@ -1985,6 +2184,8 @@ class _BWVMFChunkAutogradFn(torch.autograd.Function):
             tau_bh,
             bn_bh,
             bb_bh,
+            gw_bh,
+            pr_f,
             k_ckpt,
             v_ckpt,
             p_ckpt,
@@ -2005,6 +2206,7 @@ class _BWVMFChunkAutogradFn(torch.autograd.Function):
             tuple(tau.shape),
             tuple(b_null.shape),
             tuple(b_birth.shape),
+            tuple(g_omega.shape),
             n_full > 0,
             has_tail,
             q_dtype,
@@ -2044,6 +2246,7 @@ class _BWVMFChunkAutogradFn(torch.autograd.Function):
                 tau_shape,
                 bn_shape,
                 bb_shape,
+                gw_shape,
                 q_dtype,
                 k_dtype,
                 v_dtype,
@@ -2089,6 +2292,11 @@ class _BWVMFChunkAutogradFn(torch.autograd.Function):
                         if ctx.needs_input_grad[7]  # type: ignore[attr-defined]
                         else None
                     )
+                    dgw_g = (
+                        runner.dg_omega_out.clone().view(bsz, n_heads).sum(dim=0).view(gw_shape)
+                        if ctx.needs_input_grad[8]  # type: ignore[attr-defined]
+                        else None
+                    )
                     dk0_g = runner.dk0_out.clone().reshape(bsz, n_heads, m_slots, d_h)
                     dv0_g = runner.dv0_out.clone().reshape(bsz, n_heads, m_slots, d_h)
             finally:
@@ -2104,6 +2312,8 @@ class _BWVMFChunkAutogradFn(torch.autograd.Function):
                 dtau_g,
                 dbn_g,
                 dbb_g,
+                dgw_g,
+                None,
                 dk0_g,
                 dv0_g,
                 None,
@@ -2117,9 +2327,22 @@ class _BWVMFChunkAutogradFn(torch.autograd.Function):
                 None,
             )
         all_saved = ctx.saved_tensors  # type: ignore[attr-defined]
-        q_bh, k_bh, v_bh, g_bh, a_bh, tau_bh, bn_bh, bb_bh, k_ckpt, v_ckpt, p_ckpt, c_ckpt = (
-            all_saved[:12]
-        )
+        (
+            q_bh,
+            k_bh,
+            v_bh,
+            g_bh,
+            a_bh,
+            tau_bh,
+            bn_bh,
+            bb_bh,
+            gw_bh,
+            pr_f,
+            k_ckpt,
+            v_ckpt,
+            p_ckpt,
+            c_ckpt,
+        ) = all_saved[:14]
         (
             bsz,
             n_heads,
@@ -2133,6 +2356,7 @@ class _BWVMFChunkAutogradFn(torch.autograd.Function):
             tau_shape,
             bn_shape,
             bb_shape,
+            gw_shape,
             n_full_flag,
             has_tail,
             q_dtype,
@@ -2141,7 +2365,7 @@ class _BWVMFChunkAutogradFn(torch.autograd.Function):
         ) = ctx.meta  # type: ignore[attr-defined]
         has_full = n_full_flag
         n_ctx = 19
-        offset = 12
+        offset = 14
         saved_full: tuple[Tensor, ...] = all_saved[offset : offset + n_ctx] if has_full else ()
         if has_full:
             offset += n_ctx
@@ -2150,6 +2374,7 @@ class _BWVMFChunkAutogradFn(torch.autograd.Function):
         bh = bsz * n_heads
         n_full = seq_len // cs
         t_full = n_full * cs
+        n_rot_pairs = int(pr_f.shape[0])
 
         dy_bh = (
             torch.zeros((bh, seq_len, d_h), device=q_bh.device, dtype=q_bh.dtype)
@@ -2175,9 +2400,10 @@ class _BWVMFChunkAutogradFn(torch.autograd.Function):
         dtau_tot = torch.zeros((bh,), device=q_bh.device, dtype=torch.float32)
         dbn_tot = torch.zeros((bh,), device=q_bh.device, dtype=torch.float32)
         dbb_tot = torch.zeros((bh,), device=q_bh.device, dtype=torch.float32)
+        dgw_tot = torch.zeros((bh,), device=q_bh.device, dtype=torch.float32)
 
-        bwd_post_fn = _get_chunk_core_fn(use_compile, "bwd_post", q_bh.dtype)
-        bwd_pre_fn = _get_chunk_core_fn(use_compile, "bwd_pre", q_bh.dtype)
+        bwd_post_fn = _get_chunk_core_fn(use_compile, "bwd_post", q_bh.dtype, n_rot_pairs)
+        bwd_pre_fn = _get_chunk_core_fn(use_compile, "bwd_pre", q_bh.dtype, n_rot_pairs)
         with torch.no_grad():
             if has_tail:
                 ci = n_full
@@ -2201,6 +2427,7 @@ class _BWVMFChunkAutogradFn(torch.autograd.Function):
                         v_ckpt[ci],
                         c_ckpt[ci],
                         w_assign_t,
+                        slot_idx_t,
                         post_t[0],
                         post_t[1],
                         k_ckpt[ci + 1],
@@ -2210,7 +2437,13 @@ class _BWVMFChunkAutogradFn(torch.autograd.Function):
                     )
                 )
                 g_pm, g_pl, g_pb = bw_vmf_nilp_assign_bwd(
-                    g_wa, w_assign_t, m_inv_t, x_sol_t, inv_s_t, slot_idx_t, use_triton=use_kernels
+                    g_wa,
+                    w_assign_t,
+                    m_inv_t,
+                    x_sol_t,
+                    inv_s_t,
+                    slot_idx_t,
+                    use_triton=use_kernels,
                 )
                 g_res = _bw_vmf_chunk_bwd_pre(
                     dy_bh[:, t_full:].contiguous(),
@@ -2235,6 +2468,8 @@ class _BWVMFChunkAutogradFn(torch.autograd.Function):
                     tau_bh,
                     bn_bh,
                     bb_bh,
+                    gw_bh,
+                    pr_f,
                     pre_t[0],
                     pre_t[1],
                     pre_t[2],
@@ -2254,8 +2489,9 @@ class _BWVMFChunkAutogradFn(torch.autograd.Function):
                 dtau_tot.add_(g_res[5])
                 dbn_tot.add_(g_res[6])
                 dbb_tot.add_(g_res[7])
-                dk_cur = g_res[8]
-                dv_cur = g_res[9]
+                dgw_tot.add_(g_res[8])
+                dk_cur = g_res[9]
+                dv_cur = g_res[10]
 
             if has_full:
                 q_full = q_bh[:, :t_full].view(bh, n_full, cs, d_h).transpose(0, 1).contiguous()
@@ -2286,6 +2522,7 @@ class _BWVMFChunkAutogradFn(torch.autograd.Function):
                         v_ckpt[ci],
                         c_ckpt[ci],
                         saved_full[11][ci],
+                        saved_full[13][ci],
                         saved_full[14][ci],
                         saved_full[15][ci],
                         k_ckpt[ci + 1],
@@ -2325,6 +2562,8 @@ class _BWVMFChunkAutogradFn(torch.autograd.Function):
                         tau_bh,
                         bn_bh,
                         bb_bh,
+                        gw_bh,
+                        pr_f,
                         *(buf[ci] for buf in saved_full[:8]),
                         tril_cs,
                         kappa,
@@ -2337,8 +2576,9 @@ class _BWVMFChunkAutogradFn(torch.autograd.Function):
                     dtau_tot.add_(g_res[5])
                     dbn_tot.add_(g_res[6])
                     dbb_tot.add_(g_res[7])
-                    dk_cur = g_res[8]
-                    dv_cur = g_res[9]
+                    dgw_tot.add_(g_res[8])
+                    dk_cur = g_res[9]
+                    dv_cur = g_res[10]
 
                 dq[:, :t_full].copy_(dq_full.transpose(0, 1).reshape(bh, t_full, d_h))
                 dk[:, :t_full].copy_(dk_full.transpose(0, 1).reshape(bh, t_full, d_h))
@@ -2361,6 +2601,11 @@ class _BWVMFChunkAutogradFn(torch.autograd.Function):
             if ctx.needs_input_grad[7]  # type: ignore[attr-defined]
             else None
         )
+        dgw = (
+            dgw_tot.view(bsz, n_heads).sum(dim=0).view(gw_shape)
+            if ctx.needs_input_grad[8]  # type: ignore[attr-defined]
+            else None
+        )
         return (
             dq.reshape(bsz, n_heads, seq_len, d_h).to(q_dtype),
             dk.reshape(bsz, n_heads, seq_len, d_h).to(k_dtype),
@@ -2370,6 +2615,8 @@ class _BWVMFChunkAutogradFn(torch.autograd.Function):
             dtau,
             dbn,
             dbb,
+            dgw,
+            None,
             dk_cur.reshape(bsz, n_heads, m_slots, d_h),
             dv_cur.reshape(bsz, n_heads, m_slots, d_h),
             None,
@@ -2402,13 +2649,29 @@ def bw_vmf_chunk_scan(
     use_kernels: bool = True,
     prec_update_every: int = 1,
     graph_cache: dict[_GraphKey, _ChunkScanGraphRunner] | None = None,
+    g_omega: Tensor | None = None,
+    phi_rot: Tensor | None = None,
 ) -> tuple[Tensor, BWVMFChunkState]:
     """Point d'entrée public du scan `Chunk-Parallel BW-vMF-CRP` (3 étapes + noyaux `B1`/`B2`)."""
     if prec_update_every < 1:
         raise ValueError(f"prec_update_every doit être >= 1 (reçu {prec_update_every})")
+    n_heads = int(q.shape[1])
+    g_omega_use, phi_rot_use = _resolve_rot_params(g_omega, phi_rot, n_heads, q.device)
     needs_grad = torch.is_grad_enabled() and any(
         t.requires_grad
-        for t in (q, k, v, g, alpha, tau, b_null, b_birth, init_state.keys, init_state.values)
+        for t in (
+            q,
+            k,
+            v,
+            g,
+            alpha,
+            tau,
+            b_null,
+            b_birth,
+            g_omega_use,
+            init_state.keys,
+            init_state.values,
+        )
     )
     if needs_grad:
         y, k_f, v_f, s_f, wt_f, c_f = _BWVMFChunkAutogradFn.apply(
@@ -2420,6 +2683,8 @@ def bw_vmf_chunk_scan(
             tau,
             b_null,
             b_birth,
+            g_omega_use,
+            phi_rot_use,
             init_state.keys,
             init_state.values,
             init_state.sigma,
@@ -2442,6 +2707,8 @@ def bw_vmf_chunk_scan(
         tau,
         b_null,
         b_birth,
+        g_omega_use,
+        phi_rot_use,
         init_state,
         chunk_size=chunk_size,
         kappa=kappa,
@@ -2453,6 +2720,8 @@ def bw_vmf_chunk_scan(
 
 class BWVMFChunkLayer(nn.Module):
     """Couche `Chunk-Parallel BW-vMF-CRP` `O(1)` en `T` (Tensor Cores + streaming exact `< 1e-5`)."""
+
+    phi_rot: Tensor
 
     def __init__(
         self,
@@ -2466,9 +2735,10 @@ class BWVMFChunkLayer(nn.Module):
         tau_max: float | None = None,
         tau_init: float | None = None,
         alpha_bias: float = -6.0,
+        alpha_bias_range: tuple[float, float] | None = (-8.52, -3.89),
         gate_bias: float = 2.0,
         read_null_init: float = 0.0,
-        birth_init: float = 2.0,
+        birth_init: float = 0.0,
         n_eff_layers: int = 8,
         compile_chunk: bool = True,
         use_kernels: bool = True,
@@ -2496,6 +2766,8 @@ class BWVMFChunkLayer(nn.Module):
         self.kappa = float(kappa)
         self.tau_min = t_min
         self.tau_max = t_max
+        self.alpha_bias = float(alpha_bias)
+        self.alpha_bias_range = alpha_bias_range
         self.compile_chunk = bool(compile_chunk)
         self.use_kernels = bool(use_kernels)
         self.prec_update_every = int(prec_update_every)
@@ -2513,6 +2785,17 @@ class BWVMFChunkLayer(nn.Module):
         self.raw_b_null = nn.Parameter(torch.full((n_heads,), raw_b_init, dtype=torch.float32))
         raw_birth_init = 4.0 * math.atanh(birth_init / 4.0)
         self.raw_b_birth = nn.Parameter(torch.full((n_heads,), raw_birth_init, dtype=torch.float32))
+        self.raw_omega = nn.Parameter(torch.zeros((n_heads,), dtype=torch.float32))
+
+        n_rot_pairs = self.head_dim // 4
+        self.d_rot = 2 * n_rot_pairs
+        if n_rot_pairs > 0:
+            phi_rot = 10000.0 ** (
+                -2.0 * torch.arange(n_rot_pairs, dtype=torch.float32) / float(self.d_rot)
+            )
+        else:
+            phi_rot = torch.empty((0,), dtype=torch.float32)
+        self.register_buffer("phi_rot", phi_rot, persistent=False)
 
         for lin in (self.w_q, self.w_k, self.w_v):
             nn.init.normal_(lin.weight, std=0.5 / math.sqrt(float(d_model)))
@@ -2520,7 +2803,19 @@ class BWVMFChunkLayer(nn.Module):
         nn.init.normal_(self.w_gates.weight, std=0.02)
         with torch.no_grad():
             self.w_gates.bias[:n_heads].fill_(float(gate_bias))
-            self.w_gates.bias[n_heads:].fill_(float(alpha_bias))
+            if alpha_bias_range is not None and n_heads > 1:
+                lo_a, hi_a = float(alpha_bias_range[0]), float(alpha_bias_range[1])
+                self.w_gates.bias[n_heads:].copy_(
+                    torch.linspace(
+                        lo_a,
+                        hi_a,
+                        n_heads,
+                        device=self.w_gates.bias.device,
+                        dtype=self.w_gates.bias.dtype,
+                    )
+                )
+            else:
+                self.w_gates.bias[n_heads:].fill_(float(alpha_bias))
 
     def tau_values(self) -> Tensor:
         """Retourne `tau` par tête dans `(tau_min, tau_max)`."""
@@ -2533,6 +2828,10 @@ class BWVMFChunkLayer(nn.Module):
     def b_birth_values(self) -> Tensor:
         """Retourne `log alpha_CRP` par tête dans `(-4, 4)`."""
         return 4.0 * torch.tanh(0.25 * self.raw_b_birth.float())
+
+    def g_omega_values(self) -> Tensor:
+        """Retourne `g_omega` par tête dans `(0, 1)` pour RoPE partiel intra-bloc."""
+        return torch.sigmoid(self.raw_omega.float())
 
     def init_state(
         self, batch_size: int, device: torch.device, dtype: torch.dtype = torch.float32
@@ -2660,6 +2959,8 @@ class BWVMFChunkLayer(nn.Module):
             use_kernels=self.use_kernels,
             prec_update_every=self.prec_update_every,
             graph_cache=self._graph_cache,
+            g_omega=self.g_omega_values(),
+            phi_rot=self.phi_rot,
         )
         y_bt = y_h.transpose(1, 2).contiguous().reshape(bsz, seq_len, d)
         out: Tensor = self.w_o(y_bt.to(self.w_o.weight.dtype))
@@ -2704,6 +3005,7 @@ class BWVMFChunkLayer(nn.Module):
             tau_bh = self.tau_values().view(1, h).expand(bsz, h).reshape(bh, 1, 1)
             bn_bh = self.b_null_values().view(1, h).expand(bsz, h).reshape(bh, 1, 1)
             bb_bh = self.b_birth_values().view(1, h).expand(bsz, h).reshape(bh, 1, 1)
+            g_omega_bh = self.g_omega_values().view(1, h).expand(bsz, h).reshape(bh)
             k_mem = state.keys.float().reshape(bh, self.n_slots, hd)
             v_mem = state.values.float().reshape(bh, self.n_slots, hd)
             wt_m = state.whitener.float().reshape(bh, hd, hd)
@@ -2770,7 +3072,16 @@ class BWVMFChunkLayer(nn.Module):
                 a_exc_r = a_cum_prev[:, -1:].unsqueeze(-1)
                 decay_loc_r = -(a_cum_prev[:, -1:] - a_cum_prev).clamp_min(0.0).unsqueeze(1)
                 ql_mem = torch.where(empty_mem, _NEG_INF, log_pres - a_exc_r + tau_bh * s_q_mem)
-                s_q_loc = torch.bmm(uh_q, uh_lk.transpose(1, 2)).clamp(-1.0, 1.0)
+                if self.d_rot > 0:
+                    pos_q = torch.full((1,), float(r), device=x_1.device, dtype=torch.float32)
+                    pos_lk = torch.arange(r, device=x_1.device, dtype=torch.float32)
+                    cos_q, sin_q = _rope_angles(g_omega_bh, self.phi_rot, pos_q)
+                    cos_lk, sin_lk = _rope_angles(g_omega_bh, self.phi_rot, pos_lk)
+                    uh_q_rot = _rotate_partial_fwd(uh_q, cos_q, sin_q)
+                    uh_lk_rot = _rotate_partial_fwd(uh_lk, cos_lk, sin_lk)
+                else:
+                    uh_q_rot, uh_lk_rot = uh_q, uh_lk
+                s_q_loc = torch.bmm(uh_q_rot, uh_lk_rot.transpose(1, 2)).clamp(-1.0, 1.0)
                 ql_loc = decay_loc_r + tau_bh * s_q_loc
                 a_all = torch.softmax(torch.cat((ql_mem, ql_loc, ql_null), dim=-1), dim=-1)
                 y_1 = torch.bmm(a_all[..., : self.n_slots], v_mem) + torch.bmm(
@@ -2812,6 +3123,8 @@ class BWVMFChunkLayer(nn.Module):
                     bb_bh.view(bh),
                     self.kappa,
                     update_whitener=update_prec,
+                    g_omega=g_omega_bh,
+                    phi_rot=self.phi_rot,
                 )
                 nxt_state = BWVMFChunkState(
                     keys=k_new.reshape(bsz, h, self.n_slots, hd),
@@ -2880,6 +3193,7 @@ class BWVMFChunkBlock(nn.Module):
             tau_max=t_max,
             tau_init=t_init,
             alpha_bias=cfg.alpha_bias,
+            alpha_bias_range=cfg.alpha_bias_range,
             gate_bias=cfg.gate_bias,
             read_null_init=cfg.read_null_init,
             birth_init=cfg.birth_init,
@@ -3289,6 +3603,7 @@ class BWVMFChunkLM(nn.Module):
             tau_max=old_cfg.tau_max,
             tau_init=old_cfg.tau_init,
             alpha_bias=old_cfg.alpha_bias,
+            alpha_bias_range=old_cfg.alpha_bias_range,
             gate_bias=old_cfg.gate_bias,
             read_null_init=old_cfg.read_null_init,
             birth_init=old_cfg.birth_init,
@@ -3345,11 +3660,31 @@ class BWVMFChunkLM(nn.Module):
                     nn.init.normal_(nm.w_gates.weight[old_h:target_h, :], std=0.02)
                     nn.init.normal_(nm.w_gates.weight[target_h + old_h :, :], std=0.02)
                     nm.w_gates.bias[old_h:target_h].fill_(float(old_cfg.gate_bias))
-                    nm.w_gates.bias[target_h + old_h :].fill_(float(old_cfg.alpha_bias))
+                    if old_cfg.alpha_bias_range is not None:
+                        lo_a, hi_a = (
+                            float(old_cfg.alpha_bias_range[0]),
+                            float(old_cfg.alpha_bias_range[1]),
+                        )
+                        n_new_h = target_h - old_h
+                        if n_new_h > 1:
+                            nm.w_gates.bias[target_h + old_h :].copy_(
+                                torch.linspace(
+                                    lo_a,
+                                    hi_a,
+                                    n_new_h,
+                                    device=nm.w_gates.bias.device,
+                                    dtype=nm.w_gates.bias.dtype,
+                                )
+                            )
+                        else:
+                            nm.w_gates.bias[target_h + old_h :].fill_(0.5 * (lo_a + hi_a))
+                    else:
+                        nm.w_gates.bias[target_h + old_h :].fill_(float(old_cfg.alpha_bias))
 
                 nm.raw_tau[:old_h].copy_(om.raw_tau)
                 nm.raw_b_null[:old_h].copy_(om.raw_b_null)
                 nm.raw_b_birth[:old_h].copy_(om.raw_b_birth)
+                nm.raw_omega[:old_h].copy_(om.raw_omega)
 
                 for o_lin, n_lin in (
                     (old_blk.ff_gate, new_blk.ff_gate),

@@ -1,0 +1,290 @@
+{
+  "experiment_id": "BW_VMF_CRP_VS_GPT_UNIFIED_PROSE_4K_N2_GPU",
+  "meta": {
+    "gpu_name": "NVIDIA A100-SXM4-80GB",
+    "vram_total_gb": 79.25,
+    "torch_version": "2.14.1+cu130",
+    "triton_available": true,
+    "fla_available": true,
+    "bw_triton_available": true,
+    "bw_cuda_ext_available": true,
+    "bw_cuda_ext_loaded": true,
+    "bw_cuda_ext_error": null,
+    "chunked_triton_parity": null,
+    "chunk_parallel_parity": {
+      "T_ref": 58.0,
+      "B_ref": 24.0,
+      "T_long": 146.0,
+      "B_long": 64.0,
+      "prec_update_every": 2.0,
+      "b2_backend": "cuda_sram",
+      "b1_fp32_w_abs": 2.9802322387695312e-08,
+      "b1_fp32_mx_abs": 2.2351741790771484e-08,
+      "b1_fp32_fwd_abs": 3.5762786865234375e-07,
+      "b1_fp32_bwd_abs": 1.430511474609375e-06,
+      "b1_bf16_w_abs": 1.4901161193847656e-08,
+      "b1_bf16_mx_abs": 0.0001220703125,
+      "b1_bf16_fwd_abs": 0.0001220703125,
+      "b1_bf16_bwd_abs": 0.00037723779678344727,
+      "b1_triton_fwd_ms": 0.0732,
+      "b1_ref_fwd_ms": 3.8518,
+      "b1_triton_bwd_ms": 0.0592,
+      "b1_ref_bwd_ms": 0.3891,
+      "b2_ext_ms": 0.0967,
+      "b2_triton_ms": 0.1053,
+      "b2_ref_ms": 0.1847,
+      "b2_chol_vs_ref_abs": 5.405396223068237e-06,
+      "b2_chol_resid_abs": 3.916136483894661e-05,
+      "b2_triton_vs_ref_abs": 8.419156074523926e-06,
+      "b2_triton_resid_abs": 3.986184310633689e-05,
+      "cg_fwd_abs": 3.203749656677246e-07,
+      "cg_bwd_abs": 8.58306884765625e-06,
+      "cg_double_fwd_abs": 0.0,
+      "fwd_max_abs": 2.384185791015625e-07,
+      "bwd_max_abs": 3.814697265625e-06,
+      "long_ckp_fwd_abs": 1.9371509552001953e-07,
+      "long_cmp_y_fwd_abs": 1.7881393432617188e-07,
+      "long_cmp_y_bwd_abs": 1.9073486328125e-05,
+      "bf16_fwd_vs_fp32_mean_abs": 0.00013339689758140594,
+      "bf16_hi_g_bwd_rel": 0.18486698541107882,
+      "layer_fwd_ms": 29.14,
+      "layer_bwd_ms": 37.46,
+      "peak_vram_gb": 3.65,
+      "est_8l_kt_s": 123.0,
+      "dq": 2.86102294921875e-06,
+      "dk": 2.5033950805664062e-06,
+      "dv": 1.1920928955078125e-06,
+      "dg": 3.0174851417541504e-07,
+      "da": 6.407499313354492e-07,
+      "dtau": 1.4901161193847656e-07,
+      "db_null": 3.814697265625e-06,
+      "db_birth": 2.5331974029541016e-07,
+      "dg_omega": 2.86102294921875e-06,
+      "dki": 0.0,
+      "dvi": 0.0
+    },
+    "smoke_cpu": false,
+    "seed": 0,
+    "seq_len": 4096,
+    "chunk_size": 64,
+    "prec_update_every": 2,
+    "eff_tokens_per_step": 65536,
+    "micro_batch_size": 16,
+    "wall_s": 240.0,
+    "vocab_size": 8192,
+    "rare_vocab": 1638,
+    "train_tokens": 24414322,
+    "val_tokens": 144217,
+    "diabla_pairs": 801,
+    "total_elapsed_s": 718.59
+  },
+  "arms": {
+    "A8_bw_vmf_chunk_8l": {
+      "arm": "A8_bw_vmf_chunk_8l",
+      "n_params": 35520912,
+      "steps": 496,
+      "tokens_seen": 32505856,
+      "tok_per_s": 135248.4,
+      "actual_train_s": 240.342,
+      "compile_s": 56.49,
+      "peak_vram_mb": 33525.7,
+      "extra_dynamo_graphs": 2,
+      "last_loss": 3.422,
+      "bw_diag": {
+        "tau_mean": 10.3581,
+        "tau_min": 9.281,
+        "tau_max": 11.6807,
+        "b_null_mean": -0.2562,
+        "b_null_min": -0.3774,
+        "b_null_max": -0.0678,
+        "mean_used_slots": 5.61,
+        "mean_g": 0.6365,
+        "b_birth_mean": 0.4416,
+        "b_birth_min": 0.1276,
+        "b_birth_max": 0.5975,
+        "g_omega_mean": 0.5307,
+        "g_omega_min": 0.4643,
+        "g_omega_max": 0.5783
+      },
+      "curve": [
+        {
+          "t_s": 60.202,
+          "step": 124,
+          "tokens": 8126464,
+          "bpc": 1.5935,
+          "drift": 1.8e-07
+        },
+        {
+          "t_s": 120.25,
+          "step": 248,
+          "tokens": 16252928,
+          "bpc": 1.4812,
+          "drift": 1.8e-07
+        },
+        {
+          "t_s": 180.298,
+          "step": 372,
+          "tokens": 24379392,
+          "bpc": 1.4262,
+          "drift": 1.8e-07
+        },
+        {
+          "t_s": 240.342,
+          "step": 496,
+          "tokens": 32505856,
+          "bpc": 1.3441,
+          "drift": 1.8e-07
+        }
+      ],
+      "fineweb_4k": {
+        "n_windows": 16,
+        "val_bpc_raw": 1.3184,
+        "bpc_early": 1.5414,
+        "bpc_late": 1.3207,
+        "delta_long": 0.2207,
+        "repeat_rare": {
+          "first_rare_bpc": 1.5013,
+          "repeat_rare_bpc": 1.7391,
+          "freq_bpc": 1.3098,
+          "repeat_gain_bpc": -0.2378,
+          "n_first_rare": 1094,
+          "n_repeat_rare": 522
+        },
+        "e2_ep_latent": {
+          "val_bpc": 1.2852,
+          "gain_bpc": 0.0331,
+          "mean_lam": 0.0224,
+          "max_kraft_err": 6e-07
+        },
+        "example_good": {
+          "bpc": 1.0294,
+          "prompt": "ent productif et budgétaire de la France, avec trois grands principes d’action.\nLe premier, c’est le retour progressif à",
+          "expected": " l’équilibre des comptes publics. Non pas pour je ne",
+          "predicted": " la’économie budg pays,.\n seulement seulement leû"
+        },
+        "example_bad": {
+          "bpc": 1.5516,
+          "prompt": " ciné, le people et la sexo. Découvrez des astuces beauté et maquillage, des conseils, des news exclusives sur vos stars",
+          "expected": " préférés. Les dernières infos mode à ne pas ra",
+          "predicted": ".érés,\n jeux nouveautésos de, découvrir pas manquer"
+        },
+        "max_sphere_norm_drift": 1.8e-07,
+        "nll_by_chunk_pos": {
+          "pos0": 3.5435,
+          "pos1_3": 3.5745,
+          "pos4_15": 3.5484,
+          "pos16_63": 3.5249
+        }
+      },
+      "diabla_p2": {
+        "n_pairs": 120,
+        "noisy_bpc": 1.6685,
+        "norm_bpc": 1.5867,
+        "example_good": {
+          "bpc": 0.7147,
+          "noisy": "Je vous remercie pour votre temps",
+          "norm": "Je vous remercie pour votre temps.",
+          "pred_top1": "une souhaitecie de votre soutien"
+        },
+        "example_bad": {
+          "bpc": 11.3114,
+          "noisy": "oui!",
+          "norm": "Oui!",
+          "pred_top1": " pour,"
+        }
+      },
+      "needle_4k": {
+        "k_eval": 1,
+        "dt": 1.0,
+        "n_windows": 16,
+        "delta_bits_first_tok_q1": 0.0184,
+        "delta_bits_first_tok_q2": 0.0139,
+        "em_q1": 0.0,
+        "em_q2": 0.0,
+        "delta_bits_sum_tf_q1": 0.0628,
+        "delta_bits_sum_tf_q2": 0.0277,
+        "example_good": {
+          "prompt": "Code secret : fontaine = 5734 ... Réponse :",
+          "expected": "5734",
+          "predicted_q1": "\n5%",
+          "predicted_q2": " vous.%",
+          "delta_bits_first_tok_q1": 0.1113,
+          "delta_bits_first_tok_q2": 0.108,
+          "em_q1": false,
+          "em_q2": false
+        },
+        "example_bad": {
+          "prompt": "Code secret : navire = 6507 ... Réponse :",
+          "expected": "6507",
+          "predicted_q1": "\n9€",
+          "predicted_q2": " P1€",
+          "delta_bits_first_tok_q1": -0.0887,
+          "delta_bits_first_tok_q2": 0.0474,
+          "em_q1": false,
+          "em_q2": false
+        }
+      },
+      "w8a8": {
+        "n_windows": 8,
+        "n_quant_layers": 64,
+        "bpb_base": 1.3441,
+        "w8a8_delta_bpb": 0.006,
+        "w8a8_ptok_delta_bpb": 0.0016,
+        "min_sqnr_per_tensor_db": 10.627,
+        "mean_sqnr_per_tensor_db": 35.801,
+        "weights_restored_ok": true
+      },
+      "inference_probe": {
+        "T4096": {
+          "ctx_len": 4096,
+          "mode": "o1_bw_vmf_chunk_state",
+          "state_mb": 6.062,
+          "ms_per_tok": 37.09,
+          "peak_vram_mb": 602.1
+        },
+        "T8192": {
+          "ctx_len": 8192,
+          "mode": "o1_bw_vmf_chunk_state",
+          "state_mb": 6.062,
+          "ms_per_tok": 37.28,
+          "peak_vram_mb": 602.1
+        }
+      },
+      "generations": {
+        "mean_d4": 0.9809,
+        "samples": {
+          "A_sky": {
+            "prompt": "Pourquoi le ciel est-il bleu en plein jour ? En physique,",
+            "output": " l`histoire des langues ne se voit pas dans la lumière du ciel, et le ciel, l`humain, est le vrai pays.\nC`est le terme de l`histoire du monde qui est le Christ qui est le savant noir, le mal, le mal, le mal, le mal.",
+            "d4": 0.9016
+          },
+          "B_long": {
+            "prompt": "Au début du vingtième siècle, les chercheurs européens ont découvert que",
+            "output": " la déconstruction de la terre de l'Amérique latine est très faible dans le monde.\nLes îles sont des populations tchadiennes qui ont pour but de protéger les terres et de défendre leurs droits, avec des moyens de transport et d'implantation",
+            "d4": 1.0
+          },
+          "C_geo": {
+            "prompt": "La capitale de la France est située sur les rives de la",
+            "output": " province de Kerkova, à moins de 4 km en face de la mer, avec des carrés de pêche.\nLe parc de Gerlando est situé au pied des monts de Marrakech, à l'est de Maubin, à proximité d'un bateau de",
+            "d4": 1.0
+          },
+          "D_hist": {
+            "prompt": "Pendant la Révolution française de 1789, l'Assemblée nationale a adopté",
+            "output": " une loi sur la liberté d'expression et la démocratie et la constitution des lois de 1979 et des droits de l'homme. Le rapport du Conseil constitutionnel de 1993 sur la laïcité, qui a été ratifié à l'Assemblée nationale le 9 octobre 2004, n",
+            "d4": 1.0
+          },
+          "E_typos": {
+            "prompt": "Pk le ciel é bleu kan il fé bo é ke le soleil brille ?",
+            "output": "\nEt il dit: Et en m'avez-vous déjà bien été?\nBanque , l'histoire en a pris le pouvoir.\nBeyoncé est donc en tête de l'histoire. En effet, l'Auberge d'Avignon se tient pour la première fois",
+            "d4": 1.0
+          },
+          "F_ignorance": {
+            "prompt": "Selon le traité inconnu du flurblop de Martinez publié en 1842,",
+            "output": " le rapport de M. Pierre Soro est présenté comme un arrêt de la mairie dans le cadre du mandat de M. Pierre Rossignon.\nLe gouvernement conservateur de la région a indiqué que la France n'a pas adopté des dispositions en matière d'applicatio",
+            "d4": 0.9836
+          }
+        }
+      }
+    }
+  }
+}

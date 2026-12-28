@@ -202,13 +202,20 @@ def _check_scan_backward_parity(
     t0 = torch.linspace(7.5, 14.0, n_h, dtype=torch.float32)
     bn0 = torch.linspace(-0.2, 0.45, n_h, dtype=torch.float32)
     bb0 = torch.linspace(0.35, 0.85, n_h, dtype=torch.float32)
+    gw0 = torch.sigmoid(torch.linspace(-1.0, 1.0, n_h, dtype=torch.float32))
+    n_rp = d_h // 4
+    pr0 = (
+        10000.0 ** (-2.0 * torch.arange(n_rp, dtype=torch.float32) / float(2 * n_rp))
+        if n_rp > 0
+        else torch.empty((0,), dtype=torch.float32)
+    )
     st0 = bw_vmf_chunk_init_state(bsz, n_h, m_slots, d_h, torch.device("cpu"))
 
-    qr, kr, vr, gr, ar, tr, bnr, bbr = (
-        x.detach().clone().requires_grad_(True) for x in (q0, k0, v0, g0, a0, t0, bn0, bb0)
+    qr, kr, vr, gr, ar, tr, bnr, bbr, gwr = (
+        x.detach().clone().requires_grad_(True) for x in (q0, k0, v0, g0, a0, t0, bn0, bb0, gw0)
     )
-    qc, kc, vc, gc, ac, tc, bnc, bbc = (
-        x.detach().clone().requires_grad_(True) for x in (q0, k0, v0, g0, a0, t0, bn0, bb0)
+    qc, kc, vc, gc, ac, tc, bnc, bbc, gwc = (
+        x.detach().clone().requires_grad_(True) for x in (q0, k0, v0, g0, a0, t0, bn0, bb0, gw0)
     )
     ki_r = st0.keys.detach().clone().requires_grad_(True)
     vi_r = st0.values.detach().clone().requires_grad_(True)
@@ -218,7 +225,19 @@ def _check_scan_backward_parity(
     st_c = BWVMFChunkState(ki_c, vi_c, st0.sigma, st0.whitener, st0.counts)
 
     y_r, sf_r = bw_vmf_chunk_scan_ref(
-        qr, kr, vr, gr, ar, tr, bnr, bbr, st_r, chunk_size=cs, prec_update_every=prec_every
+        qr,
+        kr,
+        vr,
+        gr,
+        ar,
+        tr,
+        bnr,
+        bbr,
+        st_r,
+        chunk_size=cs,
+        prec_update_every=prec_every,
+        g_omega=gwr,
+        phi_rot=pr0,
     )
     y_c, sf_c = bw_vmf_chunk_scan(
         qc,
@@ -234,6 +253,8 @@ def _check_scan_backward_parity(
         use_compile=False,
         use_kernels=True,
         prec_update_every=prec_every,
+        g_omega=gwc,
+        phi_rot=pr0,
     )
     assert float((y_r - y_c).abs().max().item()) < 1e-6
     assert float((sf_r.keys - sf_c.keys).abs().max().item()) < 1e-6
@@ -251,9 +272,9 @@ def _check_scan_backward_parity(
         (y_c * dy).sum() + (sf_c.keys * dk_f).sum() + (sf_c.values * dv_f).sum()
     )
     for name, xr, xc in zip(
-        ("dq", "dk", "dv", "dg", "da", "dtau", "db_null", "db_birth", "dki", "dvi"),
-        (qr, kr, vr, gr, ar, tr, bnr, bbr, ki_r, vi_r),
-        (qc, kc, vc, gc, ac, tc, bnc, bbc, ki_c, vi_c),
+        ("dq", "dk", "dv", "dg", "da", "dtau", "db_null", "db_birth", "dg_omega", "dki", "dvi"),
+        (qr, kr, vr, gr, ar, tr, bnr, bbr, gwr, ki_r, vi_r),
+        (qc, kc, vc, gc, ac, tc, bnc, bbc, gwc, ki_c, vi_c),
         strict=True,
     ):
         assert xr.grad is not None and xc.grad is not None
@@ -266,7 +287,7 @@ def _check_scan_backward_parity(
 
 
 def test_03_checkpointed_autograd_exact_parity_incomplete_tail() -> None:
-    """Invariant 3 : backward 3 étapes + `B1`/`B2` (8 `bmm` + 2 `B1`, 0 noyau dans Dynamo) == ref."""
+    """Invariant 3 : backward 3 étapes + `B1`/`B2` (13 `bmm` + 2 `B1`, 0 noyau dans Dynamo) == ref."""
     bmm_calls = 0
     autograd_refs = 0
     for fn in (_bw_vmf_chunk_bwd_post, _bw_vmf_chunk_bwd_pre):
@@ -283,7 +304,7 @@ def test_03_checkpointed_autograd_exact_parity_incomplete_tail() -> None:
             for node in ast.walk(tree)
             if isinstance(node, ast.Attribute) and node.attr == "autograd"
         )
-    assert bmm_calls == 8, f"Attendu 8 bmm (post+pre) + 2 B1 = 10, trouvé {bmm_calls}"
+    assert bmm_calls == 13, f"Attendu 13 bmm (post+pre) + 2 B1, trouvé {bmm_calls}"
     assert autograd_refs == 0, f"autograd interdit dans le backward manuel ({autograd_refs})"
     # Aucun noyau Triton/CUDA ne doit être appelé dans les fonctions compilées fullgraph=True
     for stage_fn in (
@@ -491,7 +512,9 @@ def test_06_tau_scale_invariance_and_w_assign_simplex() -> None:
         layer = BWVMFChunkLayer(4 * d_h, 4, n_slots=16, chunk_size=8, compile_chunk=False)
         assert layer.tau_min == 1.0 and math.isclose(layer.tau_max, exp_max)
         assert torch.allclose(layer.tau_values(), torch.full((4,), exp_init), atol=1e-5)
-        assert torch.allclose(layer.b_birth_values(), torch.full((4,), 2.0), atol=1e-5)
+        assert torch.allclose(layer.b_birth_values(), torch.full((4,), 0.0), atol=1e-5)
+        assert torch.allclose(layer.g_omega_values(), torch.full((4,), 0.5), atol=1e-5)
+        assert torch.allclose(layer.w_gates.bias[4:], torch.linspace(-8.52, -3.89, 4), atol=1e-5)
 
     # Exactitude CRP mémoire vide (i=0) + somme de ligne w_assign == 1 en FP32 et BF16
     torch.manual_seed(66)
@@ -757,6 +780,8 @@ def test_09_multimodal_equilibrium_and_zero_shock_expansion() -> None:
         assert blk.mem.w_gates.weight.grad is not None
         assert float(blk.mem.w_gates.weight.grad[:old_h, old_d:].norm().item()) > 0.0
         assert float(blk.mem.w_gates.weight.grad[new_h : new_h + old_h, old_d:].norm().item()) > 0.0
+        assert blk.mem.raw_omega.grad is not None
+        assert float(blk.mem.raw_omega.grad[:old_h].norm().item()) > 0.0
 
     # Après 1 pas d'optimiseur, 100 % des nouvelles tranches reçoivent un gradient non nul
     opt = torch.optim.SGD(expanded.parameters(), lr=0.1)
@@ -777,6 +802,8 @@ def test_09_multimodal_equilibrium_and_zero_shock_expansion() -> None:
         assert float(blk.mem.raw_b_null.grad[old_h:].norm().item()) > 0.0
         assert blk.mem.raw_b_birth.grad is not None
         assert float(blk.mem.raw_b_birth.grad[old_h:].norm().item()) > 0.0
+        assert blk.mem.raw_omega.grad is not None
+        assert float(blk.mem.raw_omega.grad[old_h:].norm().item()) > 0.0
         assert blk.ff_gate.weight.grad is not None and blk.ff_up.weight.grad is not None
         assert float(blk.ff_gate.weight.grad[old_ff:, :].norm().item()) > 0.0
         assert float(blk.ff_up.weight.grad[old_ff:, :].norm().item()) > 0.0
@@ -896,9 +923,9 @@ def test_10_step_decode_prec_update_every_and_bf16_write_cap() -> None:
             use_compile=False,
             use_kernels=True,
         )
-    # Vérifie que p_birth (index 12 + 8) et w_assign (index 12 + 11) restent strictement FP32
-    assert saved_info[12 + 8] == ((2, 2, cs), torch.float32), saved_info[12 + 8]
-    assert saved_info[12 + 11] == ((2, 2, cs, m_slots), torch.float32), saved_info[12 + 11]
+    # Vérifie que p_birth (index 14 + 8) et w_assign (index 14 + 11) restent strictement FP32
+    assert saved_info[14 + 8] == ((2, 2, cs), torch.float32), saved_info[14 + 8]
+    assert saved_info[14 + 11] == ((2, 2, cs, m_slots), torch.float32), saved_info[14 + 11]
     dy = torch.randn_like(y_r)
     torch.autograd.backward((y_r * dy).sum())
     torch.autograd.backward((y_c * dy).sum())
@@ -1043,7 +1070,7 @@ def test_11_graph_lease_cache_and_expand_capacity_clears_cache() -> None:
         compile_chunk=False,
     )
     model = BWVMFChunkLM(cfg)
-    dummy_key: _GraphKey = (4, 2, 64, 64, 64, 1, torch.float32)
+    dummy_key: _GraphKey = (4, 2, 64, 64, 64, 1, 16, torch.float32)
     sentinel = object()
     for blk in model.blocks:
         assert isinstance(blk, BWVMFChunkBlock)
@@ -1169,3 +1196,223 @@ def test_12_needle_retention_and_klein_ff_bound() -> None:
     rms_per_tok = captured[0].float().pow(2).mean(dim=-1).sqrt()
     max_rms = float(rms_per_tok.max().item())
     assert max_rms <= 1.0, f"Borne Klein violée sur ff_down : max_rms={max_rms:.6f}"
+
+
+def test_step_decode_parity_loxo_rel() -> None:
+    """Gate N0 #3 : parité exacte `forward` vs `step_decode` sur `T=192` (3 blocs `B=64`, `raw_omega != 0`)."""
+    torch.manual_seed(130)
+    cfg = BWVMFChunkConfig(
+        vocab_size=32,
+        d_model=128,
+        n_layers=2,
+        n_heads=2,
+        d_ff=256,
+        n_slots=64,
+        chunk_size=64,
+        k_train=1,
+        compile_chunk=False,
+    )
+    model = BWVMFChunkLM(cfg)
+    with torch.no_grad():
+        for idx_blk, blk in enumerate(model.blocks):
+            assert isinstance(blk, BWVMFChunkBlock)
+            blk.mem.raw_omega.copy_(torch.tensor([-1.2 + 0.3 * idx_blk, 0.9 - 0.2 * idx_blk]))
+    model.eval()
+    ids = torch.randint(0, 32, (1, 192))
+    with torch.no_grad():
+        x0 = st = model._init_state(ids)
+        logits_fwd, st_fwd = model._iter_blocks(st, x0)
+        lg_fwd = model._readout_logits(logits_fwd)
+
+        dec_states = model.init_decode_states(1, ids.device, torch.float32)
+        dec_lgs: list[torch.Tensor] = []
+        for t in range(ids.shape[1]):
+            lg_t, _, dec_states = model.step_decode(ids[:, t], dec_states)
+            dec_lgs.append(lg_t)
+        lg_dec = torch.stack(dec_lgs, dim=1)
+        err_lg = float((lg_fwd - lg_dec).abs().max().item())
+        assert err_lg < 1e-5, f"step_decode loxo_rel logits err={err_lg:.2e}"
+        for st_f, st_d in zip(st_fwd, dec_states, strict=True):
+            err_k = float((st_f.keys - st_d.keys).abs().max().item())
+            assert err_k < 1e-5, f"step_decode loxo_rel K_mem err={err_k:.2e}"
+
+
+def test_init_calibration_chunk0_and_match() -> None:
+    """Gate N0 #4 : calibration `b_birth=0.0, d_h=64, tau=8` sur Chunk 0 (64 ortho) et match `K_eff=64`."""
+    d_h, b_len, m_slots = 64, 64, 64
+    tau = 8.0
+    b_birth = 0.0
+    g_val = torch.sigmoid(torch.tensor(2.0)).item()
+
+    # 1) Chunk 0 (c_prev = 0) sur 64 clés orthogonales : sum(p_birth) dans [20, 45]
+    tril = torch.ones((b_len, b_len), dtype=torch.bool).tril(diagonal=-1)
+    g_det = torch.full((1, b_len), g_val)
+    k_eff_c0 = g_det.cumsum(dim=-1) - g_det
+    l_mem_c0 = torch.full((1, b_len, m_slots), _NEG_INF)
+    l_loc_c0 = torch.where(tril, torch.log(g_det).unsqueeze(1), _NEG_INF)
+    l_birth_c0 = (
+        torch.log(k_eff_c0 + 1.0).unsqueeze(-1) + (tau * tau) / (2.0 * float(d_h)) + b_birth
+    )
+    p_birth_c0 = torch.softmax(torch.cat((l_mem_c0, l_loc_c0, l_birth_c0), dim=-1), dim=-1)[..., -1]
+    expected_slots = float(p_birth_c0.sum().item())
+    assert 20.0 <= expected_slots <= 45.0, f"Effondrement/thrashing Chunk 0 : {expected_slots:.2f}"
+
+    # 2) K_eff = 64 avec match s = 0.85 : p_birth < 0.20
+    s_mem = torch.zeros((1, 1, m_slots))
+    s_mem[0, 0, 0] = 0.85
+    c_full = torch.full((1, m_slots), 20.0)
+    pres_raw = -torch.expm1(-c_full)
+    l_mem_m = torch.log(pres_raw).unsqueeze(1) + tau * s_mem
+    k_eff_m = pres_raw.sum(dim=-1, keepdim=True).unsqueeze(-1)
+    l_birth_m = torch.log(k_eff_m + 1.0) + (tau * tau) / (2.0 * float(d_h)) + b_birth
+    p_birth_m = float(
+        torch.softmax(torch.cat((l_mem_m, l_birth_m), dim=-1), dim=-1)[0, 0, -1].item()
+    )
+    assert p_birth_m < 0.20, f"Thrashing sur match s=0.85 : p_birth={p_birth_m:.4f}"
+
+
+def test_layer_analytic_backward_parity_with_dg_omega() -> None:
+    """Parité backward analytique complète de `BWVMFChunkLayer` incluant `dg_omega` (< 1e-4)."""
+    torch.manual_seed(140)
+    bsz, seq_len, d_model, n_heads, n_slots, cs = 2, 20, 64, 4, 16, 8
+    layer_a = BWVMFChunkLayer(
+        d_model, n_heads, n_slots=n_slots, chunk_size=cs, compile_chunk=False, use_kernels=True
+    )
+    with torch.no_grad():
+        layer_a.raw_omega.copy_(torch.linspace(-0.8, 0.8, n_heads))
+    x_in = torch.randn((bsz, seq_len, d_model))
+    dy = torch.randn((bsz, seq_len, d_model))
+
+    # Backward analytique via BWVMFChunkLayer
+    xa = x_in.detach().clone().requires_grad_(True)
+    ya, _ = layer_a.forward_with_state(xa)
+    torch.autograd.backward((ya * dy).sum())
+
+    # Backward de référence via bw_vmf_chunk_scan_ref sur les mêmes poids
+    layer_r = BWVMFChunkLayer(
+        d_model, n_heads, n_slots=n_slots, chunk_size=cs, compile_chunk=False, use_kernels=False
+    )
+    layer_r.load_state_dict(layer_a.state_dict())
+    xr = x_in.detach().clone().requires_grad_(True)
+    qr, kr, vr, gr, ar = layer_r._project_inputs(xr)
+    st0 = bw_vmf_chunk_init_state(bsz, n_heads, n_slots, d_model // n_heads, xr.device)
+    yr_h, _ = bw_vmf_chunk_scan_ref(
+        qr,
+        kr,
+        vr,
+        gr,
+        ar,
+        layer_r.tau_values(),
+        layer_r.b_null_values(),
+        layer_r.b_birth_values(),
+        st0,
+        chunk_size=cs,
+        kappa=layer_r.kappa,
+        g_omega=layer_r.g_omega_values(),
+        phi_rot=layer_r.phi_rot,
+    )
+    yr = layer_r.w_o(yr_h.transpose(1, 2).contiguous().reshape(bsz, seq_len, d_model))
+    assert float((ya.detach() - yr.detach()).abs().max().item()) < 1e-6
+    torch.autograd.backward((yr * dy).sum())
+
+    assert xa.grad is not None and xr.grad is not None
+    assert float((xa.grad - xr.grad).abs().max().item()) < 1e-4
+    for (na, pa), (nr, pr) in zip(
+        layer_a.named_parameters(), layer_r.named_parameters(), strict=True
+    ):
+        assert na == nr
+        assert pa.grad is not None and pr.grad is not None, f"grad manquant sur {na}"
+        err = float((pa.grad - pr.grad).abs().max().item())
+        assert err < 1e-4, f"layer backward parity {na}: err={err:.3e}"
+    assert layer_a.raw_omega.grad is not None
+    assert float(layer_a.raw_omega.grad.abs().max().item()) > 0.0
+
+
+def test_no_intra_chunk_self_eviction() -> None:
+    """Blocker #1 : en Chunk 0 (`c_prev==0`), 3 fusions `p_loc` accumulent `c_new > 2.0`, 0 fuite."""
+    from oracle.bw_vmf_chunk import _bw_vmf_chunk_core
+
+    bh, b_len, m_slots, d_h = 1, 4, 8, 16
+    q_orth, _ = torch.linalg.qr(torch.eye(d_h, dtype=torch.float32))
+    k_same = q_orth[0].view(1, 1, d_h).expand(bh, b_len, d_h).clone()
+    v_dist = q_orth[:b_len].view(bh, b_len, d_h).clone()
+    g_c = torch.full((bh, b_len), 0.9, dtype=torch.float32)
+    a_zero = torch.zeros((bh, b_len), dtype=torch.float32)
+    tau = torch.full((bh,), 16.0)
+    b_null = torch.zeros((bh,))
+    b_birth = torch.zeros((bh,))
+
+    # 1) Chunk 0 (c_prev == 0) : naissance à t=0 + 3 fusions p_loc -> c_new > 2.0 & fondateur préservé
+    st0 = bw_vmf_chunk_init_state(1, bh, m_slots, d_h, torch.device("cpu"))
+    _, _, v_new, c_new, _ = _bw_vmf_chunk_core(
+        k_same,
+        k_same,
+        v_dist,
+        g_c,
+        a_zero,
+        st0.keys.reshape(bh, m_slots, d_h),
+        st0.values.reshape(bh, m_slots, d_h),
+        st0.whitener.reshape(bh, d_h, d_h),
+        st0.counts.reshape(bh, m_slots),
+        tau,
+        b_null,
+        b_birth,
+        8.0,
+    )
+    born_slot = int(c_new[0].argmax().item())
+    c_born = float(c_new[0, born_slot].item())
+    assert c_born > 2.0, f"Effondrement c_new <= 1.0 détecté : c_new={c_born:.4f}"
+    # Le poids du token fondateur (v_dist[0, 0]) doit être préservé (> 0.15 vs ~0.007 sous auto-éviction)
+    founder_dot = float((v_new[0, born_slot] * v_dist[0, 0]).sum().item())
+    assert founder_dot > 0.15, f"Token fondateur auto-évincé : dot={founder_dot:.4f}"
+
+    # 2) Zéro fuite d'éviction sur les slots intacts (alpha == 0 -> beta_old[m'] == 1.0 exact)
+    c_prev_mix = torch.zeros((bh, m_slots), dtype=torch.float32)
+    c_prev_mix[0, 5] = 5.0
+    k_prev_mix = torch.zeros((bh, m_slots, d_h), dtype=torch.float32)
+    k_prev_mix[0, 5] = q_orth[6]  # orthogonal à k_same
+    v_prev_mix = torch.zeros((bh, m_slots, d_h), dtype=torch.float32)
+    v_prev_mix[0, 5] = q_orth[7]
+    _, _, _, c_after, _ = _bw_vmf_chunk_core(
+        k_same,
+        k_same,
+        v_dist,
+        g_c,
+        a_zero,
+        k_prev_mix,
+        v_prev_mix,
+        st0.whitener.reshape(bh, d_h, d_h),
+        c_prev_mix,
+        tau,
+        b_null,
+        b_birth,
+        8.0,
+    )
+    assert float(c_after[0, 5].item()) >= 5.0, (
+        f"Éviction croisée parasite sur slot intact 5 : {c_after[0, 5].item():.6f}"
+    )
+
+    # Vérifie directement beta_old[m'] == 1.0 quand tous les tokens naissent/fusionnent sur le slot 0
+    w_assign_s0 = torch.zeros((bh, b_len, m_slots), dtype=torch.float32)
+    w_assign_s0[:, :, 0] = 1.0
+    p_birth_s0 = torch.tensor([[0.95, 0.05, 0.05, 0.05]], dtype=torch.float32)
+    slot_idx_s0 = torch.zeros((bh, b_len), dtype=torch.int64)
+    _, _, _, _, post_ctx = _bw_vmf_chunk_post_assign(
+        k_same,
+        v_dist,
+        g_c,
+        a_zero,
+        p_birth_s0,
+        w_assign_s0,
+        slot_idx_s0,
+        k_prev_mix,
+        v_prev_mix,
+        st0.sigma.reshape(bh, d_h, d_h),
+        c_prev_mix,
+        torch.eye(d_h, dtype=torch.float32),
+        8.0,
+    )
+    beta_old = post_ctx[1]
+    assert math.isclose(float(beta_old[0, 5].item()), 1.0, abs_tol=1e-6), (
+        f"beta_old[5] != 1.0 : {beta_old[0, 5].item():.6f}"
+    )

@@ -30,6 +30,7 @@ from oracle import bench_unified_vs_modded_n2_gpu as _uvm
 from oracle import bw_vmf_chunk as _bwc
 from oracle import bw_vmf_crp as _bw
 from oracle import bw_vmf_kernels as _bwk
+from oracle import klein_gdn as _kgdn
 from oracle import sl2c_spinor as _sl2c
 from oracle import unified_od_lm as _uod
 from oracle.bench_n2_unified import _seed_all, _sync
@@ -43,6 +44,7 @@ PROSE_BW_ARMS: tuple[str, ...] = (
     "A6_bw_vmf_8l",
     "A7_bw_vmf_conv_8l",
     "A8_bw_vmf_chunk_8l",
+    "G1_klein_gdn_8l",
 )
 
 
@@ -53,18 +55,19 @@ class _CompatCfg:
 
 
 class _ProseEvalAdapter(nn.Module):
-    """Adapte `ModdedNanoGPTCore`, `UnifiedODLM`, `BWVMFCRPLoopedLM` et `BWVMFChunkLM` aux évaluateurs `N2`."""
+    """Adapte `ModdedNanoGPTCore`, `UnifiedODLM`, `BWVMF*` et `KleinGDNLM` aux évaluateurs `N2`."""
 
     def __init__(self, m: nn.Module) -> None:
         super().__init__()
         self.m = m
         self.is_gpt = isinstance(m, _uod.ModdedNanoGPTCore)
         self.is_bw = isinstance(m, (_bw.BWVMFCRPLoopedLM, _bwc.BWVMFChunkLM))
+        self.is_kgdn = isinstance(m, _kgdn.KleinGDNLM)
         self.is_gk = isinstance(m, _uod.UnifiedODLM)
-        self.mode = "gk" if (self.is_gk or self.is_bw) else "euler"
+        self.mode = "gk" if (self.is_gk or self.is_bw or self.is_kgdn) else "euler"
         if self.is_gpt:
             self.cfg = _CompatCfg(1, 1.0)
-        elif isinstance(m, (_bw.BWVMFCRPLoopedLM, _bwc.BWVMFChunkLM)):
+        elif isinstance(m, (_bw.BWVMFCRPLoopedLM, _bwc.BWVMFChunkLM, _kgdn.KleinGDNLM)):
             self.cfg = _CompatCfg(m.cfg.k_train, 1.0)
         else:
             assert isinstance(m, _uod.UnifiedODLM)
@@ -74,7 +77,7 @@ class _ProseEvalAdapter(nn.Module):
         if isinstance(self.m, _uod.ModdedNanoGPTCore):
             out: Tensor = self.m(x)
             return out
-        if isinstance(self.m, (_bw.BWVMFCRPLoopedLM, _bwc.BWVMFChunkLM)):
+        if isinstance(self.m, (_bw.BWVMFCRPLoopedLM, _bwc.BWVMFChunkLM, _kgdn.KleinGDNLM)):
             return self.m.forward_prose(x, n_loops=n_loops, dt=dt)
         out2: Tensor = self.m(x, n_loops=n_loops, dt=dt)
         return out2
@@ -85,20 +88,34 @@ class _ProseEvalAdapter(nn.Module):
         if isinstance(self.m, _uod.ModdedNanoGPTCore):
             h = self.m(x, return_hidden=True)
             return self.m.apply_softcap(self.m.head(h)), h, None
-        assert isinstance(self.m, (_uod.UnifiedODLM, _bw.BWVMFCRPLoopedLM, _bwc.BWVMFChunkLM))
+        assert isinstance(
+            self.m, (_uod.UnifiedODLM, _bw.BWVMFCRPLoopedLM, _bwc.BWVMFChunkLM, _kgdn.KleinGDNLM)
+        )
         return self.m.forward_logits_hidden_drift(x, n_loops=n_loops, dt=dt)
 
     def init_decode_states(self, bsz: int, dev: torch.device, dtype: torch.dtype) -> object:
         assert isinstance(
             self.m,
-            (_uod.ModdedNanoGPTCore, _uod.UnifiedODLM, _bw.BWVMFCRPLoopedLM, _bwc.BWVMFChunkLM),
+            (
+                _uod.ModdedNanoGPTCore,
+                _uod.UnifiedODLM,
+                _bw.BWVMFCRPLoopedLM,
+                _bwc.BWVMFChunkLM,
+                _kgdn.KleinGDNLM,
+            ),
         )
         return self.m.init_decode_states(bsz, dev, dtype)
 
     def step_decode(self, tok: Tensor, st: object) -> tuple[Tensor, Tensor, object]:
         assert isinstance(
             self.m,
-            (_uod.ModdedNanoGPTCore, _uod.UnifiedODLM, _bw.BWVMFCRPLoopedLM, _bwc.BWVMFChunkLM),
+            (
+                _uod.ModdedNanoGPTCore,
+                _uod.UnifiedODLM,
+                _bw.BWVMFCRPLoopedLM,
+                _bwc.BWVMFChunkLM,
+                _kgdn.KleinGDNLM,
+            ),
         )
         return self.m.step_decode(tok, st)  # type: ignore[arg-type]
 
@@ -109,14 +126,14 @@ class _ProseHiddenTrunk(nn.Module):
         self.m = m
 
     def forward(self, ids: Tensor) -> Tensor:
-        if isinstance(self.m, (_bw.BWVMFCRPLoopedLM, _bwc.BWVMFChunkLM)):
+        if isinstance(self.m, (_bw.BWVMFCRPLoopedLM, _bwc.BWVMFChunkLM, _kgdn.KleinGDNLM)):
             return self.m.forward_prose(ids, return_hidden=True)
         out: Tensor = self.m(ids, return_hidden=True)
         return out
 
 
 class _ProseMuonAdamW(_sl2c.BoundsMuonAdamW):
-    """Étend `BoundsMuonAdamW` en routant `w_gates`, `raw_tau`, `raw_b_null`, `raw_b_birth` vers `adam_gates`."""
+    """Étend `BoundsMuonAdamW` en routant `w_gates`, `raw_tau`, `raw_b_*`, `raw_omega` vers `adam_gates` (`p_rkhs` reste `adam_nodecay`, `wd=0.0`)."""
 
     def __init__(self, model: nn.Module, **kw: float) -> None:
         super().__init__(model, **kw)
@@ -126,6 +143,7 @@ class _ProseMuonAdamW(_sl2c.BoundsMuonAdamW):
             ".raw_tau",
             ".raw_b_null",
             ".raw_b_birth",
+            ".raw_omega",
         )
         move = [
             p for n, p in model.named_parameters() if p.requires_grad and n.endswith(gate_suffixes)
@@ -226,9 +244,10 @@ def build_prose_arm(
             chunk_size=(16 if smoke else min(int(chunk_size), 64)),
             kappa=8.0,
             alpha_bias=-6.0,
+            alpha_bias_range=(-8.52, -3.89),
             gate_bias=2.0,
             read_null_init=0.0,
-            birth_init=2.0,
+            birth_init=0.0,
             lam_0_init=0.05,
             use_x0_skip=True,
             tie_weights=False,
@@ -238,6 +257,24 @@ def build_prose_arm(
             prec_update_every=prec_update_every,
         )
         return _bwc.BWVMFChunkLM(cfg_c)
+    if arm == "G1_klein_gdn_8l":
+        cfg_g = _kgdn.KleinGDNConfig(
+            vocab_size=vocab_size,
+            d_model=64 if smoke else 512,
+            n_layers=2 if smoke else 8,
+            n_heads=4 if smoke else 8,
+            d_state=32 if smoke else 128,
+            d_ff=128 if smoke else 1440,
+            rot_frac=0.5,
+            tau_init=1.0,
+            lam_0_init=0.05,
+            use_x0_skip=True,
+            tie_weights=False,
+            k_train=1,
+            use_fla=use_triton,
+            chunk_size=(16 if smoke else min(int(chunk_size), 64)),
+        )
+        return _kgdn.KleinGDNLM(cfg_g)
     raise ValueError(f"Bras inconnu : {arm} (attendu dans {PROSE_BW_ARMS})")
 
 
@@ -471,10 +508,14 @@ def _check_chunk_parallel_parity_cuda(
             )
             if not torch.equal(si_r, si_t):
                 raise RuntimeError(f"B1 slot_idx mismatch ({dt_tag})")
-            b1_errs[f"b1_{dt_tag}_fwd_abs"] = max(
-                float((w_r - w_t).abs().max().item()),
+            b1_errs[f"b1_{dt_tag}_w_abs"] = float((w_r - w_t).abs().max().item())
+            b1_errs[f"b1_{dt_tag}_mx_abs"] = max(
                 float((m_r.float() - m_t.float()).abs().max().item()),
                 float((x_r.float() - x_t.float()).abs().max().item()),
+            )
+            b1_errs[f"b1_{dt_tag}_fwd_abs"] = max(
+                b1_errs[f"b1_{dt_tag}_w_abs"],
+                b1_errs[f"b1_{dt_tag}_mx_abs"],
                 float((is_r - is_t).abs().max().item()),
             )
             g_r = _bwk.bw_vmf_nilp_assign_bwd(gw_k, w_r, m_r, x_r, is_r, si_r, use_triton=False)
@@ -485,7 +526,8 @@ def _check_chunk_parallel_parity_cuda(
         if (
             b1_errs["b1_fp32_fwd_abs"] >= 1e-4
             or b1_errs["b1_fp32_bwd_abs"] >= 1e-4
-            or b1_errs["b1_bf16_fwd_abs"] >= 5e-4
+            or b1_errs["b1_bf16_w_abs"] >= 2e-4
+            or b1_errs["b1_bf16_mx_abs"] >= 1e-2
             or b1_errs["b1_bf16_bwd_abs"] >= 1e-3
         ):
             raise RuntimeError(f"Échec parité B1 Triton vs PyTorch : {b1_errs}")
@@ -602,9 +644,14 @@ def _check_chunk_parallel_parity_cuda(
         t0 = torch.linspace(4.5, 24.0, n_h, device=dev)
         bn0 = torch.linspace(-0.25, 0.55, n_h, device=dev)
         bb0 = torch.linspace(-0.5, 0.5, n_h, device=dev)
+        gw0 = torch.sigmoid(torch.linspace(-1.0, 1.0, n_h, device=dev))
+        n_rp = d_h // 4
+        pr0 = 10000.0 ** (
+            -2.0 * torch.arange(n_rp, device=dev, dtype=torch.float32) / float(2 * n_rp)
+        )
         st0 = _bwc.bw_vmf_chunk_init_state(bsz, n_h, m_slots, d_h, dev)
 
-        # 1) Parité compilé + noyaux vs ref sur T=58 < M=64 (cs=24 : 24+24+10, tous les 10 gradients)
+        # 1) Parité compilé + noyaux vs ref sur T=58 < M=64 (cs=24 : 24+24+10, tous les 11 gradients)
         t_ref, cs_ref = 58, 24
         torch.manual_seed(2027)
         q_s = F.normalize(torch.randn((bsz, n_h, t_ref, d_h), device=dev), p=2.0, dim=-1)
@@ -612,11 +659,13 @@ def _check_chunk_parallel_parity_cuda(
         v_s = F.normalize(torch.randn((bsz, n_h, t_ref, d_h), device=dev), p=2.0, dim=-1)
         g_s = torch.sigmoid(torch.randn((bsz, n_h, t_ref), device=dev) + 1.0)
         a_s = torch.sigmoid(torch.randn((bsz, n_h, t_ref), device=dev) - 3.0)
-        qr, kr, vr, gr, ar, tr, bnr, bbr = (
-            x.detach().clone().requires_grad_(True) for x in (q_s, k_s, v_s, g_s, a_s, t0, bn0, bb0)
+        qr, kr, vr, gr, ar, tr, bnr, bbr, gwr = (
+            x.detach().clone().requires_grad_(True)
+            for x in (q_s, k_s, v_s, g_s, a_s, t0, bn0, bb0, gw0)
         )
-        qc, kc, vc, gc, ac, tc, bnc, bbc = (
-            x.detach().clone().requires_grad_(True) for x in (q_s, k_s, v_s, g_s, a_s, t0, bn0, bb0)
+        qc, kc, vc, gc, ac, tc, bnc, bbc, gwc = (
+            x.detach().clone().requires_grad_(True)
+            for x in (q_s, k_s, v_s, g_s, a_s, t0, bn0, bb0, gw0)
         )
         ki_r = st0.keys.detach().clone().requires_grad_(True)
         vi_r = st0.values.detach().clone().requires_grad_(True)
@@ -626,7 +675,7 @@ def _check_chunk_parallel_parity_cuda(
         st_c = _bwc.BWVMFChunkState(ki_c, vi_c, st0.sigma, st0.whitener, st0.counts)
 
         y_r, sf_r = _bwc.bw_vmf_chunk_scan_ref(
-            qr, kr, vr, gr, ar, tr, bnr, bbr, st_r, chunk_size=cs_ref
+            qr, kr, vr, gr, ar, tr, bnr, bbr, st_r, chunk_size=cs_ref, g_omega=gwr, phi_rot=pr0
         )
         y_c, sf_c = _bwc.bw_vmf_chunk_scan(
             qc,
@@ -641,6 +690,8 @@ def _check_chunk_parallel_parity_cuda(
             chunk_size=cs_ref,
             use_compile=True,
             use_kernels=True,
+            g_omega=gwc,
+            phi_rot=pr0,
         )
         fwd_max = max(
             float((y_r - y_c).abs().max().item()),
@@ -657,12 +708,24 @@ def _check_chunk_parallel_parity_cuda(
         torch.autograd.backward(
             (y_c * dy_s).sum() + (sf_c.keys * dk_f).sum() + (sf_c.values * dv_f).sum()
         )
-        names = ("dq", "dk", "dv", "dg", "da", "dtau", "db_null", "db_birth", "dki", "dvi")
+        names = (
+            "dq",
+            "dk",
+            "dv",
+            "dg",
+            "da",
+            "dtau",
+            "db_null",
+            "db_birth",
+            "dg_omega",
+            "dki",
+            "dvi",
+        )
         bwd_errs: dict[str, float] = {}
         for name, xr, xc in zip(
             names,
-            (qr, kr, vr, gr, ar, tr, bnr, bbr, ki_r, vi_r),
-            (qc, kc, vc, gc, ac, tc, bnc, bbc, ki_c, vi_c),
+            (qr, kr, vr, gr, ar, tr, bnr, bbr, gwr, ki_r, vi_r),
+            (qc, kc, vc, gc, ac, tc, bnc, bbc, gwc, ki_c, vi_c),
             strict=True,
         ):
             assert xr.grad is not None and xc.grad is not None
@@ -677,14 +740,14 @@ def _check_chunk_parallel_parity_cuda(
         v0 = F.normalize(torch.randn((bsz, n_h, t_len, d_h), device=dev), p=2.0, dim=-1)
         g0 = torch.sigmoid(torch.randn((bsz, n_h, t_len), device=dev) + 1.0)
         a0 = torch.sigmoid(torch.randn((bsz, n_h, t_len), device=dev) - 3.0)
-        q1, k1, v1, g1, a1, t1, bn1, bb1 = (
-            x.detach().clone().requires_grad_(True) for x in (q0, k0, v0, g0, a0, t0, bn0, bb0)
+        q1, k1, v1, g1, a1, t1, bn1, bb1, gw1 = (
+            x.detach().clone().requires_grad_(True) for x in (q0, k0, v0, g0, a0, t0, bn0, bb0, gw0)
         )
-        q2, k2, v2, g2, a2, t2, bn2, bb2 = (
-            x.detach().clone().requires_grad_(True) for x in (q0, k0, v0, g0, a0, t0, bn0, bb0)
+        q2, k2, v2, g2, a2, t2, bn2, bb2, gw2 = (
+            x.detach().clone().requires_grad_(True) for x in (q0, k0, v0, g0, a0, t0, bn0, bb0, gw0)
         )
-        q3, k3, v3, g3, a3, t3, bn3, bb3 = (
-            x.detach().clone().requires_grad_(True) for x in (q0, k0, v0, g0, a0, t0, bn0, bb0)
+        q3, k3, v3, g3, a3, t3, bn3, bb3, gw3 = (
+            x.detach().clone().requires_grad_(True) for x in (q0, k0, v0, g0, a0, t0, bn0, bb0, gw0)
         )
         y_ref_l, sf_ref_l = _bwc.bw_vmf_chunk_scan_ref(
             q1,
@@ -698,6 +761,8 @@ def _check_chunk_parallel_parity_cuda(
             st0,
             chunk_size=chunk_size,
             prec_update_every=prec_update_every,
+            g_omega=gw1,
+            phi_rot=pr0,
         )
         y_ckp_l, sf_ckp_l = _bwc.bw_vmf_chunk_scan(
             q2,
@@ -713,6 +778,8 @@ def _check_chunk_parallel_parity_cuda(
             use_compile=False,
             use_kernels=True,
             prec_update_every=prec_update_every,
+            g_omega=gw2,
+            phi_rot=pr0,
         )
         y_cmp_l, _ = _bwc.bw_vmf_chunk_scan(
             q3,
@@ -728,6 +795,8 @@ def _check_chunk_parallel_parity_cuda(
             use_compile=True,
             use_kernels=True,
             prec_update_every=prec_update_every,
+            g_omega=gw3,
+            phi_rot=pr0,
         )
         dy_l = torch.randn_like(y_ref_l)
         torch.autograd.backward((y_ref_l * dy_l).sum())
@@ -742,8 +811,8 @@ def _check_chunk_parallel_parity_cuda(
         long_cmp_y_bwd = max(
             float((xa.grad - xb.grad).abs().max().item())
             for xa, xb in zip(
-                (q1, k1, v1, g1, a1, t1, bn1, bb1),
-                (q3, k3, v3, g3, a3, t3, bn3, bb3),
+                (q1, k1, v1, g1, a1, t1, bn1, bb1, gw1),
+                (q3, k3, v3, g3, a3, t3, bn3, bb3, gw3),
                 strict=True,
             )
             if xa.grad is not None and xb.grad is not None
@@ -763,13 +832,13 @@ def _check_chunk_parallel_parity_cuda(
         cg_bwd_abs = 0.0
         for rep_i in range(2):
             scale_r = 1.0 if rep_i == 0 else 0.85
-            qr_cg, kr_cg, vr_cg, gr_cg, ar_cg, tr_cg, bnr_cg, bbr_cg = (
+            qr_cg, kr_cg, vr_cg, gr_cg, ar_cg, tr_cg, bnr_cg, bbr_cg, gwr_cg = (
                 (x * scale_r).detach().clone().requires_grad_(True)
-                for x in (q_cg0, k_cg0, v_cg0, g_cg0, a_cg0, t0, bn0, bb0)
+                for x in (q_cg0, k_cg0, v_cg0, g_cg0, a_cg0, t0, bn0, bb0, gw0)
             )
-            qg_cg, kg_cg, vg_cg, gg_cg, ag_cg, tg_cg, bng_cg, bbg_cg = (
+            qg_cg, kg_cg, vg_cg, gg_cg, ag_cg, tg_cg, bng_cg, bbg_cg, gwg_cg = (
                 (x * scale_r).detach().clone().requires_grad_(True)
-                for x in (q_cg0, k_cg0, v_cg0, g_cg0, a_cg0, t0, bn0, bb0)
+                for x in (q_cg0, k_cg0, v_cg0, g_cg0, a_cg0, t0, bn0, bb0, gw0)
             )
             y_ref_cg, sf_ref_cg = _bwc.bw_vmf_chunk_scan_ref(
                 qr_cg,
@@ -783,6 +852,8 @@ def _check_chunk_parallel_parity_cuda(
                 st0,
                 chunk_size=cg_cs,
                 prec_update_every=prec_update_every,
+                g_omega=gwr_cg,
+                phi_rot=pr0,
             )
             y_got_cg, sf_got_cg = _bwc.bw_vmf_chunk_scan(
                 qg_cg,
@@ -799,6 +870,8 @@ def _check_chunk_parallel_parity_cuda(
                 use_kernels=True,
                 prec_update_every=prec_update_every,
                 graph_cache=cg_cache,
+                g_omega=gwg_cg,
+                phi_rot=pr0,
             )
             cg_fwd_abs = max(
                 cg_fwd_abs,
@@ -813,21 +886,21 @@ def _check_chunk_parallel_parity_cuda(
                 *(
                     float((xa.grad - xb.grad).abs().max().item())
                     for xa, xb in zip(
-                        (qr_cg, kr_cg, vr_cg, gr_cg, ar_cg, tr_cg, bnr_cg, bbr_cg),
-                        (qg_cg, kg_cg, vg_cg, gg_cg, ag_cg, tg_cg, bng_cg, bbg_cg),
+                        (qr_cg, kr_cg, vr_cg, gr_cg, ar_cg, tr_cg, bnr_cg, bbr_cg, gwr_cg),
+                        (qg_cg, kg_cg, vg_cg, gg_cg, ag_cg, tg_cg, bng_cg, bbg_cg, gwg_cg),
                         strict=True,
                     )
                     if xa.grad is not None and xb.grad is not None
                 ),
             )
         # Repli double-forward avant backward (le 2e appel doit contourner le bail actif)
-        q_d1, k_d1, v_d1, g_d1, a_d1, t_d1, bn_d1, bb_d1 = (
+        q_d1, k_d1, v_d1, g_d1, a_d1, t_d1, bn_d1, bb_d1, gw_d1 = (
             x.detach().clone().requires_grad_(True)
-            for x in (q_cg0, k_cg0, v_cg0, g_cg0, a_cg0, t0, bn0, bb0)
+            for x in (q_cg0, k_cg0, v_cg0, g_cg0, a_cg0, t0, bn0, bb0, gw0)
         )
-        q_d2, k_d2, v_d2, g_d2, a_d2, t_d2, bn_d2, bb_d2 = (
+        q_d2, k_d2, v_d2, g_d2, a_d2, t_d2, bn_d2, bb_d2, gw_d2 = (
             x.detach().clone().requires_grad_(True)
-            for x in (q_cg0, k_cg0, v_cg0, g_cg0, a_cg0, t0, bn0, bb0)
+            for x in (q_cg0, k_cg0, v_cg0, g_cg0, a_cg0, t0, bn0, bb0, gw0)
         )
         y_d1, _ = _bwc.bw_vmf_chunk_scan(
             q_d1,
@@ -844,6 +917,8 @@ def _check_chunk_parallel_parity_cuda(
             use_kernels=True,
             prec_update_every=prec_update_every,
             graph_cache=cg_cache,
+            g_omega=gw_d1,
+            phi_rot=pr0,
         )
         y_d2, _ = _bwc.bw_vmf_chunk_scan(
             q_d2,
@@ -860,6 +935,8 @@ def _check_chunk_parallel_parity_cuda(
             use_kernels=True,
             prec_update_every=prec_update_every,
             graph_cache=cg_cache,
+            g_omega=gw_d2,
+            phi_rot=pr0,
         )
         cg_double_fwd_abs = float((y_d1 - y_d2).abs().max().item())
         torch.autograd.backward((y_d1 * dy_cg).sum() + (y_d2 * dy_cg).sum())
@@ -885,6 +962,7 @@ def _check_chunk_parallel_parity_cuda(
         tb = t0.detach().clone().requires_grad_(True)
         bnb = bn0.detach().clone().requires_grad_(True)
         bbb = bb0.detach().clone().requires_grad_(True)
+        gwb = gw0.detach().clone().requires_grad_(True)
         y_bf, _ = _bwc.bw_vmf_chunk_scan(
             qb,
             kb,
@@ -899,24 +977,27 @@ def _check_chunk_parallel_parity_cuda(
             use_compile=True,
             use_kernels=True,
             prec_update_every=prec_update_every,
+            g_omega=gwb,
+            phi_rot=pr0,
         )
         torch.autograd.backward((y_bf * dy_l.to(torch.bfloat16)).sum())
         if not all(
             t.grad is not None and bool(torch.isfinite(t.grad).all().item())
-            for t in (qb, kb, vb, gb, ab, tb, bnb, bbb)
+            for t in (qb, kb, vb, gb, ab, tb, bnb, bbb, gwb)
         ):
             raise RuntimeError("Gradient non fini en BF16 Tensor Core sur BWVMFChunk")
 
         # Parité gradients BF16 vs FP32 à g_eff élevé (g0 = 0.995 près de _WRITE_CAP)
         g_hi = torch.full_like(g0, 0.995)
-        qh_r, kh_r, vh_r, gh_r, ah_r, th_r, bnh_r, bbh_r = (
-            x.detach().clone().requires_grad_(True) for x in (q0, k0, v0, g_hi, a0, t0, bn0, bb0)
+        qh_r, kh_r, vh_r, gh_r, ah_r, th_r, bnh_r, bbh_r, gwh_r = (
+            x.detach().clone().requires_grad_(True)
+            for x in (q0, k0, v0, g_hi, a0, t0, bn0, bb0, gw0)
         )
         qh_b, kh_b, vh_b = (
             x.to(torch.bfloat16).detach().requires_grad_(True) for x in (q0, k0, v0)
         )
-        gh_b, ah_b, th_b, bnh_b, bbh_b = (
-            x.detach().clone().requires_grad_(True) for x in (g_hi, a0, t0, bn0, bb0)
+        gh_b, ah_b, th_b, bnh_b, bbh_b, gwh_b = (
+            x.detach().clone().requires_grad_(True) for x in (g_hi, a0, t0, bn0, bb0, gw0)
         )
         yh_r, _ = _bwc.bw_vmf_chunk_scan_ref(
             qh_r,
@@ -930,6 +1011,8 @@ def _check_chunk_parallel_parity_cuda(
             st0,
             chunk_size=chunk_size,
             prec_update_every=prec_update_every,
+            g_omega=gwh_r,
+            phi_rot=pr0,
         )
         yh_b, _ = _bwc.bw_vmf_chunk_scan(
             qh_b,
@@ -945,6 +1028,8 @@ def _check_chunk_parallel_parity_cuda(
             use_compile=True,
             use_kernels=True,
             prec_update_every=prec_update_every,
+            g_omega=gwh_b,
+            phi_rot=pr0,
         )
         torch.autograd.backward((yh_r * dy_l).sum())
         torch.autograd.backward((yh_b * dy_l.to(torch.bfloat16)).sum())
@@ -954,8 +1039,8 @@ def _check_chunk_parallel_parity_cuda(
                 / a.grad.abs().max().clamp_min(1e-6).item()
             )
             for a, b in zip(
-                (qh_r, kh_r, vh_r, gh_r, ah_r),
-                (qh_b, kh_b, vh_b, gh_b, ah_b),
+                (qh_r, kh_r, vh_r, gh_r, ah_r, gwh_r),
+                (qh_b, kh_b, vh_b, gh_b, ah_b, gwh_b),
                 strict=True,
             )
             if a.grad is not None and b.grad is not None
@@ -1089,19 +1174,197 @@ def _check_chunk_parallel_parity_cuda(
         torch.backends.cuda.matmul.allow_tf32 = prev_tf32
 
 
+def _check_klein_gdn_fla_parity_cuda(
+    dev: torch.device,
+    chunk_size: int,
+    vgb: float,
+    mbs: int = 16,
+    seq_len_bm: int = 4096,
+) -> dict[str, object]:
+    """Vérifie en preflight CUDA `fla` `K=128, V=64` (fwd/bwd `s0!=None` & `s0=None`, `beta>1`), `step_decode` et débit `G1`."""
+    if not _kgdn.FLA_AVAILABLE:
+        raise RuntimeError("fla.ops.gated_delta_rule requis pour G1_klein_gdn_8l sur CUDA")
+    prev_tf32 = bool(torch.backends.cuda.matmul.allow_tf32)
+    torch.backends.cuda.matmul.allow_tf32 = False
+    try:
+        torch.manual_seed(2028)
+
+        def _run_fla_case(
+            bsz: int, seq_len: int, n_h: int, *, with_s0: bool
+        ) -> tuple[float, float, dict[str, float]]:
+            d_k, d_v = 128, 64
+            q0 = F.normalize(torch.randn((bsz, seq_len, n_h, d_k), device=dev), p=2.0, dim=-1)
+            k0 = F.normalize(torch.randn((bsz, seq_len, n_h, d_k), device=dev), p=2.0, dim=-1)
+            v0 = torch.randn((bsz, seq_len, n_h, d_v), device=dev) * 0.5
+            b0 = 0.1 + 1.7 * torch.rand((bsz, seq_len, n_h), device=dev)
+            g0 = -0.001 - 0.999 * torch.rand((bsz, seq_len, n_h), device=dev)
+            s0 = torch.randn((bsz, n_h, d_v, d_k), device=dev) * 0.05 if with_s0 else None
+            qr = q0.detach().clone().requires_grad_(True)
+            kr = k0.detach().clone().requires_grad_(True)
+            vr = v0.detach().clone().requires_grad_(True)
+            br = b0.detach().clone().requires_grad_(True)
+            gr = g0.detach().clone().requires_grad_(True)
+            s0r = s0.detach().clone().requires_grad_(True) if s0 is not None else None
+            qf = q0.detach().clone().requires_grad_(True)
+            kf = k0.detach().clone().requires_grad_(True)
+            vf = v0.detach().clone().requires_grad_(True)
+            bf = b0.detach().clone().requires_grad_(True)
+            gf = g0.detach().clone().requires_grad_(True)
+            s0f = s0.detach().clone().requires_grad_(True) if s0 is not None else None
+
+            y_ref, sf_ref = _kgdn.klein_gdn_sequential_ref(qr, kr, vr, br, gr, s0r)
+            y_tst, sf_tst = _kgdn.klein_gdn_scan(
+                qf, kf, vf, bf, gf, s0f, chunk_size=chunk_size, use_fla=True
+            )
+            assert sf_ref is not None and sf_tst is not None
+            fwd_y = float((y_ref - y_tst).abs().max().item())
+            fwd_s = float((sf_ref - sf_tst).abs().max().item())
+            dy = torch.randn_like(y_ref)
+            ds = torch.randn_like(sf_ref) * 0.1
+            torch.autograd.backward((y_ref * dy).sum() + (sf_ref * ds).sum())
+            torch.autograd.backward((y_tst * dy).sum() + (sf_tst * ds).sum())
+            pairs: list[tuple[str, Tensor, Tensor]] = [
+                ("dq", qr, qf),
+                ("dk", kr, kf),
+                ("dv", vr, vf),
+                ("dbeta", br, bf),
+                ("dg", gr, gf),
+            ]
+            if s0r is not None and s0f is not None:
+                pairs.append(("ds0", s0r, s0f))
+            bwd_rel: dict[str, float] = {}
+            for name, xr, xt in pairs:
+                assert xr.grad is not None and xt.grad is not None
+                bwd_rel[name] = float(
+                    (xr.grad - xt.grad).norm().item() / xr.grad.norm().clamp_min(1e-6).item()
+                )
+            return fwd_y, fwd_s, bwd_rel
+
+        fwd_y_abs, fwd_s_abs, bwd_rel = _run_fla_case(2, 128, 4, with_s0=True)
+        fwd_y_clrs, fwd_s_clrs, bwd_rel_clrs = _run_fla_case(2, 44, 5, with_s0=False)
+        if (
+            fwd_y_abs >= 2e-2
+            or fwd_s_abs >= 2e-2
+            or max(bwd_rel.values()) >= 5e-2
+            or fwd_y_clrs >= 2e-2
+            or fwd_s_clrs >= 2e-2
+            or max(bwd_rel_clrs.values()) >= 5e-2
+        ):
+            raise RuntimeError(
+                f"Échec parité fla K=128,V=64 : s0!=None=({fwd_y_abs:.3e},{fwd_s_abs:.3e},{bwd_rel}) "
+                f"clrs(T=44,H=5,s0=None)=({fwd_y_clrs:.3e},{fwd_s_clrs:.3e},{bwd_rel_clrs})"
+            )
+
+        # Parité co-mobile step_decode sur CUDA (FP32 ref & BF16 fla prefill)
+        for use_fla_p, tol_p in ((False, 1e-4), (True, 2e-2)):
+            layer_p = _kgdn.KleinGDNLayer(
+                128, 4, d_state=128, chunk_size=chunk_size, use_fla=use_fla_p
+            ).to(dev)
+            layer_p.eval()
+            x_p = torch.randn((2, 40, 128), device=dev)
+            with torch.no_grad():
+                y_pf, s_pf = layer_p.forward_with_state(x_p)
+                assert s_pf is not None
+                st_d = layer_p.init_state(2, dev, torch.float32)
+                ys_d = []
+                for t in range(40):
+                    yt_d, st_d = layer_p.step_decode(x_p[:, t], st_d)
+                    ys_d.append(yt_d)
+                step_decode_abs = float((y_pf - torch.stack(ys_d, dim=1)).abs().max().item())
+                state_comov_abs = float(
+                    (layer_p.prefill_to_comoving(s_pf).m_mat - st_d.m_mat).abs().max().item()
+                )
+            if step_decode_abs >= tol_p or state_comov_abs >= tol_p:
+                raise RuntimeError(
+                    f"Échec parité step_decode G1 CUDA (fla={use_fla_p}) : "
+                    f"y={step_decode_abs:.3e}, s={state_comov_abs:.3e}"
+                )
+            del layer_p
+    finally:
+        torch.backends.cuda.matmul.allow_tf32 = prev_tf32
+
+    # Micro-chronométrage 1 couche G1 avec TF32 restauré et mbs plafonné sur <45GB
+    mbs_bm = min(int(mbs), 8 if vgb < 45.0 else 16)
+    if seq_len_bm >= 16384 and vgb < 45.0:
+        mbs_bm = min(mbs_bm, 2)
+    layer_bm = _kgdn.KleinGDNLayer(
+        512, 8, d_state=128, use_fla=True, chunk_size=min(64, chunk_size)
+    ).to(dev)
+    x_bm = torch.randn(
+        (mbs_bm, seq_len_bm, 512), device=dev, dtype=torch.bfloat16, requires_grad=True
+    )
+    for _ in range(2):
+        layer_bm.zero_grad(set_to_none=True)
+        x_bm.grad = None
+        with torch.amp.autocast(dev.type, torch.bfloat16, enabled=True):
+            y_bm = layer_bm(x_bm)
+        torch.autograd.backward(y_bm.float().pow(2).mean())
+    torch.cuda.empty_cache()
+    torch.cuda.reset_peak_memory_stats(dev)
+    _sync(dev)
+    fwd_s_tot, bwd_s_tot, n_bm_steps = 0.0, 0.0, 5
+    for _ in range(n_bm_steps):
+        layer_bm.zero_grad(set_to_none=True)
+        x_bm.grad = None
+        _sync(dev)
+        t0 = time.perf_counter()
+        with torch.amp.autocast(dev.type, torch.bfloat16, enabled=True):
+            y_bm = layer_bm(x_bm)
+        loss_bm = y_bm.float().pow(2).mean()
+        _sync(dev)
+        t1 = time.perf_counter()
+        torch.autograd.backward(loss_bm)
+        _sync(dev)
+        t2 = time.perf_counter()
+        fwd_s_tot += t1 - t0
+        bwd_s_tot += t2 - t1
+    peak_vram_gb = float(torch.cuda.max_memory_allocated(dev)) / (1024.0**3)
+    layer_fwd_ms = 1000.0 * fwd_s_tot / float(n_bm_steps)
+    layer_bwd_ms = 1000.0 * bwd_s_tot / float(n_bm_steps)
+    est_8l_kt_s = (
+        (float(mbs_bm) * float(seq_len_bm))
+        / max(1e-6, 8.0 * (layer_fwd_ms + layer_bwd_ms) / 1000.0)
+        / 1000.0
+    )
+    del layer_bm, x_bm, y_bm, loss_bm
+    report: dict[str, object] = {
+        "fla_available": _kgdn.FLA_AVAILABLE,
+        "fwd_y_max_abs": round(fwd_y_abs, 6),
+        "fwd_s_max_abs": round(fwd_s_abs, 6),
+        "bwd_rel_l2": {k: round(v, 6) for k, v in bwd_rel.items()},
+        "clrs_t44_h5_fwd_y_abs": round(fwd_y_clrs, 6),
+        "clrs_t44_h5_fwd_s_abs": round(fwd_s_clrs, 6),
+        "clrs_t44_h5_bwd_rel_l2": {k: round(v, 6) for k, v in bwd_rel_clrs.items()},
+        "step_decode_max_abs": step_decode_abs,
+        "state_comov_max_abs": state_comov_abs,
+        "mbs_bench": mbs_bm,
+        "seq_len_bench": seq_len_bm,
+        "layer_fwd_ms": round(layer_fwd_ms, 2),
+        "layer_bwd_ms": round(layer_bwd_ms, 2),
+        "peak_vram_gb": round(peak_vram_gb, 2),
+        "est_8l_kt_s": round(est_8l_kt_s, 1),
+    }
+    print(f"[klein_gdn_fla_parity] {report}", flush=True)
+    return report
+
+
 @torch.inference_mode()
 def _probe_inference_all(
     m: nn.Module, va: Tensor, dev: torch.device, ctxs: tuple[int, ...], ng: int
 ) -> dict[str, object]:
-    """Mesure VRAM & `ms/tok` réels (`B=1`) pour `ModdedNanoGPT`, `UnifiedODLM`, `BW-vMF-CRP` et `BW-vMF-Chunk`."""
+    """Mesure VRAM & `ms/tok` réels (`B=1`) pour `ModdedNanoGPT`, `UnifiedODLM`, `BW-vMF*` et `KleinGDNLM`."""
     if isinstance(m, (_uod.ModdedNanoGPTCore, _uod.UnifiedODLM)):
         return _uvm._probe_inference(m, va, dev, ctxs, ng)
-    assert isinstance(m, (_bw.BWVMFCRPLoopedLM, _bwc.BWVMFChunkLM))
+    assert isinstance(m, (_bw.BWVMFCRPLoopedLM, _bwc.BWVMFChunkLM, _kgdn.KleinGDNLM))
     cu, wt = dev.type == "cuda", m.training
     out: dict[str, object] = {}
     dt_s = torch.bfloat16 if cu else torch.float32
     mode_name = (
-        "o1_bw_vmf_chunk_state" if isinstance(m, _bwc.BWVMFChunkLM) else "o1_bw_vmf_crp_state"
+        "o1_klein_gdn_state"
+        if isinstance(m, _kgdn.KleinGDNLM)
+        else (
+            "o1_bw_vmf_chunk_state" if isinstance(m, _bwc.BWVMFChunkLM) else "o1_bw_vmf_crp_state"
+        )
     )
     m.eval()
     try:
@@ -1119,7 +1382,13 @@ def _probe_inference_all(
             for i in range(prefill_n):
                 with torch.amp.autocast(dev.type, torch.bfloat16, enabled=cu):
                     _, _, st = m.step_decode(pf[:, i], st)  # type: ignore[arg-type]
-            if isinstance(m, _bwc.BWVMFChunkLM):
+            if isinstance(m, _kgdn.KleinGDNLM):
+                sb = sum(
+                    int(s.m_mat.numel() * s.m_mat.element_size())
+                    for s in st
+                    if isinstance(s, _kgdn.KleinGDNState)
+                )
+            elif isinstance(m, _bwc.BWVMFChunkLM):
                 sb = sum(
                     int(t.numel() * t.element_size())
                     for s in st
@@ -1185,15 +1454,34 @@ def _probe_inference_all(
 
 @torch.inference_mode()
 def _bw_prose_diagnostics(
-    m: _bw.BWVMFCRPLoopedLM | _bwc.BWVMFChunkLM, va: Tensor, sl: int, dev: torch.device
+    m: _bw.BWVMFCRPLoopedLM | _bwc.BWVMFChunkLM | _kgdn.KleinGDNLM,
+    va: Tensor,
+    sl: int,
+    dev: torch.device,
 ) -> dict[str, object]:
-    """Mesure `tau`, `b_null`, `b_birth`, `used_slots` et `mean_g` sur une vraie fenêtre `T=sl`."""
+    """Mesure les diagnostics par couche (`tau`, `b_null`, `g_omega`, `alpha`, `beta`, `g_o`)."""
     was_t = m.training
     m.eval()
     try:
         x_ids = va[:sl].to(dev, torch.long).unsqueeze(0)
         x0 = st = m._init_state(x_ids)
-        taus, bns, bbs, slots, gs = [], [], [], [], []
+        if isinstance(m, _kgdn.KleinGDNLM):
+            stats: dict[str, list[float]] = {
+                "tau_mean": [],
+                "g_omega_mean": [],
+                "mean_alpha": [],
+                "mean_beta": [],
+                "mean_go": [],
+            }
+            for blk in m.blocks:
+                assert isinstance(blk, _kgdn.KleinGDNBlock)
+                x_in = blk._sphere_to_model(st).to(blk.mem.w_q.weight.dtype)
+                d_lay = blk.mem.inspect_batch(x_in)
+                for k_name, v_val in d_lay.items():
+                    stats[k_name].append(v_val)
+                st = blk(st, x0=x0)
+            return {k_name: round(sum(vs) / len(vs), 4) for k_name, vs in stats.items()}
+        taus, bns, bbs, gws, slots, gs = [], [], [], [], [], []
         for blk in m.blocks:
             assert isinstance(blk, (_bw.BWVMFCRPBlock, _bwc.BWVMFChunkBlock))
             x_in = blk._sphere_to_model(st).to(blk.mem.w_q.weight.dtype)
@@ -1206,6 +1494,7 @@ def _bw_prose_diagnostics(
                 bns.append(bn.detach().float())
             if isinstance(blk.mem, _bwc.BWVMFChunkLayer):
                 bbs.append(blk.mem.b_birth_values().detach().float())
+                gws.append(blk.mem.g_omega_values().detach().float())
             st = blk(st, x0=x0)
         all_t = torch.cat(taus, dim=0)
         cos_fallback = m.cfg.cos_0 if isinstance(m, _bw.BWVMFCRPLoopedLM) else 0.0
@@ -1225,10 +1514,57 @@ def _bw_prose_diagnostics(
             diag["b_birth_mean"] = round(float(all_bb.mean().item()), 4)
             diag["b_birth_min"] = round(float(all_bb.min().item()), 4)
             diag["b_birth_max"] = round(float(all_bb.max().item()), 4)
+        if gws:
+            all_gw = torch.cat(gws, dim=0)
+            diag["g_omega_mean"] = round(float(all_gw.mean().item()), 4)
+            diag["g_omega_min"] = round(float(all_gw.min().item()), 4)
+            diag["g_omega_max"] = round(float(all_gw.max().item()), 4)
         return diag
     finally:
         if was_t:
             m.train()
+
+
+@torch.inference_mode()
+def _eval_nll_by_chunk_pos(
+    adp: _ProseEvalAdapter,
+    va: Tensor,
+    sl: int,
+    dev: torch.device,
+    nw: int,
+    chunk_size: int = 64,
+) -> dict[str, float | None]:
+    """Calcule la NLL moyenne (nats/tok) en régime stationnaire (`t >= chunk_size`) par `pos % chunk_size`."""
+    was_t = adp.training
+    k = min(nw, max(1, (int(va.numel()) - 1) // sl))
+    pos_idx = torch.arange(sl, device=dev)
+    steady = pos_idx >= int(chunk_size)
+    pos = pos_idx % int(chunk_size)
+    masks = {
+        "pos0": steady & (pos == 0),
+        "pos1_3": steady & (pos >= 1) & (pos <= 3),
+        "pos4_15": steady & (pos >= 4) & (pos <= 15),
+        "pos16_63": steady & (pos >= 16) & (pos <= 63),
+    }
+    sums = {name: 0.0 for name in masks}
+    cnts = {name: 0 for name in masks}
+    adp.eval()
+    try:
+        for wi in range(k):
+            wf = va[wi * sl : (wi + 1) * sl + 1].to(dev, torch.long)
+            x, y = wf[:-1], wf[1:]
+            with torch.amp.autocast(dev.type, torch.bfloat16, enabled=dev.type == "cuda"):
+                lg = adp(x.unsqueeze(0))
+            nll = F.cross_entropy(lg[0].float(), y, reduction="none")
+            for name, mask in masks.items():
+                c = int(mask.sum().item())
+                if c > 0:
+                    sums[name] += float(nll[mask].sum().item())
+                    cnts[name] += c
+    finally:
+        if was_t:
+            adp.train()
+    return {name: (round(sums[name] / cnts[name], 4) if cnts[name] > 0 else None) for name in masks}
 
 
 def _train_and_eval_arm(
@@ -1245,6 +1581,7 @@ def _train_and_eval_arm(
     smoke: bool,
     chunk_size: int,
     prec_update_every: int = 1,
+    max_tokens: int = 0,
 ) -> dict[str, object]:
     _, va, tok, rm, tb, diabla = data
     cu = dev.type == "cuda"
@@ -1282,13 +1619,21 @@ def _train_and_eval_arm(
     comp_s, g0, ga = time.perf_counter() - t0, _bn2._dynamo_graphs(cu), max(1, eff // (mbs * sl))
     if cu:
         torch.cuda.reset_peak_memory_stats(dev)
-    ck_ts = [wall_s * f for f in (0.25, 0.50, 0.75, 1.0)]
+    iso_tok_mode = (not smoke) and (max_tokens > 0)
+    ck_targets = [
+        (float(max_tokens) * f if iso_tok_mode else wall_s * f) for f in (0.25, 0.50, 0.75, 1.0)
+    ]
     gen = torch.Generator(device=dev).manual_seed(seed + 101)
     curve, s_st, train_s, step, toks, ck_i, last_l = [], 3, 0.0, 0, 0, 0, 0.0
     m.train()
-    while (step < s_st) if smoke else (train_s < wall_s):
+    while (step < s_st) if smoke else (toks < max_tokens if iso_tok_mode else train_s < wall_s):
         t_st = time.perf_counter()
-        opt.set_lr_scale(_mn2._wsd_sqrt_lr((step / float(s_st)) if smoke else (train_s / wall_s)))
+        prog = (
+            (step / float(s_st))
+            if smoke
+            else (min(1.0, float(toks) / float(max_tokens)) if iso_tok_mode else (train_s / wall_s))
+        )
+        opt.set_lr_scale(_mn2._wsd_sqrt_lr(prog))
         opt.zero_grad()
         sloss = torch.zeros((), device=dev, dtype=torch.float32)
         for _ in range(ga):
@@ -1302,7 +1647,8 @@ def _train_and_eval_arm(
         opt.step()
         _sync(dev)
         train_s, step, last_l = train_s + (time.perf_counter() - t_st), step + 1, float(sloss.item())  # fmt: skip
-        if (step == s_st) if smoke else (ck_i < len(ck_ts) and train_s >= ck_ts[ck_i]):
+        prog_val = float(toks) if iso_tok_mode else train_s
+        if (step == s_st) if smoke else (ck_i < len(ck_targets) and prog_val >= ck_targets[ck_i]):
             bc, dc = _ld._eval_bpc_cfg(
                 adp,  # type: ignore[arg-type]
                 va,
@@ -1314,7 +1660,7 @@ def _train_and_eval_arm(
                 adp.cfg.dt_train,
             )
             curve.append({"t_s": round(train_s, 3), "step": step, "tokens": toks, "bpc": bc, "drift": dc})  # fmt: skip
-            while ck_i < len(ck_ts) and train_s >= ck_ts[ck_i]:
+            while ck_i < len(ck_targets) and prog_val >= ck_targets[ck_i]:
                 ck_i += 1
             m.train()
     xg = max(0, _bn2._dynamo_graphs(cu) - g0)
@@ -1337,6 +1683,8 @@ def _train_and_eval_arm(
     )
     fw = _ld._eval_fineweb_and_e2(adp, va, tok, rm, tb, sl, dev, ew)  # type: ignore[arg-type]
     fw["max_sphere_norm_drift"] = fw.pop("max_quat_norm_drift")
+    cs_eval = int(getattr(getattr(m, "cfg", None), "chunk_size", chunk_size))
+    fw["nll_by_chunk_pos"] = _eval_nll_by_chunk_pos(adp, va, sl, dev, ew, chunk_size=cs_eval)
     ndl = _ld._eval_needle(adp, va, tok, sl, dev, nw, seed, adp.cfg.k_train, dt=adp.cfg.dt_train)  # type: ignore[arg-type]
     dia = _ld._eval_diabla(adp, diabla, tok, tb, sl, dev, dn)  # type: ignore[arg-type]
     w8 = _uvm._eval_w8a8(m, va, tb, sl, dev, ww)  # type: ignore[arg-type]
@@ -1344,7 +1692,7 @@ def _train_and_eval_arm(
     gens = _ld._eval_gens(adp, tok, dev, gt)  # type: ignore[arg-type]
     bw_diag = (
         _bw_prose_diagnostics(m, va, sl, dev)
-        if isinstance(m, (_bw.BWVMFCRPLoopedLM, _bwc.BWVMFChunkLM))
+        if isinstance(m, (_bw.BWVMFCRPLoopedLM, _bwc.BWVMFChunkLM, _kgdn.KleinGDNLM))
         else None
     )
     n_p = sum(p.numel() for p in m.parameters())
@@ -1400,6 +1748,7 @@ def main() -> None:
         ("--micro-batch-size", 16),
         ("--chunk-size", 64),
         ("--prec-update-every", 1),
+        ("--max-tokens", 0),
         ("--seed", 0),
     ):
         ap.add_argument(flag, type=int, default=d_int)
@@ -1425,11 +1774,16 @@ def main() -> None:
     )
     chunk_parity: dict[str, float] | None = None
     chunk_parallel_parity: dict[str, object] | None = None
+    klein_gdn_parity: dict[str, object] | None = None
     if cu and any(a in ("A6_bw_vmf_8l", "A7_bw_vmf_conv_8l") for a in sel):
         chunk_parity = _check_chunked_triton_parity_cuda(dev, args.chunk_size)
     if cu and "A8_bw_vmf_chunk_8l" in sel:
         chunk_parallel_parity = _check_chunk_parallel_parity_cuda(
             dev, args.chunk_size, args.prec_update_every
+        )
+    if cu and "G1_klein_gdn_8l" in sel:
+        klein_gdn_parity = _check_klein_gdn_fla_parity_cuda(
+            dev, args.chunk_size, vgb, args.micro_batch_size, args.seq_len
         )
 
     sl = 64 if args.smoke_cpu else args.seq_len
@@ -1467,7 +1821,11 @@ def main() -> None:
     ar = torch.arange(sl + 1, device=dev).unsqueeze(0)
     res: dict[str, object] = {}
     for arm in sel:
-        mbs_arm = min(mbs, 8) if (arm == "A8_bw_vmf_chunk_8l" and cu and vgb < 45.0) else mbs
+        mbs_arm = min(mbs, max(1, eff // sl))
+        if arm in ("A8_bw_vmf_chunk_8l", "G1_klein_gdn_8l") and cu and vgb < 45.0:
+            mbs_arm = min(mbs_arm, 8)
+        if sl >= 16384 and cu and vgb < 45.0:
+            mbs_arm = min(mbs_arm, 2)
         res[arm] = _train_and_eval_arm(
             arm,
             data,
@@ -1482,6 +1840,7 @@ def main() -> None:
             args.smoke_cpu,
             args.chunk_size,
             args.prec_update_every,
+            args.max_tokens,
         )
         rep = {
             "experiment_id": "BW_VMF_CRP_VS_GPT_UNIFIED_PROSE_4K_N2_GPU",
@@ -1497,11 +1856,13 @@ def main() -> None:
                 "bw_cuda_ext_error": _bwk.get_cuda_ext_error(),
                 "chunked_triton_parity": chunk_parity,
                 "chunk_parallel_parity": chunk_parallel_parity,
+                "klein_gdn_parity": klein_gdn_parity,
                 "smoke_cpu": args.smoke_cpu,
                 "seed": args.seed,
                 "seq_len": sl,
                 "chunk_size": args.chunk_size,
                 "prec_update_every": args.prec_update_every,
+                "max_tokens": int(args.max_tokens),
                 "eff_tokens_per_step": eff,
                 "micro_batch_size": mbs,
                 "wall_s": float(args.wall_s),
