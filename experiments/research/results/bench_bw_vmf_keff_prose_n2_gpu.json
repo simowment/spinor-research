@@ -1,0 +1,276 @@
+{
+  "experiment_id": "BW_VMF_CRP_VS_GPT_UNIFIED_PROSE_4K_N2_GPU",
+  "meta": {
+    "gpu_name": "NVIDIA A100-SXM4-80GB",
+    "vram_total_gb": 79.25,
+    "torch_version": "2.14.1+cu130",
+    "triton_available": true,
+    "fla_available": true,
+    "bw_triton_available": true,
+    "bw_cuda_ext_available": true,
+    "bw_cuda_ext_loaded": true,
+    "bw_cuda_ext_error": null,
+    "chunked_triton_parity": null,
+    "chunk_parallel_parity": {
+      "T_ref": 58.0,
+      "B_ref": 24.0,
+      "T_long": 146.0,
+      "B_long": 64.0,
+      "prec_update_every": 2.0,
+      "b2_backend": "cuda_sram",
+      "b1_fp32_fwd_abs": 3.5762786865234375e-07,
+      "b1_fp32_bwd_abs": 1.430511474609375e-06,
+      "b1_bf16_fwd_abs": 0.0001220703125,
+      "b1_bf16_bwd_abs": 0.00037723779678344727,
+      "b1_triton_fwd_ms": 0.073,
+      "b1_ref_fwd_ms": 3.8975,
+      "b1_triton_bwd_ms": 0.0626,
+      "b1_ref_bwd_ms": 0.3865,
+      "b2_ext_ms": 0.0963,
+      "b2_triton_ms": 0.1058,
+      "b2_ref_ms": 0.1864,
+      "b2_chol_vs_ref_abs": 5.405396223068237e-06,
+      "b2_chol_resid_abs": 3.916136483894661e-05,
+      "b2_triton_vs_ref_abs": 8.419156074523926e-06,
+      "b2_triton_resid_abs": 3.986184310633689e-05,
+      "cg_fwd_abs": 3.5390257835388184e-07,
+      "cg_bwd_abs": 1.52587890625e-05,
+      "cg_double_fwd_abs": 0.0,
+      "fwd_max_abs": 4.172325134277344e-07,
+      "bwd_max_abs": 3.0994415283203125e-06,
+      "long_ckp_fwd_abs": 2.682209014892578e-07,
+      "long_cmp_y_fwd_abs": 2.384185791015625e-07,
+      "long_cmp_y_bwd_abs": 5.7220458984375e-06,
+      "bf16_fwd_vs_fp32_mean_abs": 0.00012996552686672658,
+      "bf16_hi_g_bwd_rel": 0.08014774651108358,
+      "layer_fwd_ms": 28.42,
+      "layer_bwd_ms": 35.66,
+      "peak_vram_gb": 3.65,
+      "est_8l_kt_s": 127.9,
+      "dq": 2.6226043701171875e-06,
+      "dk": 3.0994415283203125e-06,
+      "dv": 1.3113021850585938e-06,
+      "dg": 4.023313522338867e-07,
+      "da": 4.824250936508179e-07,
+      "dtau": 5.960464477539063e-08,
+      "db_null": 1.9073486328125e-06,
+      "db_birth": 6.854534149169922e-07,
+      "dki": 0.0,
+      "dvi": 0.0
+    },
+    "smoke_cpu": false,
+    "seed": 0,
+    "seq_len": 4096,
+    "chunk_size": 64,
+    "prec_update_every": 2,
+    "eff_tokens_per_step": 65536,
+    "micro_batch_size": 16,
+    "wall_s": 240.0,
+    "vocab_size": 8192,
+    "rare_vocab": 1638,
+    "train_tokens": 24414322,
+    "val_tokens": 144217,
+    "diabla_pairs": 801,
+    "total_elapsed_s": 662.7
+  },
+  "arms": {
+    "A8_bw_vmf_chunk_8l": {
+      "arm": "A8_bw_vmf_chunk_8l",
+      "n_params": 35520848,
+      "steps": 513,
+      "tokens_seen": 33619968,
+      "tok_per_s": 139878.2,
+      "actual_train_s": 240.352,
+      "compile_s": 52.09,
+      "peak_vram_mb": 33523.8,
+      "extra_dynamo_graphs": 2,
+      "last_loss": 3.3951,
+      "bw_diag": {
+        "tau_mean": 9.8259,
+        "tau_min": 7.7585,
+        "tau_max": 11.843,
+        "b_null_mean": -0.2984,
+        "b_null_min": -0.4196,
+        "b_null_max": -0.0442,
+        "mean_used_slots": 6.77,
+        "mean_g": 0.771,
+        "b_birth_mean": 2.3473,
+        "b_birth_min": 1.9407,
+        "b_birth_max": 2.4244
+      },
+      "curve": [
+        {
+          "t_s": 60.022,
+          "step": 128,
+          "tokens": 8388608,
+          "bpc": 1.5904,
+          "drift": 1.8e-07
+        },
+        {
+          "t_s": 120.431,
+          "step": 257,
+          "tokens": 16842752,
+          "bpc": 1.477,
+          "drift": 1.8e-07
+        },
+        {
+          "t_s": 180.39,
+          "step": 385,
+          "tokens": 25231360,
+          "bpc": 1.4348,
+          "drift": 1.8e-07
+        },
+        {
+          "t_s": 240.352,
+          "step": 513,
+          "tokens": 33619968,
+          "bpc": 1.3413,
+          "drift": 1.8e-07
+        }
+      ],
+      "fineweb_4k": {
+        "n_windows": 16,
+        "val_bpc_raw": 1.3137,
+        "bpc_early": 1.5467,
+        "bpc_late": 1.3144,
+        "delta_long": 0.2323,
+        "repeat_rare": {
+          "first_rare_bpc": 1.5106,
+          "repeat_rare_bpc": 1.7481,
+          "freq_bpc": 1.3046,
+          "repeat_gain_bpc": -0.2375,
+          "n_first_rare": 1094,
+          "n_repeat_rare": 522
+        },
+        "e2_ep_latent": {
+          "val_bpc": 1.2838,
+          "gain_bpc": 0.0299,
+          "mean_lam": 0.0211,
+          "max_kraft_err": 6e-07
+        },
+        "example_good": {
+          "bpc": 1.0377,
+          "prompt": "ent productif et budgétaire de la France, avec trois grands principes d’action.\nLe premier, c’est le retour progressif à",
+          "expected": " l’équilibre des comptes publics. Non pas pour je ne",
+          "predicted": " l’Europe économique politiques,.\n seulement de les ne"
+        },
+        "example_bad": {
+          "bpc": 1.5509,
+          "prompt": " ciné, le people et la sexo. Découvrez des astuces beauté et maquillage, des conseils, des news exclusives sur vos stars",
+          "expected": " préférés. Les dernières infos mode à ne pas ra",
+          "predicted": ",érés,\n photos nouveautésos de sont découvrir pas manquer"
+        },
+        "max_sphere_norm_drift": 1.8e-07
+      },
+      "diabla_p2": {
+        "n_pairs": 120,
+        "noisy_bpc": 1.6548,
+        "norm_bpc": 1.592,
+        "example_good": {
+          "bpc": 0.7897,
+          "noisy": "Je vous remercie pour votre temps",
+          "norm": "Je vous remercie pour votre temps.",
+          "pred_top1": " ne aicie pour votre soutien"
+        },
+        "example_bad": {
+          "bpc": 11.919,
+          "noisy": "Ok",
+          "norm": "Ok.",
+          "pred_top1": "I"
+        }
+      },
+      "needle_4k": {
+        "k_eval": 1,
+        "dt": 1.0,
+        "n_windows": 16,
+        "delta_bits_first_tok_q1": 0.0108,
+        "delta_bits_first_tok_q2": -0.0124,
+        "em_q1": 0.0,
+        "em_q2": 0.0,
+        "delta_bits_sum_tf_q1": -0.0089,
+        "delta_bits_sum_tf_q2": -0.0408,
+        "example_good": {
+          "prompt": "Code secret : fontaine = 5734 ... Réponse :",
+          "expected": "5734",
+          "predicted_q1": "\n..",
+          "predicted_q2": " la.%",
+          "delta_bits_first_tok_q1": 0.3242,
+          "delta_bits_first_tok_q2": 0.071,
+          "em_q1": false,
+          "em_q2": false
+        },
+        "example_bad": {
+          "prompt": "Code secret : grange = 9809 ... Réponse :",
+          "expected": "9809",
+          "predicted_q1": " «7p",
+          "predicted_q2": " «7p",
+          "delta_bits_first_tok_q1": -0.5143,
+          "delta_bits_first_tok_q2": -0.3658,
+          "em_q1": false,
+          "em_q2": false
+        }
+      },
+      "w8a8": {
+        "n_windows": 8,
+        "n_quant_layers": 64,
+        "bpb_base": 1.3413,
+        "w8a8_delta_bpb": 0.0056,
+        "w8a8_ptok_delta_bpb": 0.0012,
+        "min_sqnr_per_tensor_db": 10.075,
+        "mean_sqnr_per_tensor_db": 36.223,
+        "weights_restored_ok": true
+      },
+      "inference_probe": {
+        "T4096": {
+          "ctx_len": 4096,
+          "mode": "o1_bw_vmf_chunk_state",
+          "state_mb": 6.062,
+          "ms_per_tok": 34.332,
+          "peak_vram_mb": 602.1
+        },
+        "T8192": {
+          "ctx_len": 8192,
+          "mode": "o1_bw_vmf_chunk_state",
+          "state_mb": 6.062,
+          "ms_per_tok": 34.251,
+          "peak_vram_mb": 602.1
+        }
+      },
+      "generations": {
+        "mean_d4": 0.9945,
+        "samples": {
+          "A_sky": {
+            "prompt": "Pourquoi le ciel est-il bleu en plein jour ? En physique,",
+            "output": " la planète est à la fois la source de la nature et de la capacité à faire face aux catastrophes humaines, aux besoins des peuples, à la destruction de la terre. Et comme l’on ne peut pas croire à la raison, la crainte de voir les peuples q",
+            "d4": 1.0
+          },
+          "B_long": {
+            "prompt": "Au début du vingtième siècle, les chercheurs européens ont découvert que",
+            "output": " les deux chercheurs ont repris leur activité sur un marché de la production, tandis que des dizaines de milliers de personnes ont été réclamées par l'intermédiaire de l'Etat.\nL'état d'une des trois grandes entreprises en Europe, qui est un",
+            "d4": 1.0
+          },
+          "C_geo": {
+            "prompt": "La capitale de la France est située sur les rives de la",
+            "output": " Loire à la périphérie de l'Angleterre, à seulement 15 km de sentiers d'Asie de l'Europe. Les plus grandes villes européennes ont été consacrées au patrimoine mondial. Le palais de l'île, l'île de l'Abbaye, est un des plus grands médias",
+            "d4": 1.0
+          },
+          "D_hist": {
+            "prompt": "Pendant la Révolution française de 1789, l'Assemblée nationale a adopté",
+            "output": " un amendement de 15 jours pour des élections présidentielles.\nAux élections, le Sénat a proposé de présenter des avis sur les élections présidentielles de juin dernier. Il est temps de rappeler que l'Assemblée nationale a proposé une propo",
+            "d4": 0.9836
+          },
+          "E_typos": {
+            "prompt": "Pk le ciel é bleu kan il fé bo é ke le soleil brille ?",
+            "output": "\nBeaucoup de tricots gauchaient de leur moutarde à gaz et il pleurait encore plus, et le soleil de la tête de la famille nous faisait de la bouteille. Et d'ailleurs, on sent que l'on se fout de ce que l'on",
+            "d4": 0.9836
+          },
+          "F_ignorance": {
+            "prompt": "Selon le traité inconnu du flurblop de Martinez publié en 1842,",
+            "output": " il est reconnu comme l'un des principaux instruments de la politique de défense de l'Algérie, et la question de la responsabilité du pays d'origine sur les droits de l'homme.\nLe Conseil de l'Europe n'a pas les moyens de suspendre la situat",
+            "d4": 1.0
+          }
+        }
+      }
+    }
+  }
+}

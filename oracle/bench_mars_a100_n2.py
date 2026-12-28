@@ -26,6 +26,7 @@ if __package__ in (None, ""):
 
 from oracle import bench_clrs_fp as clrs
 from oracle import (
+    bw_vmf_chunk,
     cayley_mobius_llg,
     exp_harness,
     fast_optim,
@@ -114,7 +115,7 @@ class WrappedCLRS(nn.Module):
 
     def _call_eq(
         self, emb: Tensor, k_iters: int, grad_iters: int
-    ) -> geodesic_fixed_point.EquilibriumOutput:
+    ) -> geodesic_fixed_point.EquilibriumOutput | bw_vmf_chunk.EquilibriumOutput:
         bb = self.backbone
         assert isinstance(
             bb,
@@ -122,6 +123,7 @@ class WrappedCLRS(nn.Module):
                 geodesic_fixed_point.GeodesicFixedPointLM,
                 geodesic_fixed_point.LoopedModdedGPTLM,
                 sphere_vcycle_dm._SphericalFPLMBase,
+                bw_vmf_chunk.BWVMFChunkLM,
             ),
         )
         return bb.forward_equilibrium(k_iters=k_iters, grad_iters=grad_iters, inputs_embeds=emb)
@@ -129,7 +131,7 @@ class WrappedCLRS(nn.Module):
     @torch.no_grad()
     def forward_adaptive(
         self, records: Tensor, k_max: int, eps_halt: float
-    ) -> geodesic_fixed_point.AdaptiveOutput:
+    ) -> geodesic_fixed_point.AdaptiveOutput | bw_vmf_chunk.AdaptiveOutput:
         bb = self.backbone
         assert isinstance(
             bb,
@@ -137,6 +139,7 @@ class WrappedCLRS(nn.Module):
                 geodesic_fixed_point.GeodesicFixedPointLM,
                 geodesic_fixed_point.LoopedModdedGPTLM,
                 sphere_vcycle_dm._SphericalFPLMBase,
+                bw_vmf_chunk.BWVMFChunkLM,
             ),
         )
         t = int(records.shape[1])

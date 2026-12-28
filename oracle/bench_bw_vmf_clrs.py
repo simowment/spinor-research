@@ -21,7 +21,14 @@ if __package__ in (None, ""):
 
 from oracle import bench_clrs_fp as clrs
 from oracle import bench_mars_a100_n2 as mars
-from oracle import bw_vmf_crp, exp_harness, geodesic_fixed_point, householder_wy, unified_od_lm
+from oracle import (
+    bw_vmf_chunk,
+    bw_vmf_crp,
+    exp_harness,
+    geodesic_fixed_point,
+    householder_wy,
+    unified_od_lm,
+)
 
 ArmName = Literal[
     "T0_gpt_norope_learntau",
@@ -29,6 +36,7 @@ ArmName = Literal[
     "T3_bw_vmf_crp_fp",
     "T4_bw_vmf_persist_fp",
     "T5_bw_vmf_persist_bnull_fp",
+    "T6_bw_vmf_sovereign_fp",
 ]
 ALL_ARMS: tuple[ArmName, ...] = (
     "T0_gpt_norope_learntau",
@@ -36,6 +44,7 @@ ALL_ARMS: tuple[ArmName, ...] = (
     "T3_bw_vmf_crp_fp",
     "T4_bw_vmf_persist_fp",
     "T5_bw_vmf_persist_bnull_fp",
+    "T6_bw_vmf_sovereign_fp",
 )
 TASK: clrs.TaskName = "clrs_sink_color"
 DEFAULT_OUT = ROOT / "experiments/research/results/bench_bw_vmf_clrs.json"
@@ -90,6 +99,31 @@ def build_arm(
                 assert isinstance(blk, unified_od_lm.UnifiedODBlock) and blk.lam_0 is not None
                 with torch.no_grad():
                     blk.lam_0.fill_(lam_s)
+        elif arm == "T6_bw_vmf_sovereign_fp":
+            scfg = bw_vmf_chunk.BWVMFChunkConfig(
+                vocab_size=clrs.N_CLASSES,
+                d_model=d,
+                n_layers=2,
+                n_heads=h,
+                d_ff=896 if g else 272,
+                n_slots=64,
+                chunk_size=cs,
+                kappa=8.0,
+                tau_min=4.0,
+                tau_max=32.0,
+                tau_init=8.0,
+                alpha_bias=-6.0,
+                gate_bias=2.0,
+                read_null_init=0.35,
+                birth_init=2.0,
+                lam_0_init=0.05,
+                use_x0_skip=True,
+                k_train=6,
+                compile_chunk=False,
+                use_kernels=use_triton,
+                prec_update_every=1,
+            )
+            bb = bw_vmf_chunk.BWVMFChunkLM(scfg)
         else:
             bcfg = bw_vmf_crp.BWVMFCRPConfig(
                 clrs.N_CLASSES,
