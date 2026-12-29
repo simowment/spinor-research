@@ -1,0 +1,128 @@
+{
+  "gpu_name": "NVIDIA L4",
+  "vram_total_gb": 22.03,
+  "seq_lens": [
+    4096,
+    8192,
+    16384,
+    32768,
+    65536
+  ],
+  "points": {
+    "T4096": {
+      "seq_len": 4096,
+      "bsz": 4,
+      "tokens_per_iter": 16384,
+      "M4_v4": {
+        "n_params": 35542030,
+        "fwdbwd_ms": 411.916,
+        "kt_s": 39.78,
+        "peak_vram_mb": 3076.2,
+        "decode_state_mb": 15.396,
+        "oom": false
+      },
+      "A0_gpt": {
+        "n_params": 31982352,
+        "fwdbwd_ms": 139.142,
+        "kt_s": 117.75,
+        "peak_vram_mb": 4508.2,
+        "decode_state_mb": 64.0,
+        "oom": false
+      },
+      "m4_over_gpt_speed": 0.338,
+      "gpt_over_m4_state_ratio": 4.16
+    },
+    "T8192": {
+      "seq_len": 8192,
+      "bsz": 2,
+      "tokens_per_iter": 16384,
+      "M4_v4": {
+        "n_params": 35542030,
+        "fwdbwd_ms": 415.035,
+        "kt_s": 39.48,
+        "peak_vram_mb": 3082.5,
+        "decode_state_mb": 15.396,
+        "oom": false
+      },
+      "A0_gpt": {
+        "n_params": 31982352,
+        "fwdbwd_ms": 172.494,
+        "kt_s": 94.98,
+        "peak_vram_mb": 4509.2,
+        "decode_state_mb": 128.0,
+        "oom": false
+      },
+      "m4_over_gpt_speed": 0.416,
+      "gpt_over_m4_state_ratio": 8.31
+    },
+    "T16384": {
+      "seq_len": 16384,
+      "bsz": 1,
+      "tokens_per_iter": 16384,
+      "M4_v4": {
+        "n_params": 35542030,
+        "fwdbwd_ms": 416.304,
+        "kt_s": 39.36,
+        "peak_vram_mb": 3083.2,
+        "decode_state_mb": 15.396,
+        "oom": false
+      },
+      "A0_gpt": {
+        "n_params": 31982352,
+        "fwdbwd_ms": 236.443,
+        "kt_s": 69.29,
+        "peak_vram_mb": 4512.4,
+        "decode_state_mb": 256.0,
+        "oom": false
+      },
+      "m4_over_gpt_speed": 0.568,
+      "gpt_over_m4_state_ratio": 16.63
+    },
+    "T32768": {
+      "seq_len": 32768,
+      "bsz": 1,
+      "tokens_per_iter": 32768,
+      "M4_v4": {
+        "n_params": 35542030,
+        "fwdbwd_ms": 888.6,
+        "kt_s": 36.88,
+        "peak_vram_mb": 5984.7,
+        "decode_state_mb": 15.396,
+        "oom": false
+      },
+      "A0_gpt": {
+        "n_params": 31982352,
+        "fwdbwd_ms": 733.441,
+        "kt_s": 44.68,
+        "peak_vram_mb": 8836.7,
+        "decode_state_mb": 512.0,
+        "oom": false
+      },
+      "m4_over_gpt_speed": 0.825,
+      "gpt_over_m4_state_ratio": 33.26
+    },
+    "T65536": {
+      "seq_len": 65536,
+      "bsz": 1,
+      "tokens_per_iter": 65536,
+      "M4_v4": {
+        "n_params": 35542030,
+        "fwdbwd_ms": 1819.807,
+        "kt_s": 36.01,
+        "peak_vram_mb": 11788.0,
+        "decode_state_mb": 15.396,
+        "oom": false
+      },
+      "A0_gpt": {
+        "n_params": 31982352,
+        "fwdbwd_ms": 2527.512,
+        "kt_s": 25.93,
+        "peak_vram_mb": 17490.3,
+        "decode_state_mb": 1024.0,
+        "oom": false
+      },
+      "m4_over_gpt_speed": 1.389,
+      "gpt_over_m4_state_ratio": 66.51
+    }
+  }
+}

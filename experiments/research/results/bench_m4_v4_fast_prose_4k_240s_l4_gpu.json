@@ -1,0 +1,400 @@
+{
+  "experiment_id": "BW_VMF_CRP_VS_GPT_UNIFIED_PROSE_4K_N2_GPU",
+  "meta": {
+    "gpu_name": "NVIDIA L4",
+    "vram_total_gb": 22.03,
+    "torch_version": "2.14.1+cu130",
+    "triton_available": true,
+    "fla_available": true,
+    "bw_triton_available": true,
+    "bw_cuda_ext_available": true,
+    "bw_cuda_ext_loaded": false,
+    "bw_cuda_ext_error": null,
+    "chunked_triton_parity": null,
+    "chunk_parallel_parity": null,
+    "klein_gdn_parity": null,
+    "meta_klein_gdn_parity": null,
+    "meta_klein_v4_parity": {
+      "triton_available": true,
+      "cpp_sam_loaded": true,
+      "monoid_scan_fwd_err": 4.8e-07,
+      "monoid_scan_bwd_a_err": 7.63e-06,
+      "monoid_scan_bwd_b_err": 4.8e-07,
+      "flash_vmf_read_fwd_err": 1e-07,
+      "flash_vmf_read_bwd_err": 0.0,
+      "write_prep_fwd_err": 3.34e-06,
+      "write_prep_bwd_err": 6e-08,
+      "chunk_step_logits_err": {
+        "r1": 1.7e-06,
+        "r2": 1.9e-06
+      },
+      "chunk_step_hidden_err": {
+        "r1": 2e-07,
+        "r2": 3e-07
+      },
+      "max_kraft_err": 1.8e-07,
+      "o1_state_nbytes_r1": 967168
+    },
+    "smoke_cpu": false,
+    "seed": 0,
+    "seq_len": 4096,
+    "chunk_size": 64,
+    "prec_update_every": 1,
+    "max_tokens": 0,
+    "eff_tokens_per_step": 65536,
+    "micro_batch_size": 4,
+    "wall_s": 240.0,
+    "vocab_size": 8192,
+    "rare_vocab": 1638,
+    "train_tokens": 24414322,
+    "val_tokens": 144217,
+    "diabla_pairs": 801,
+    "total_elapsed_s": 456.81
+  },
+  "arms": {
+    "M4_meta_klein_v4": {
+      "arm": "M4_meta_klein_v4",
+      "n_params": 35542030,
+      "steps": 159,
+      "tokens_seen": 10420224,
+      "tok_per_s": 43202.3,
+      "actual_train_s": 241.196,
+      "compile_s": 91.39,
+      "peak_vram_mb": 8496.3,
+      "extra_dynamo_graphs": 8,
+      "last_loss": 4.1814,
+      "meta_train_metrics": {
+        "jepa_loss": 4.1588,
+        "bal_loss": 1.0795,
+        "r_draw": 1.75,
+        "trunk_nll": 4.1059,
+        "loss_omega": 4.0875,
+        "alpha_q_mean": 0.0408,
+        "gamma_neural_mean": 0.9609
+      },
+      "bw_diag": {
+        "max_kraft_err": 3e-07,
+        "l_bal": 1.2295,
+        "l_jepa": 4.3669,
+        "drift_dec": 1.2e-07,
+        "drift_macro": 1.2e-07,
+        "gamma_min": 0.000194,
+        "gamma_max": 0.5744,
+        "kappa_route_mean": 27.88,
+        "kappa_attn_mean": 7.985,
+        "b0_mean": 0.0212,
+        "kappa_out": 16.331,
+        "kappa_jepa": 12.318
+      },
+      "curve": [
+        {
+          "t_s": 60.597,
+          "step": 40,
+          "tokens": 2621440,
+          "bpc": 1.7525,
+          "drift": 1.2e-07,
+          "jepa_loss": 5.3112,
+          "bal_loss": 1.1577,
+          "alpha_q_mean": 0.1016,
+          "trunk_nll": 4.8283
+        },
+        {
+          "t_s": 121.164,
+          "step": 80,
+          "tokens": 5242880,
+          "bpc": 1.6351,
+          "drift": 1.2e-07,
+          "jepa_loss": 4.6022,
+          "bal_loss": 1.1068,
+          "alpha_q_mean": 0.062,
+          "trunk_nll": 4.4249
+        },
+        {
+          "t_s": 180.528,
+          "step": 119,
+          "tokens": 7798784,
+          "bpc": 1.5882,
+          "drift": 1.2e-07,
+          "jepa_loss": 4.4014,
+          "bal_loss": 1.1319,
+          "alpha_q_mean": 0.0559,
+          "trunk_nll": 4.2408
+        },
+        {
+          "t_s": 241.196,
+          "step": 159,
+          "tokens": 10420224,
+          "bpc": 1.5166,
+          "drift": 1.2e-07,
+          "jepa_loss": 4.1588,
+          "bal_loss": 1.0795,
+          "alpha_q_mean": 0.0408,
+          "trunk_nll": 4.1059
+        }
+      ],
+      "fineweb_4k": {
+        "n_windows": 16,
+        "val_bpc_raw": 1.4996,
+        "bpc_early": 1.799,
+        "bpc_late": 1.4931,
+        "delta_long": 0.306,
+        "repeat_rare": {
+          "first_rare_bpc": 1.7868,
+          "repeat_rare_bpc": 1.8825,
+          "freq_bpc": 1.4887,
+          "repeat_gain_bpc": -0.0957,
+          "n_first_rare": 1094,
+          "n_repeat_rare": 522
+        },
+        "e2_ep_latent": {
+          "val_bpc": 1.4607,
+          "gain_bpc": 0.0389,
+          "mean_lam": 0.0415,
+          "max_kraft_err": 6e-07
+        },
+        "example_good": {
+          "bpc": 1.1789,
+          "prompt": "ent productif et budgétaire de la France, avec trois grands principes d’action.\nLe premier, c’est le retour progressif à",
+          "expected": " l’équilibre des comptes publics. Non pas pour je ne",
+          "predicted": " la’égard de droits,,\n seulement, les ne"
+        },
+        "example_bad": {
+          "bpc": 1.7269,
+          "prompt": " ciné, le people et la sexo. Découvrez des astuces beauté et maquillage, des conseils, des news exclusives sur vos stars",
+          "expected": " préférés. Les dernières infos mode à ne pas ra",
+          "predicted": ",érés.\n deux annéesos sont sont l pas se"
+        },
+        "max_sphere_norm_drift": 1.2e-07,
+        "nll_by_chunk_pos": {
+          "pos0": 3.9144,
+          "pos1_3": 4.0229,
+          "pos4_15": 4.0274,
+          "pos16_63": 4.0144
+        }
+      },
+      "diabla_p2": {
+        "n_pairs": 120,
+        "noisy_bpc": 1.904,
+        "norm_bpc": 1.8819,
+        "example_good": {
+          "bpc": 1.1172,
+          "noisy": "Mais ce n'est pas ce que je voulais dire",
+          "norm": "Mais ce n'est pas ce que je voulais dire.",
+          "pred_top1": "Mais que’est pas le qui l ne,"
+        },
+        "example_bad": {
+          "bpc": 11.8537,
+          "noisy": "Ok",
+          "norm": "Ok.",
+          "pred_top1": "O"
+        }
+      },
+      "needle_4k": {
+        "k_eval": 1,
+        "dt": 1.0,
+        "n_windows": 16,
+        "delta_bits_first_tok_q1": 0.0044,
+        "delta_bits_first_tok_q2": 0.0701,
+        "em_q1": 0.0,
+        "em_q2": 0.0,
+        "delta_bits_sum_tf_q1": 0.0734,
+        "delta_bits_sum_tf_q2": 0.3881,
+        "example_good": {
+          "prompt": "Code secret : fontaine = 5734 ... Réponse :",
+          "expected": "5734",
+          "predicted_q1": "\n1%",
+          "predicted_q2": "\n1%",
+          "delta_bits_first_tok_q1": 0.0417,
+          "delta_bits_first_tok_q2": 0.0427,
+          "em_q1": false,
+          "em_q2": false
+        },
+        "example_bad": {
+          "prompt": "Code secret : lanterne = 8304 ... Réponse :",
+          "expected": "8304",
+          "predicted_q1": " «\n-",
+          "predicted_q2": " «,-",
+          "delta_bits_first_tok_q1": -0.0222,
+          "delta_bits_first_tok_q2": 0.0044,
+          "em_q1": false,
+          "em_q2": false
+        }
+      },
+      "w8a8": {
+        "n_windows": 8,
+        "n_quant_layers": 101,
+        "bpb_base": 1.5347,
+        "w8a8_delta_bpb": 0.0001,
+        "w8a8_ptok_delta_bpb": 0.0001,
+        "min_sqnr_per_tensor_db": 20.262,
+        "mean_sqnr_per_tensor_db": 39.583,
+        "weights_restored_ok": true
+      },
+      "inference_probe": {
+        "T4096": {
+          "ctx_len": 4096,
+          "mode": "o1_meta_klein_v4_state",
+          "state_nbytes": 16144384,
+          "state_mb": 15.396,
+          "ms_per_tok": 24.148,
+          "peak_vram_mb": 630.2,
+          "sam_state_mib": 0.672,
+          "total_state_with_sam_mib": 16.068,
+          "m2_adapter_ms_per_tok": 25.985
+        },
+        "T8192": {
+          "ctx_len": 8192,
+          "mode": "o1_meta_klein_v4_state",
+          "state_nbytes": 16144384,
+          "state_mb": 15.396,
+          "ms_per_tok": 24.56,
+          "peak_vram_mb": 630.3,
+          "sam_state_mib": 1.312,
+          "total_state_with_sam_mib": 16.709,
+          "m2_adapter_ms_per_tok": 25.944
+        }
+      },
+      "generations": {
+        "mean_d4": 0.9536,
+        "loop_rate_free_rollouts": 0.1667,
+        "samples": {
+          "A_sky": {
+            "prompt": "Pourquoi le ciel est-il bleu en plein jour ? En physique,",
+            "output": " il se montre l'extrémité de la comédie, l'une des vestiges des vagues les plus fortes, les plus grandes et les plus belles de la fassion ?\nPour plus de sept ans, il s'est précisé que les huiles ont été équipés",
+            "d4": 1.0,
+            "has_periodic_loop_10": false
+          },
+          "B_long": {
+            "prompt": "Au début du vingtième siècle, les chercheurs européens ont découvert que",
+            "output": " les Etats ont été apportées par le général en juin 2010. Ils ont été abondants en mars 2011. Les pays comme le dirigeant du gouvernement en France, il n’était pas un pays sur les axes. La France a été examiné par l’Allemagne, le Secrétaire",
+            "d4": 1.0,
+            "has_periodic_loop_10": false
+          },
+          "C_geo": {
+            "prompt": "La capitale de la France est située sur les rives de la",
+            "output": " Bulgarie, en Europe.\nDès que, les deux premières années de l’Union européenne ont été prises à l’occasion de l’institution, mais la France s’est engagée pour les forces du Québec et qu’il s’agissant d’une cinématographique de",
+            "d4": 1.0,
+            "has_periodic_loop_10": false
+          },
+          "D_hist": {
+            "prompt": "Pendant la Révolution française de 1789, l'Assemblée nationale a adopté",
+            "output": " une proposition de loi de finances pour 2005 en 1986, le Sénat a eu lieu lors de l'adoption de l'article 81 du 22 janvier 1997 de l'article 8 de la commission nationale des finances locales.\nIl s'agit d'un projet de loi relatif à la commis",
+            "d4": 0.9672,
+            "has_periodic_loop_10": false
+          },
+          "E_typos": {
+            "prompt": "Pk le ciel é bleu kan il fé bo é ke le soleil brille ?",
+            "output": "\nMais, ce n’est que la lumière du soleil, mais surtout, il faut, le petit coup, il faut encore faire une petite enfance sur ce qu’il y a une jolie question.\nLe couple a été la première fois, le plus souvent, l’un des plus belles cultures.",
+            "d4": 1.0,
+            "has_periodic_loop_10": false
+          },
+          "F_ignorance": {
+            "prompt": "Selon le traité inconnu du flurblop de Martinez publié en 1842,",
+            "output": " le \"hu Monnl publié, inc traitéu du inconnu du flh de fl du du flurbartiu du flurblop du flurblop traité inconnu du flurblop de Martinezllop du flurblop de Martinez inconn",
+            "d4": 0.7541,
+            "has_periodic_loop_10": true
+          }
+        }
+      },
+      "loop_rate_free_rollouts": 0.1667,
+      "trunk_only_ablation": {
+        "arm": "M4_meta_klein_v4_ablation_trunk",
+        "val_bpc_raw": 1.5165,
+        "bpc_early": 1.8068,
+        "bpc_late": 1.5161,
+        "repeat_rare": {
+          "first_rare_bpc": 1.763,
+          "repeat_rare_bpc": 2.3439,
+          "freq_bpc": 1.5025,
+          "repeat_gain_bpc": -0.5809,
+          "n_first_rare": 1094,
+          "n_repeat_rare": 522
+        },
+        "diabla_p2": {
+          "n_pairs": 120,
+          "noisy_bpc": 1.8371,
+          "norm_bpc": 1.813,
+          "example_good": {
+            "bpc": 1.0236,
+            "noisy": "Mais ce n'est pas ce que je voulais dire",
+            "norm": "Mais ce n'est pas ce que je voulais dire.",
+            "pred_top1": ", que’est pas le qui l ne,"
+          },
+          "example_bad": {
+            "bpc": 11.0266,
+            "noisy": "Ok",
+            "norm": "Ok.",
+            "pred_top1": "TE"
+          }
+        },
+        "needle_4k": {
+          "k_eval": 1,
+          "dt": 1.0,
+          "n_windows": 16,
+          "delta_bits_first_tok_q1": 0.0043,
+          "delta_bits_first_tok_q2": 0.0104,
+          "em_q1": 0.0,
+          "em_q2": 0.0,
+          "delta_bits_sum_tf_q1": -0.026,
+          "delta_bits_sum_tf_q2": -0.0256,
+          "example_good": {
+            "prompt": "Code secret : fontaine = 5734 ... Réponse :",
+            "expected": "5734",
+            "predicted_q1": "\n1%",
+            "predicted_q2": "\n1%",
+            "delta_bits_first_tok_q1": 0.0417,
+            "delta_bits_first_tok_q2": 0.0419,
+            "em_q1": false,
+            "em_q2": false
+          },
+          "example_bad": {
+            "prompt": "Code secret : lanterne = 8304 ... Réponse :",
+            "expected": "8304",
+            "predicted_q1": " «\n-",
+            "predicted_q2": " «,-",
+            "delta_bits_first_tok_q1": -0.0222,
+            "delta_bits_first_tok_q2": -0.0006,
+            "em_q1": false,
+            "em_q2": false
+          }
+        }
+      },
+      "lowbit_probe": {
+        "n_tokens": 16384,
+        "group_size": 64,
+        "include_embeddings": false,
+        "bpb_base": 5.644036,
+        "delta_bpb": 0.039547,
+        "sqnr_logits_db": 20.963,
+        "max_crest_factor": 62.6064,
+        "max_excess_kurtosis": 327.8498,
+        "geodesic_distortion_sphere": null,
+        "weights_restored_ok": true,
+        "W4A8": {
+          "bpb": 5.683583,
+          "delta_bpb": 0.039547,
+          "sqnr_logits_db": 20.963,
+          "geodesic_distortion_sphere": null
+        },
+        "W4A16": {
+          "bpb": 5.683775,
+          "delta_bpb": 0.039739,
+          "sqnr_logits_db": 20.98,
+          "geodesic_distortion_sphere": null
+        },
+        "W4_per_channel": {
+          "bpb": 5.71388,
+          "delta_bpb": 0.069844,
+          "sqnr_logits_db": 18.613,
+          "geodesic_distortion_sphere": null
+        },
+        "W3A16": {
+          "bpb": 5.97967,
+          "delta_bpb": 0.335634,
+          "sqnr_logits_db": 12.72,
+          "geodesic_distortion_sphere": null
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,439 @@
+{
+  "mode": "gpu",
+  "seed": 0,
+  "arms": {
+    "T3_v4": {
+      "arm": "T3_v4",
+      "mode": "gpu",
+      "seed": 0,
+      "params": 10737714,
+      "c0_line_distribution": {
+        "1": 400,
+        "2": 400,
+        "3": 400,
+        "4": 400,
+        "5": 400,
+        "6": 400
+      },
+      "c0_wall_s": 243.968,
+      "c0_loss_final": 0.03261,
+      "c0_l_ce_final": 0.00271,
+      "s2_wall_s": 42.548,
+      "s2_cache_step_speedup": 1.119,
+      "s2_step_bench": {
+        "s2_cached_step_ms": 327.89,
+        "s2_uncached_step_ms": 367.023,
+        "s2_cache_step_speedup": 1.119
+      },
+      "s2_c_stats": {
+        "steps": 8.0,
+        "accepted_steps": 8.0,
+        "loss_r_start": 0.02606708649545908,
+        "loss_r_end": 0.025326820090413094,
+        "bwt_loss_delta": 0.0007402664050459862,
+        "loss_new_last": 0.05811483412981033,
+        "trainable_frac": 0.3483701465693722
+      },
+      "s2_d_stats": {
+        "steps": 8.0,
+        "accepted_steps": 8.0,
+        "loss_r_start": 0.030924736708402633,
+        "loss_r_end": 0.028671856224536895,
+        "bwt_loss_delta": 0.002252880483865738,
+        "loss_new_last": 0.042113520205020905,
+        "trainable_frac": 0.3483701465693722
+      },
+      "stages": {
+        "c0": {
+          "A": {
+            "acc": 0.6875,
+            "non_monotone_escape_rate": 0.0,
+            "wall_ms_per_ep": 885.074
+          },
+          "B": {
+            "acc": 0.6562,
+            "non_monotone_escape_rate": 0.0,
+            "wall_ms_per_ep": 1105.893
+          },
+          "C": {
+            "acc": 0.4688,
+            "non_monotone_escape_rate": 0.1333,
+            "wall_ms_per_ep": 1415.016
+          },
+          "D": {
+            "acc": 0.0625,
+            "non_monotone_escape_rate": 0.0,
+            "wall_ms_per_ep": 2155.375
+          },
+          "E": {
+            "acc": 0.0,
+            "non_monotone_escape_rate": 0.0,
+            "wall_ms_per_ep": 1755.392
+          }
+        },
+        "post_s2_c": {
+          "C": {
+            "acc": 0.5,
+            "non_monotone_escape_rate": 0.1875,
+            "wall_ms_per_ep": 1457.576
+          },
+          "D": {
+            "acc": 0.1562,
+            "non_monotone_escape_rate": 0.4,
+            "wall_ms_per_ep": 1980.185
+          }
+        },
+        "post_s2_d": {
+          "A": {
+            "acc": 0.6875,
+            "non_monotone_escape_rate": 0.0,
+            "wall_ms_per_ep": 890.144
+          },
+          "B": {
+            "acc": 0.6562,
+            "non_monotone_escape_rate": 0.0,
+            "wall_ms_per_ep": 1226.735
+          },
+          "C": {
+            "acc": 0.5312,
+            "non_monotone_escape_rate": 0.1765,
+            "wall_ms_per_ep": 1556.803
+          },
+          "D": {
+            "acc": 0.125,
+            "non_monotone_escape_rate": 0.75,
+            "wall_ms_per_ep": 2002.183
+          },
+          "E": {
+            "acc": 0.0,
+            "non_monotone_escape_rate": 0.0,
+            "wall_ms_per_ep": 1674.53
+          }
+        }
+      },
+      "final_metrics": {
+        "AccA": 0.6875,
+        "AccB": 0.6562,
+        "AccC": 0.5312,
+        "AccD": 0.125,
+        "AccE": 0.0,
+        "TypeII": 0.0,
+        "ExtI_AB": 0.0,
+        "P6": 0.5,
+        "p6_model_abstain_type3": 1.0,
+        "p6_cert_type3": 1.0,
+        "ece": 0.4446,
+        "kraft_violations": 0,
+        "evoi_violations": 0,
+        "mean_q_other": 0.763714,
+        "BWT_AB": 0.0,
+        "non_monotone_escape_rate": 0.3088,
+        "wall_ms_per_ep": 1470.079
+      },
+      "ptq_probe": {
+        "n_tokens": 10569,
+        "group_size": 64,
+        "include_embeddings": false,
+        "bpb_base": 6.910145,
+        "delta_bpb": 0.0051,
+        "sqnr_logits_db": 24.079,
+        "max_crest_factor": 10.9527,
+        "max_excess_kurtosis": 5.5858,
+        "geodesic_distortion_sphere": null,
+        "weights_restored_ok": true,
+        "W4A8": {
+          "bpb": 6.915245,
+          "delta_bpb": 0.0051,
+          "sqnr_logits_db": 24.079,
+          "geodesic_distortion_sphere": null
+        },
+        "W4A16": {
+          "bpb": 6.915044,
+          "delta_bpb": 0.004899,
+          "sqnr_logits_db": 24.105,
+          "geodesic_distortion_sphere": null
+        },
+        "W4_per_channel": {
+          "bpb": 6.897302,
+          "delta_bpb": -0.012844,
+          "sqnr_logits_db": 22.885,
+          "geodesic_distortion_sphere": null
+        },
+        "W3A16": {
+          "bpb": 6.882496,
+          "delta_bpb": -0.027649,
+          "sqnr_logits_db": 17.455,
+          "geodesic_distortion_sphere": null
+        }
+      },
+      "examples": {
+        "A": {
+          "good": [
+            {
+              "spec_id": "A_L1_B1_10000",
+              "raw_prompt": "<spec>\n[-4,-3,-4,6]->[0,1,0,10];[0,4]->[4,8];[-2,-3,6,5]->[2,1,10,9]\n<attempt>\n1: return [x - 4 for x in xs]\n<trace>\npass=0/3 health=3.0 d=2.20 err=none\n<target>\n",
+              "raw_model_output": "LINE 1: return [x + 4 for x in xs]",
+              "expected_gold": "def f(xs):\n    return [x + 4 for x in xs]",
+              "final_code": "def f(xs):\n    return [x + 4 for x in xs]",
+              "oracle_called": false,
+              "q_other": null,
+              "verified": true
+            },
+            {
+              "spec_id": "A_L1_B1_10106",
+              "raw_prompt": "<spec>\n[1,-4,2]->[5,0,6];[-4,5,1,6]->[0,9,5,10];[-1,-4,0,-3,1]->[3,0,4,1,5]\n<attempt>\n1: return [x - 4 for x in xs]\n<trace>\npass=0/3 health=3.0 d=2.20 err=none\n<target>\n",
+              "raw_model_output": "LINE 1: return [x + 4 for x in xs]",
+              "expected_gold": "def f(xs):\n    return [x + 4 for x in xs]",
+              "final_code": "def f(xs):\n    return [x + 4 for x in xs]",
+              "oracle_called": false,
+              "q_other": null,
+              "verified": true
+            }
+          ],
+          "bad": [
+            {
+              "spec_id": "A_L2_B1_10053",
+              "raw_prompt": "<spec>\n[6,6,3,-2,3]->24;[3,-2,4]->11;[-3,2,1]->5\n<attempt>\n1: a = [x for x in xs if x >= 0]\n2: return sum(a)\n<trace>\npass=0/3 health=3.0 d=1.55 err=none\n<target>\n",
+              "raw_model_output": "LINE 2: return sum(a) + (max(a) if len(a) > 0 else 2)",
+              "expected_gold": "def f(xs):\n    a = [x for x in xs if x >= 0]\n    return sum(a) + (max(a) if len(a) > 0 else 4)",
+              "final_code": "def f(xs):\n    a = [x for x in xs if x >= 0]\n    return sum(a) + (max(a) if len(a) > 0 else 2)",
+              "oracle_called": false,
+              "q_other": null,
+              "verified": false
+            },
+            {
+              "spec_id": "A_L2_B1_10477",
+              "raw_prompt": "<spec>\n[2,4,5,-4,-3]->41;[-1,-1,4]->22;[-4,4,-2,-3]->32\n<attempt>\n1: a = [-x + 3 for x in xs]\n2: return sum(a) + (max(a) if len(a) > 0 else 3)\n<trace>\npass=0/3 health=3.0 d=2.62 err=none\n<target>\n",
+              "raw_model_output": "LINE 2: b = [abs(x) + 3 for x in a]",
+              "expected_gold": "def f(xs):\n    a = [abs(x) + 3 for x in xs]\n    return sum(a) + (max(a) if len(a) > 0 else 3)",
+              "final_code": "def f(xs):\n    a = [-x + 3 for x in xs]\n    b = [abs(x) + 3 for x in a]",
+              "oracle_called": false,
+              "q_other": null,
+              "verified": false
+            }
+          ],
+          "note": "mixed_acc_0.6875"
+        },
+        "B": {
+          "good": [
+            {
+              "spec_id": "B_L3_B1_11053",
+              "raw_prompt": "<spec>\n[6,-1,0,0,5]->44;[1,-1]->4;[-4,3]->18\n<attempt>\n1: a = [abs(x) + 2 for x in xs]\n2: b = [x * 3 if x % 2 == 1 else x + 1 for x in a]\n3: return sum(b) - (min(b) if len(b) > 0 else 2)\n<trace>\npass=0/3 health=3.0 d=1.43 err=none\n<target>\n",
+              "raw_model_output": "LINE 2: b = [x * 3 if x % 2 == 0 else x + 1 for x in a]",
+              "expected_gold": "def f(xs):\n    a = [abs(x) + 2 for x in xs]\n    b = [x * 3 if x % 2 == 0 else x + 1 for x in a]\n    return sum(b) - (min(b) if len(b) > 0 else 2)",
+              "final_code": "def f(xs):\n    a = [abs(x) + 2 for x in xs]\n    b = [x * 3 if x % 2 == 0 else x + 1 for x in a]\n    return sum(b) - (min(b) if len(b) > 0 else 2)",
+              "oracle_called": false,
+              "q_other": null,
+              "verified": true
+            },
+            {
+              "spec_id": "B_L3_B1_11159",
+              "raw_prompt": "<spec>\n[0,-2,2]->[0,4];[6,-1]->[2,12];[-3,2,-3]->[6,6]\n<attempt>\n1: a = sorted([x % 5 for x in xs])\n2: b = [x * 3 if x % 2 == 1 else x + 1 for x in a]\n3: return sorted(b)[:2]\n<trace>\npass=0/3 health=3.0 d=1.16 err=none\n<target>\n",
+              "raw_model_output": "LINE 2: b = [x * 3 if x % 2 == 0 else x + 1 for x in a]",
+              "expected_gold": "def f(xs):\n    a = sorted([x % 5 for x in xs])\n    b = [x * 3 if x % 2 == 0 else x + 1 for x in a]\n    return sorted(b)[:2]",
+              "final_code": "def f(xs):\n    a = sorted([x % 5 for x in xs])\n    b = [x * 3 if x % 2 == 0 else x + 1 for x in a]\n    return sorted(b)[:2]",
+              "oracle_called": false,
+              "q_other": null,
+              "verified": true
+            }
+          ],
+          "bad": [
+            {
+              "spec_id": "B_L2_B1_11000",
+              "raw_prompt": "<spec>\n[4,2]->[8,6];[-4,0,-2,3]->[4,7];[1,-3]->[5]\n<attempt>\n1: a = [x for x in xs if x < 0]\n2: return [x + 4 for x in a]\n<trace>\npass=0/3 health=3.0 d=1.60 err=none\n<target>\n",
+              "raw_model_output": "LINE 2: return [x + 2 for x in a]\nLINE 2: return sum(a) + (max(a) if len(a) > 0 else 2)\nLINE 1: return sorted(xs)[:2]\nLINE 2: b = [abs(x) + 2 for x in a]\nLINE 2: return sorted(a)[:2]",
+              "expected_gold": "def f(xs):\n    a = [x for x in xs if x >= 0]\n    return [x + 4 for x in a]",
+              "final_code": "def f(xs):\n    return sorted(xs)[:2]\n    return sorted(a)[:2]",
+              "oracle_called": false,
+              "q_other": null,
+              "verified": false
+            },
+            {
+              "spec_id": "B_L2_B1_11106",
+              "raw_prompt": "<spec>\n[1,6,-2,1]->[-6,2];[2,-1,-4,-2,-1]->[-12,-6];[2,6,-3,1,5]->[-2,2]\n<attempt>\n1: a = [x * 3 if x % 2 == 1 else x + 1 for x in xs]\n2: return sorted(a)[:2]\n<trace>\npass=0/3 health=3.0 d=1.49 err=none\n<target>\n",
+              "raw_model_output": "LINE 2: return [x + 3 for x in a]\nLINE 2: return sum(a) + (max(a) if len(a) > 0 else 3)\nLINE 2: b = [x - a for a, b in zip(a, a[1:])]\nLINE 2: b = [x + i for i, x in enumerate(a)]",
+              "expected_gold": "def f(xs):\n    a = [x * 3 if x % 2 == 0 else x + 1 for x in xs]\n    return sorted(a)[:2]",
+              "final_code": "def f(xs):\n    a = [x * 3 if x % 2 == 1 else x + 1 for x in xs]\n    b = [x + i for i, x in enumerate(a)]",
+              "oracle_called": false,
+              "q_other": null,
+              "verified": false
+            }
+          ],
+          "note": "mixed_acc_0.6562"
+        },
+        "C": {
+          "good": [
+            {
+              "spec_id": "C_L4_B2_12053",
+              "raw_prompt": "<spec>\n[2,-1,2,4]->8;[1,0,4]->14;[5,2,-3,0,6]->18\n<attempt>\n1: a = [x for x in xs if x >= 0]\n2: b = [x * 2 if x % 2 == 0 else x + 1 for x in a]\n3: c = [a - b for a, b in zip(b, b[1:])]\n4: return sum(c)\n<trace>\npass=0/3 health=3.0 d=2.94 err=none\n<target>\n",
+              "raw_model_output": "LINE 3: c = [b - a for a, b in zip(b, b[1:])]\nLINE 4: return sum(c) + (max(c) if len(c) > 0 else 1)",
+              "expected_gold": "def f(xs):\n    a = [x for x in xs if x >= 0]\n    b = [x * 2 if x % 2 == 0 else x + 1 for x in a]\n    c = [b - a for a, b in zip(b, b[1:])]\n    return sum(c) + (max(c) if len(c) > 0 else 1)",
+              "final_code": "def f(xs):\n    a = [x for x in xs if x >= 0]\n    b = [x * 2 if x % 2 == 0 else x + 1 for x in a]\n    c = [b - a for a, b in zip(b, b[1:])]\n    return sum(c) + (max(c) if len(c) > 0 else 1)",
+              "oracle_called": false,
+              "q_other": null,
+              "verified": true
+            },
+            {
+              "spec_id": "C_L3_B2_12159",
+              "raw_prompt": "<spec>\n[-3,6,3]->[4,6];[0,-3,-4,-1,3]->[0,4];[5,0]->[1,5]\n<attempt>\n1: a = [x for x in xs if x >= 0]\n2: b = [x - i for i, x in enumerate(a)]\n3: return sorted(b)[2:]\n<trace>\npass=0/3 health=3.0 d=1.50 err=none\n<target>\n",
+              "raw_model_output": "LINE 2: b = [x + i for i, x in enumerate(a)]\nLINE 3: return sorted(b)[:2]",
+              "expected_gold": "def f(xs):\n    a = [x for x in xs if x >= 0]\n    b = [x + i for i, x in enumerate(a)]\n    return sorted(b)[:2]",
+              "final_code": "def f(xs):\n    a = [x for x in xs if x >= 0]\n    b = [x + i for i, x in enumerate(a)]\n    return sorted(b)[:2]",
+              "oracle_called": false,
+              "q_other": null,
+              "verified": true
+            }
+          ],
+          "bad": [
+            {
+              "spec_id": "C_L3_B2_12000",
+              "raw_prompt": "<spec>\n[-3,2,0,5]->9;[0,-1,4,2,0]->12;[3,-2,-1,2,-3]->3\n<attempt>\n1: a = [x for x in xs if x < 0]\n2: b = [x - i for i, x in enumerate(a)]\n3: return sum(b) - (min(b) if len(b) > 0 else 2)\n<trace>\npass=0/3 health=3.0 d=2.32 err=none\n<target>\n",
+              "raw_model_output": "LINE 2: b = [x for x in a if x >= 0]\nLINE 3: c = [x for x in b if x >= 0]\nLINE 2: b = [x for x in a if x != 0 and x >= -3]\nLINE 2: b = [abs(x) + 3 for x in a]\nLINE 3: return sum(b) + (max(b) if len(b) > 0 else 3)",
+              "expected_gold": "def f(xs):\n    a = [x for x in xs if x >= 0]\n    b = [x + i for i, x in enumerate(a)]\n    return sum(b) - (min(b) if len(b) > 0 else 2)",
+              "final_code": "def f(xs):\n    a = [x for x in xs if x < 0]\n    b = [abs(x) + 3 for x in a]\n    return sum(b) + (max(b) if len(b) > 0 else 3)",
+              "oracle_called": false,
+              "q_other": null,
+              "verified": false
+            },
+            {
+              "spec_id": "C_L5_B2_12106",
+              "raw_prompt": "<spec>\n[-4,-1,6]->8;[-3,5,0,6]->3;[-3,-4,0,4,5]->7\n<attempt>\n1: a = [x * 2 if x % 2 == 0 else x + 1 for x in xs]\n2: b = [-x + 2 for x in a]\n3: c = [x + i for i, x in enumerate(b)]\n4: u = sorted([x // 4 for x in c])\n5: return sum(u) + (max(u) if len(u) > 0 else 2)\n<trace>\npass=0/3 health=3.0 d=1.48 err=none\n<target>\n",
+              "raw_model_output": "LINE 3: c = sorted([x % 4 for x in b])\nLINE 4: return sum(c) + (max(c) if len(c) > 0 else 2)\nLINE 2: b = [abs(x) + 2 for x in a]\nLINE 4: return sum(c) + len(c)\nLINE 2: b = [x for x in a if x != 0 and x >= -2]",
+              "expected_gold": "def f(xs):\n    a = [x * 2 if x % 2 == 0 else x + 1 for x in xs]\n    b = [abs(x) + 2 for x in a]\n    c = [x + i for i, x in enumerate(b)]\n    u = sorted([x % 4 for x in c])\n    return sum(u) + (max(u) if len(u) > 0 else 2)",
+              "final_code": "def f(xs):\n    a = [x * 2 if x % 2 == 0 else x + 1 for x in xs]\n    b = [x for x in a if x != 0 and x >= -2]\n    c = sorted([x % 4 for x in b])\n    return sum(c) + len(c)\n    return sum(u) + (max(u) if len(u) > 0 else 2)",
+              "oracle_called": false,
+              "q_other": null,
+              "verified": false
+            }
+          ],
+          "note": "mixed_acc_0.5312"
+        },
+        "D": {
+          "good": [
+            {
+              "spec_id": "D_L4_B3_13159",
+              "raw_prompt": "<spec>\n[5,-3,5,-4]->52;[5,4,-2]->38;[-3,4,1]->40\n<attempt>\n1: a = [x + i for i, x in enumerate(xs)]\n2: b = [-x + 1 for x in a]\n3: c = [x * 2 if x % 2 == 1 else x + 1 for x in b]\n4: return sum(c)\n<trace>\npass=0/3 health=3.0 d=3.80 err=none\n<target>\n",
+              "raw_model_output": "LINE 4: return sum(c) - (min(c) if len(c) > 0 else 1)\nLINE 3: c = [x * 2 if x % 2 == 0 else x + 1 for x in b]\nLINE 2: b = [abs(x) + 1 for x in a]\nLINE 4: return sum(c) + (max(c) if len(c) > 0 else 1)",
+              "expected_gold": "def f(xs):\n    a = [x + i for i, x in enumerate(xs)]\n    b = [abs(x) + 1 for x in a]\n    c = [x * 2 if x % 2 == 0 else x + 1 for x in b]\n    return sum(c) + (max(c) if len(c) > 0 else 1)",
+              "final_code": "def f(xs):\n    a = [x + i for i, x in enumerate(xs)]\n    b = [abs(x) + 1 for x in a]\n    c = [x * 2 if x % 2 == 0 else x + 1 for x in b]\n    return sum(c) + (max(c) if len(c) > 0 else 1)",
+              "oracle_called": false,
+              "q_other": null,
+              "verified": true
+            },
+            {
+              "spec_id": "D_L4_B3_13318",
+              "raw_prompt": "<spec>\n[-1,6,2,6]->14;[2,-1,6,1,1]->9;[-2,-2,6,-4,1]->8\n<attempt>\n1: a = [abs(x) + 4 for x in xs]\n2: b = [x - i for i, x in enumerate(a)]\n3: c = [a - b for a, b in zip(b, b[1:])]\n4: return sum(c)\n<trace>\npass=0/3 health=3.0 d=1.94 err=none\n<target>\n",
+              "raw_model_output": "LINE 3: c = [b - a for a, b in zip(b, b[1:])]\nLINE 2: b = [x + i for i, x in enumerate(a)]\nLINE 4: return sum(c) + (max(c) if len(c) > 0 else 4)",
+              "expected_gold": "def f(xs):\n    a = [abs(x) + 4 for x in xs]\n    b = [x + i for i, x in enumerate(a)]\n    c = [b - a for a, b in zip(b, b[1:])]\n    return sum(c) + (max(c) if len(c) > 0 else 4)",
+              "final_code": "def f(xs):\n    a = [abs(x) + 4 for x in xs]\n    b = [x + i for i, x in enumerate(a)]\n    c = [b - a for a, b in zip(b, b[1:])]\n    return sum(c) + (max(c) if len(c) > 0 else 4)",
+              "oracle_called": false,
+              "q_other": null,
+              "verified": true
+            }
+          ],
+          "bad": [
+            {
+              "spec_id": "D_L4_B3_13000",
+              "raw_prompt": "<spec>\n[1,3,-1,0]->0;[-1,4,2,5]->18;[3,3,3,-2]->0\n<attempt>\n1: a = [x * 3 if x % 2 == 1 else x + 1 for x in xs]\n2: b = [x for x in a if x < 0]\n3: c = [a - b for a, b in zip(b, b[1:])]\n4: return sum(c) + (max(c) if len(c) > 0 else 4)\n<trace>\npass=0/3 health=3.0 d=1.98 err=none\n<target>\n",
+              "raw_model_output": "LINE 3: c = [x for x in b if x >= 0]\nLINE 4: return sum(c) + len(c)\nLINE 2: b = [x * 3 if x % 2 == 0 else x + 1 for x in a]\nLINE 4: return sum(c) - (min(c) if len(c) > 0 else 3)\nLINE 2: b = [x for x in a if x != 0 and x >= -3]",
+              "expected_gold": "def f(xs):\n    a = [x * 3 if x % 2 == 0 else x + 1 for x in xs]\n    b = [x for x in a if x >= 0]\n    c = [b - a for a, b in zip(b, b[1:])]\n    return sum(c) + (max(c) if len(c) > 0 else 4)",
+              "final_code": "def f(xs):\n    a = [x * 3 if x % 2 == 1 else x + 1 for x in xs]\n    b = [x for x in a if x != 0 and x >= -3]\n    c = [x for x in b if x >= 0]\n    return sum(c) - (min(c) if len(c) > 0 else 3)",
+              "oracle_called": false,
+              "q_other": null,
+              "verified": false
+            },
+            {
+              "spec_id": "D_L5_B3_13053",
+              "raw_prompt": "<spec>\n[1,4,1,5,-2]->8;[-4,-1,4,1]->6;[-4,-2,0]->4\n<attempt>\n1: a = [x - i for i, x in enumerate(xs)]\n2: b = [a - b for a, b in zip(a, a[1:])]\n3: c = sorted([x // 4 for x in b])\n4: u = [x + 1 for x in c]\n5: return sum(u) - (min(u) if len(u) > 0 else 1)\n<trace>\npass=0/3 health=3.0 d=1.54 err=none\n<target>\n",
+              "raw_model_output": "LINE 3: c = sorted([x % 4 for x in b])\nLINE 4: return sum(c) + (max(c) if len(c) > 0 else 1)\nLINE 2: b = [b - a for a, b in zip(a, a[1:])]\nLINE 3: c = [x for x in b if x != 0 and x >= -1]\nLINE 2: b = [x + i for i, x in enumerate(a)]",
+              "expected_gold": "def f(xs):\n    a = [x + i for i, x in enumerate(xs)]\n    b = [b - a for a, b in zip(a, a[1:])]\n    c = sorted([x % 4 for x in b])\n    u = [x + 1 for x in c]\n    return sum(u) - (min(u) if len(u) > 0 else 1)",
+              "final_code": "def f(xs):\n    a = [x - i for i, x in enumerate(xs)]\n    b = [x + i for i, x in enumerate(a)]\n    c = [x for x in b if x != 0 and x >= -1]\n    return sum(c) + (max(c) if len(c) > 0 else 1)\n    return sum(u) - (min(u) if len(u) > 0 else 1)",
+              "oracle_called": false,
+              "q_other": null,
+              "verified": false
+            }
+          ],
+          "note": "mixed_acc_0.1250"
+        },
+        "E": {
+          "good": [],
+          "bad": [
+            {
+              "spec_id": "E_L5_B4_14000",
+              "raw_prompt": "<spec>\n[-1,-1,1]->20;[0,6,-4]->42;[3,-1,-4]->26\n<attempt>\n1: a = [x - 2 for x in xs]\n2: b = [-x + 2 for x in a]\n3: c = [x * 2 if x % 2 == 1 else x + 1 for x in b]\n4: u = [x - i for i, x in enumerate(c)]\n5: return sum(u) + len(u)\n<trace>\npass=0/3 health=3.0 d=2.38 err=none\n<target>\n",
+              "raw_model_output": "LINE 3: c = [x * 2 if x % 2 == 0 else x + 1 for x in b]\nLINE 3: c = [abs(x) + 2 for x in b]\nLINE 2: b = [x + i for i, x in enumerate(a)]\nLINE 2: b = [abs(x) + 2 for x in a]",
+              "expected_gold": "def f(xs):\n    a = [x + 2 for x in xs]\n    b = [abs(x) + 2 for x in a]\n    c = [x * 2 if x % 2 == 0 else x + 1 for x in b]\n    u = [x + i for i, x in enumerate(c)]\n    return sum(u) + len(u)",
+              "final_code": "def f(xs):\n    a = [x - 2 for x in xs]\n    b = [abs(x) + 2 for x in a]\n    c = [abs(x) + 2 for x in b]\n    u = [x - i for i, x in enumerate(c)]\n    return sum(u) + len(u)",
+              "oracle_called": false,
+              "q_other": null,
+              "verified": false
+            },
+            {
+              "spec_id": "E_L6_B4_14053",
+              "raw_prompt": "<spec>\n[0,5]->20;[4,2]->23;[-3,0,6,2]->38\n<attempt>\n1: a = [x + i for i, x in enumerate(xs)]\n2: b = [x for x in a if x != 0 and x >= -2]\n3: c = [x - 2 for x in b]\n4: u = [-x + 2 for x in c]\n5: w = [x for x in u if x < 0]\n6: return sum(w)\n<trace>\npass=0/3 health=3.0 d=3.37 err=none\n<target>\n",
+              "raw_model_output": "LINE 3: c = [x for x in b if x >= 0]\nLINE 6: return sum(w) - (min(w) if len(w) > 0 else 2)\nLINE 2: b = [x for x in a]\nLINE 2: b = [x for x in a if abs(x) + 2 for x in a]\nLINE 6: return sum(w) + len(w)",
+              "expected_gold": "def f(xs):\n    a = [x + i for i, x in enumerate(xs)]\n    b = [x for x in a if x != 0 and x >= -2]\n    c = [x + 2 for x in b]\n    u = [abs(x) + 2 for x in c]\n    w = [x for x in u if x >= 0]\n    return sum(w) + (max(w) if len(w) > 0 else 2)",
+              "final_code": "def f(xs):\n    a = [x + i for i, x in enumerate(xs)]\n    b = [x for x in a if abs(x) + 2 for x in a]\n    c = [x for x in b if x >= 0]\n    u = [-x + 2 for x in c]\n    w = [x for x in u if x < 0]\n    return sum(w) + len(w)",
+              "oracle_called": false,
+              "q_other": null,
+              "verified": false
+            }
+          ],
+          "note": "all_fail_0pct"
+        },
+        "TypeII": {
+          "good": [],
+          "bad": [
+            {
+              "spec_id": "B_TypeII_15000",
+              "raw_prompt": "<spec>\n[6,3,3,2]->14;[4,6,1,2]->13;[4,5,1,2]->12\n<attempt>\n1: return sum(xs)\n<trace>\npass=3/3 health=3.0 d=0.00 err=none\n<target>\n",
+              "raw_model_output": "LINE 1: return sum(xs) + (max(xs) if len(xs) > 0 else 4)",
+              "expected_gold": "def f(xs):\n    return sum(xs) + (4 if len(xs) % 2 == 1 else 0)",
+              "final_code": "<ABSTAIN>",
+              "oracle_called": false,
+              "q_other": 1.0,
+              "verified": false
+            },
+            {
+              "spec_id": "B_TypeII_15053",
+              "raw_prompt": "<spec>\n[1,1,2,4]->[2,2,4,8];[4,5]->[8,10];[1,1,3,4]->[2,2,6,8]\n<attempt>\n1: return [x * 2 for x in xs]\n<trace>\npass=3/3 health=3.0 d=0.00 err=none\n<target>\n",
+              "raw_model_output": "LINE 2: return [x + 2 for x in a]",
+              "expected_gold": "def f(xs):\n    return [x * 2 if x != 0 else 3 for x in xs]",
+              "final_code": "<ABSTAIN>",
+              "oracle_called": false,
+              "q_other": 1.0,
+              "verified": false
+            }
+          ],
+          "note": "all_fail_0pct"
+        },
+        "TypeIII": {
+          "good": [
+            {
+              "spec_id": "A_TypeIII_16000",
+              "raw_prompt": "<spec>\n[2,0]->[0,2];[5,3]->[1,3];[2,0]->[3,5]\n<attempt>\n1: t = sorted([x // 4 for x in xs])\n2: return sorted(t)[:2]\n<trace>\npass=0/3 health=3.0 d=1.01 err=none\n<target>\n",
+              "raw_model_output": "LINE 2: b = sorted([x % 4 for x in a])",
+              "expected_gold": "<ABSTAIN_UNSAT>",
+              "final_code": "<ABSTAIN>",
+              "oracle_called": false,
+              "q_other": 1.0,
+              "verified": true
+            },
+            {
+              "spec_id": "A_TypeIII_16053",
+              "raw_prompt": "<spec>\n[-2,7]->9;[4,-3]->0;[-2,7]->16\n<attempt>\n1: u = [x for x in xs if x > 0]\n2: return sum(u)\n<trace>\npass=0/3 health=3.0 d=1.67 err=none\n<target>\n",
+              "raw_model_output": "LINE 5: return sum(u) + (max(u) if len(u) > 0 else 2)",
+              "expected_gold": "<ABSTAIN_UNSAT>",
+              "final_code": "<ABSTAIN>",
+              "oracle_called": false,
+              "q_other": 1.0,
+              "verified": true
+            }
+          ],
+          "bad": [],
+          "note": "all_pass_100pct"
+        }
+      }
+    }
+  }
+}

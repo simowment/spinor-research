@@ -41,6 +41,14 @@ from oracle.klein_gdn import (
     max_sphere_norm_drift,
     normalize_spheres,
 )
+from oracle.macro_first_v3 import (
+    K_EXPLORE_V3,
+    R_MAX_V3,
+    MultiHorizonJEPAHead,
+    SphericalOperatorBank,
+    exp_sphere_cinf,
+    log_sphere_cinf,
+)
 from torch import Tensor, nn
 
 try:
@@ -79,6 +87,10 @@ class MetaKleinGDNConfig:
     lambda_c: float = 0.04
     tau: float = 0.012
     lambda_warmup_frac: float = 0.05
+    use_macro_jepa: bool = False
+    use_looped_macro_v3: bool = False
+    r_max_v3: int = R_MAX_V3
+    k_explore_v3: int = K_EXPLORE_V3
     buckets: tuple[int, ...] = (
         64,
         128,
@@ -128,6 +140,47 @@ class MetaKleinGDNConfig:
         )
 
     @classmethod
+    def prose_35m_v2(cls, vocab_size: int = 8192, use_fla: bool = True) -> MetaKleinGDNConfig:
+        """Preset `Meta-Klein-GDN v2` (`35.45M`, iso-paramètres `<= 0.5 %` vs `A0_modded_gpt_sota`) avec JEPA Macro."""
+        return cls(
+            vocab_size=vocab_size,
+            tie_weights=False,
+            d_model=512,
+            n_heads=8,
+            l_enc=2,
+            l_macro=6,
+            l_dec=2,
+            d_key_micro=64,
+            d_key_macro=128,
+            d_ff_micro=640,
+            d_ff_macro=1216,
+            use_fla=use_fla,
+            use_macro_jepa=True,
+        )
+
+    @classmethod
+    def prose_35m_v3(cls, vocab_size: int = 8192, use_fla: bool = True) -> MetaKleinGDNConfig:
+        """Preset `Meta-Klein-GDN v3` (`35.38M`, iso-paramètres `<= 0.5 %` vs `A0_modded_gpt_sota`) avec JEPA multi-horizon."""
+        return cls(
+            vocab_size=vocab_size,
+            tie_weights=False,
+            d_model=512,
+            n_heads=8,
+            l_enc=2,
+            l_macro=6,
+            l_dec=2,
+            d_key_micro=64,
+            d_key_macro=128,
+            d_ff_micro=640,
+            d_ff_macro=1152,
+            use_fla=use_fla,
+            use_macro_jepa=False,
+            use_looped_macro_v3=True,
+            r_max_v3=R_MAX_V3,
+            k_explore_v3=K_EXPLORE_V3,
+        )
+
+    @classmethod
     def clrs_2m5(cls, vocab_size: int = 128, use_fla: bool = True) -> MetaKleinGDNConfig:
         """Preset `2.56M` (`K=128, V=64`) pour raisonnement algorithmique `CLRS N=36`."""
         return cls(
@@ -169,6 +222,27 @@ class MetaDecodeState:
     router_phase: Tensor  # [B]
     macro_steps_total: int = 0
     tokens_total: int = 0
+    last_st_macro: Tensor | None = None  # [B, H, d_s]
+    last_z_t: Tensor | None = None  # [B] bool
+
+
+@dataclass(frozen=True)
+class LoopedDecodeStateV3:
+    """État incrémental `O(1)` co-mobile exact à `r_eff` boucles RBW pour `Meta-Klein-GDN v3`."""
+
+    enc_states: list[KleinGDNState]
+    macro_states_by_r: list[list[KleinGDNState]]
+    dec_states: list[KleinGDNState]
+    prev_h_enc: Tensor  # [B, d_model]
+    last_delta_m: Tensor  # [B, H, d_s]
+    last_st_macro: Tensor  # [B, H, d_s]
+    last_kappa: Tensor  # [B, H]
+    last_z_t: Tensor  # [B] bool
+    router_phase: Tensor  # [B]
+    r_eff: int
+    macro_steps_total: int = 0
+    tokens_total: int = 0
+    last_st_macro_raw: Tensor | None = None  # [B, H, d_s] pré-operator_bank
 
 
 @dataclass(frozen=True)
@@ -698,6 +772,7 @@ class MacroKleinGDNBlock(_ConfigurableKleinGDNBlock):
             chunk_size=cfg.chunk_size,
         )
 
+    @overload
     def forward_rbw_varlen(
         self,
         st: Tensor,
@@ -709,7 +784,37 @@ class MacroKleinGDNBlock(_ConfigurableKleinGDNBlock):
         n_active: int,
         m_pad: int,
         output_final_state: bool = False,
-    ) -> tuple[Tensor, Tensor | None]:
+        return_v_mem_norm: Literal[False] = False,
+    ) -> tuple[Tensor, Tensor | None]: ...
+
+    @overload
+    def forward_rbw_varlen(
+        self,
+        st: Tensor,
+        *,
+        x0: Tensor | None,
+        pos_real: Tensor,
+        c_write: Tensor,
+        cu_seqlens: Tensor,
+        n_active: int,
+        m_pad: int,
+        output_final_state: bool = False,
+        return_v_mem_norm: Literal[True],
+    ) -> tuple[Tensor, Tensor | None, Tensor]: ...
+
+    def forward_rbw_varlen(
+        self,
+        st: Tensor,
+        *,
+        x0: Tensor | None,
+        pos_real: Tensor,
+        c_write: Tensor,
+        cu_seqlens: Tensor,
+        n_active: int,
+        m_pad: int,
+        output_final_state: bool = False,
+        return_v_mem_norm: bool = False,
+    ) -> tuple[Tensor, Tensor | None] | tuple[Tensor, Tensor | None, Tensor]:
         """Exécute le bloc Macro RBW varlen sur `[1, M_real, H, d_s]`."""
         m_real, n_s, d_s = int(st.shape[1]), int(st.shape[2]), int(st.shape[3])
         x_in = self._sphere_to_model(st)
@@ -724,7 +829,10 @@ class MacroKleinGDNBlock(_ConfigurableKleinGDNBlock):
         )
         v_mem = y_mem.float().reshape(1, m_real, n_s, d_s) / self.scale_rms
         q = exp_sphere(st, self._add_anchor(st, v_mem, x0))
-        return self._apply_ff(q, x0), s_final
+        out = self._apply_ff(q, x0)
+        if return_v_mem_norm:
+            return out, s_final, v_mem.norm(p=2.0, dim=-1)
+        return out, s_final
 
     def forward_rbw_read_only(
         self,
@@ -750,17 +858,45 @@ class MacroKleinGDNBlock(_ConfigurableKleinGDNBlock):
         q = exp_sphere(st, self._add_anchor(st, v_mem, x0))
         return self._apply_ff(q, x0)
 
+    @overload
+    def step_decode_rbw(
+        self,
+        st_t: Tensor,
+        x0_t: Tensor | None,
+        m_prev: Tensor,
+        *,
+        return_v_mem_norm: Literal[False] = False,
+    ) -> tuple[Tensor, Tensor]: ...
+
+    @overload
+    def step_decode_rbw(
+        self,
+        st_t: Tensor,
+        x0_t: Tensor | None,
+        m_prev: Tensor,
+        *,
+        return_v_mem_norm: Literal[True],
+    ) -> tuple[Tensor, Tensor, Tensor]: ...
+
     @torch.no_grad()
     def step_decode_rbw(
-        self, st_t: Tensor, x0_t: Tensor | None, m_prev: Tensor
-    ) -> tuple[Tensor, Tensor]:
+        self,
+        st_t: Tensor,
+        x0_t: Tensor | None,
+        m_prev: Tensor,
+        *,
+        return_v_mem_norm: bool = False,
+    ) -> tuple[Tensor, Tensor] | tuple[Tensor, Tensor, Tensor]:
         """Pas incrémental `O(1)` co-mobile RBW sur lignes actives `[B_act, H, d_s]`."""
         bsz, n_s, d_s = int(st_t.shape[0]), int(st_t.shape[1]), int(st_t.shape[2])
         x_in = (self.scale_rms * st_t.float()).reshape(bsz, self.cfg.d_model)
         y_mem, m_next = self.mem.step_decode_rbw(x_in.to(self.mem.w_q.weight.dtype), m_prev)
         v_mem = y_mem.float().reshape(bsz, n_s, d_s) / self.scale_rms
         q = exp_sphere(st_t, self._add_anchor(st_t, v_mem, x0_t))
-        return self._apply_ff(q, x0_t), m_next
+        out = self._apply_ff(q, x0_t)
+        if return_v_mem_norm:
+            return out, m_next, v_mem.norm(p=2.0, dim=-1)
+        return out, m_next
 
 
 # ============================================================================
@@ -841,6 +977,19 @@ class MetaKleinGDNLM(nn.Module):
         for blk in (*self.enc_blocks, *self.dec_blocks):
             assert isinstance(blk, KleinGDNBlock)
             _init_meta_micro_gates(blk)
+
+        if cfg.use_macro_jepa:
+            self.w_pred: nn.Linear | None = nn.Linear(cfg.d_model, cfg.d_model, bias=False)
+            nn.init.orthogonal_(self.w_pred.weight)
+        else:
+            self.w_pred = None
+
+        if cfg.use_looped_macro_v3:
+            self.jepa_v3: MultiHorizonJEPAHead | None = MultiHorizonJEPAHead(
+                cfg.d_model, cfg.n_heads, horizons=(1, 2, 4)
+            )
+        else:
+            self.jepa_v3 = None
 
     def num_parameters(self) -> int:
         """Retourne le nombre total de paramètres entraînables."""
@@ -1212,6 +1361,13 @@ class MetaKleinGDNLM(nn.Module):
     ) -> Tensor:
         """Interface prose directe compatible avec les évaluateurs `N2`."""
         del dt
+        if self.cfg.use_looped_macro_v3 and token_ids is not None:
+            r_use = int(n_loops) if n_loops is not None else None
+            out_v3 = self.forward_looped_v3(token_ids, r_steps=r_use, adaptive_stop=(r_use is None))
+            key = "hidden" if return_hidden else "logits"
+            res = out_v3[key]
+            assert isinstance(res, Tensor)
+            return res
         if n_loops is not None and int(n_loops) > 1:
             eq, _ = self.forward_equilibrium(
                 token_ids,
@@ -1221,6 +1377,109 @@ class MetaKleinGDNLM(nn.Module):
             )
             return eq.logits
         return self.forward(token_ids, inputs_embeds=inputs_embeds, return_hidden=return_hidden)
+
+    def forward_prose_with_enc(
+        self,
+        token_ids: Tensor | None = None,
+        *,
+        inputs_embeds: Tensor | None = None,
+        force_z: Tensor | None = None,
+    ) -> tuple[Tensor, MetaRouterAux, Tensor]:
+        """Retourne `(hidden, aux, st_enc)` pour l'entraînement `v2` avec JEPA Macro isolé."""
+        st_dec, aux, st_enc = self._forward_trunk(
+            token_ids, inputs_embeds=inputs_embeds, force_z=force_z
+        )
+        return self._hidden_from_state(st_dec), aux, st_enc
+
+    def compute_macro_jepa_loss(
+        self,
+        st_enc: Tensor,
+        z_t: Tensor,
+        log_p: Tensor,
+        *,
+        non_pad_mask: Tensor | None = None,
+    ) -> tuple[Tensor, dict[str, float]]:
+        """Perte JEPA-sphérique Macro isolée (`0.0` gradient vers `router` et `Micro_enc`)."""
+        if self.w_pred is None:
+            raise RuntimeError("compute_macro_jepa_loss requiert cfg.use_macro_jepa=True")
+        bsz, seq_len = int(st_enc.shape[0]), int(st_enc.shape[1])
+        h, d_s = self.n_spheres, self.d_sphere
+        if non_pad_mask is not None:
+            if non_pad_mask.shape != z_t.shape:
+                raise ValueError(
+                    f"non_pad_mask doit avoir la forme {tuple(z_t.shape)} (reçu {tuple(non_pad_mask.shape)})"
+                )
+            z_use = z_t.detach() * non_pad_mask.to(device=z_t.device, dtype=z_t.dtype)
+            denom_t: Tensor | float = non_pad_mask.detach().float().sum().clamp_min(1.0)
+        else:
+            z_use = z_t.detach()
+            denom_t = float(max(1, bsz * seq_len))
+        pack = self._run_macro_varlen(
+            st_enc.detach(), z_use, log_p.detach(), output_final_state=False
+        )
+        m_real = int(pack.st_macro_real.shape[1])
+        if m_real < 2:
+            zero = self.w_pred.weight.float().sum() * 0.0
+            return zero, {"jepa_loss": 0.0, "jepa_pairs": 0.0}
+
+        valid_pair = pack.batch_idx[:-1] == pack.batch_idx[1:]
+        n_pairs = int(valid_pair.sum().item())
+        if n_pairs == 0:
+            zero = self.w_pred.weight.float().sum() * 0.0
+            return zero, {"jepa_loss": 0.0, "jepa_pairs": 0.0}
+
+        m_src = pack.st_macro_real[0, :-1][valid_pair]  # [P, H, d_s]
+        pred_raw = (
+            self.w_pred(m_src.reshape(n_pairs, self.d_model).to(self.w_pred.weight.dtype))
+            .float()
+            .view(n_pairs, h, d_s)
+        )
+        s_hat = F.normalize(pred_raw, p=2.0, dim=-1, eps=1e-6)
+        s_bar = F.normalize(pack.u_k[0].detach().float(), p=2.0, dim=-1, eps=1e-6)
+        pos_idx = torch.nonzero(valid_pair, as_tuple=False).squeeze(-1) + 1
+        blk_sz = 512
+
+        def _jepa_ce_block(s_h_c: Tensor, s_b_c: Tensor, local_pos_c: Tensor) -> Tensor:
+            lg = math.sqrt(float(d_s)) * torch.einsum("phd,mhd->hpm", s_h_c, s_b_c)
+            return F.cross_entropy(
+                lg.reshape(h * int(s_h_c.shape[0]), int(s_b_c.shape[0])),
+                local_pos_c.unsqueeze(0).expand(h, -1).reshape(-1),
+                reduction="sum",
+            )
+
+        if m_real <= blk_sz:
+            ell_jepa_sum = _jepa_ce_block(s_hat, s_bar, pos_idx) / float(h)
+        else:
+            # InfoNCE locale par blocs contigus de `blk_sz=512` (O(M_real) linéaire, zéro OOM/boucle 1000x)
+            blk_ids = pos_idx // blk_sz
+            n_blks = (m_real + blk_sz - 1) // blk_sz
+            acc = s_hat.new_zeros(())
+            for g in range(n_blks):
+                sel = blk_ids == g
+                if not bool(sel.any()):
+                    continue
+                k0 = g * blk_sz
+                k1 = min(m_real, k0 + blk_sz)
+                acc = acc + _jepa_ce_block(s_hat[sel], s_bar[k0:k1], pos_idx[sel] - k0)
+            ell_jepa_sum = acc / float(h)
+        loss_jepa = ell_jepa_sum / denom_t
+        return loss_jepa, {
+            "jepa_loss": float(loss_jepa.detach().item()),
+            "jepa_pairs": float(n_pairs),
+        }
+
+    def predict_next_idea(self, st_macro: Tensor) -> Tensor:
+        """Prédit la clé sphérique de la prochaine idée `s_hat in (S^{d_s-1})^H`."""
+        if self.w_pred is None:
+            raise RuntimeError("predict_next_idea requiert cfg.use_macro_jepa=True")
+        if st_macro.ndim < 2 or st_macro.shape[-2:] != (self.n_spheres, self.d_sphere):
+            raise ValueError(
+                f"Forme [..., {self.n_spheres}, {self.d_sphere}] attendue (reçu {tuple(st_macro.shape)})"
+            )
+        lead = st_macro.shape[:-2]
+        flat = st_macro.reshape(-1, self.d_model).to(self.w_pred.weight.dtype)
+        proj = self.w_pred(flat).float().reshape(*lead, self.n_spheres, self.d_sphere)
+        return F.normalize(proj, p=2.0, dim=-1, eps=1e-6)
 
     def forward_logits_hidden_drift(
         self,
@@ -1433,6 +1692,10 @@ class MetaKleinGDNLM(nn.Module):
             router_phase=torch.zeros((batch_size,), device=device, dtype=s_dtype),
             macro_steps_total=0,
             tokens_total=0,
+            last_st_macro=torch.zeros(
+                (batch_size, self.n_spheres, self.d_sphere), device=device, dtype=s_dtype
+            ),
+            last_z_t=torch.zeros((batch_size,), device=device, dtype=torch.bool),
         )
 
     @torch.no_grad()
@@ -1477,27 +1740,40 @@ class MetaKleinGDNLM(nn.Module):
         z_t, h_enc_t, phase_next = self.router.step_decode(
             st_enc_t, state.prev_h_enc, state.router_phase
         )
-        n_fired = int(z_t.sum().item())
+        z_t_bool = z_t.bool()
+        n_fired = int(z_t_bool.sum().item())
+        prev_st_macro = (
+            state.last_st_macro
+            if state.last_st_macro is not None
+            else torch.zeros(
+                (bsz, self.n_spheres, self.d_sphere),
+                device=x0_t.device,
+                dtype=state.last_delta_m.dtype,
+            )
+        )
 
         if n_fired == 0:
             nxt_macro_states = state.macro_states
             nxt_delta_m = state.last_delta_m
+            nxt_st_macro = prev_st_macro
         else:
-            st_m = st_enc_t[z_t]
+            st_m = st_enc_t[z_t_bool]
             x0_m = st_m if self.cfg.use_x0_skip else None
             nxt_macro_states = []
             for blk, pre_st in zip(self.macro_blocks, state.macro_states, strict=True):
                 assert isinstance(blk, MacroKleinGDNBlock)
-                st_m, m_next = blk.step_decode_rbw(st_m, x0_m, pre_st.m_mat[z_t])
+                st_m, m_next = blk.step_decode_rbw(st_m, x0_m, pre_st.m_mat[z_t_bool])
                 m_full = pre_st.m_mat.clone()
-                m_full[z_t] = m_next.to(m_full.dtype)
+                m_full[z_t_bool] = m_next.to(m_full.dtype)
                 nxt_macro_states.append(
                     KleinGDNState(m_mat=m_full, step=pre_st.step + 1, comoving=True)
                 )
+            nxt_st_macro = prev_st_macro.clone()
+            nxt_st_macro[z_t_bool] = st_m.to(nxt_st_macro.dtype)
             gamma = self.gamma_macro.to(wd).view(1, self.n_spheres, 1)
-            delta_act = gamma * (st_m.to(wd) - st_enc_t[z_t].to(wd))
+            delta_act = gamma * (st_m.to(wd) - st_enc_t[z_t_bool].to(wd))
             nxt_delta_m = state.last_delta_m.clone()
-            nxt_delta_m[z_t] = delta_act.to(nxt_delta_m.dtype)
+            nxt_delta_m[z_t_bool] = delta_act.to(nxt_delta_m.dtype)
 
         st_dec_t = exp_sphere(st_enc_t, nxt_delta_m)
         nxt_dec_states: list[KleinGDNState] = []
@@ -1517,7 +1793,763 @@ class MetaKleinGDNLM(nn.Module):
             router_phase=phase_next.to(state.router_phase.dtype),
             macro_steps_total=state.macro_steps_total + n_fired,
             tokens_total=state.tokens_total + bsz,
+            last_st_macro=nxt_st_macro,
+            last_z_t=z_t_bool,
         )
         if is_single:
             return logits[:, 0, :], h[:, 0, :], nxt_state
         return logits, h, nxt_state
+
+    # ========================================================================
+    # 6. Cœur bouclé causal `Meta-Klein-GDN v3` (`forward_looped_v3` & exploration)
+    # ========================================================================
+    @torch.compiler.disable  # type: ignore[untyped-decorator]
+    def _run_macro_looped_v3_core(
+        self,
+        st_enc: Tensor,
+        aux: MetaRouterAux,
+        *,
+        r_steps: int,
+        non_pad_mask: Tensor | None = None,
+        operator_bank: SphericalOperatorBank | None = None,
+        adaptive_stop: bool = False,
+        need_states: bool = False,
+    ) -> tuple[
+        Tensor,
+        Tensor,
+        Tensor,
+        Tensor,
+        Tensor,
+        Tensor,
+        int,
+        Tensor,
+        dict[str, float],
+        list[list[KleinGDNState]] | None,
+    ]:
+        """Boucle causale Macro RBW `r = 1..R` + `MultiHorizonJEPAHead` sans fuite ni graph break."""
+        bsz, seq_len = int(st_enc.shape[0]), int(st_enc.shape[1])
+        h, d_s = self.n_spheres, self.d_sphere
+        wd = _work_dtype(st_enc)
+        dev = st_enc.device
+        r_target = max(1, int(r_steps))
+
+        if non_pad_mask is not None:
+            if non_pad_mask.shape != aux.z_t.shape:
+                raise ValueError(
+                    f"non_pad_mask doit avoir la forme {tuple(aux.z_t.shape)} (reçu {tuple(non_pad_mask.shape)})"
+                )
+            z_use = aux.z_t * non_pad_mask.to(device=aux.z_t.device, dtype=aux.z_t.dtype)
+            denom_t: Tensor | float = non_pad_mask.detach().float().sum().clamp_min(1.0)
+        else:
+            z_use = aux.z_t
+            denom_t = float(max(1, bsz * seq_len))
+
+        z_bool = z_use.bool()
+        k_per_seq = z_bool.sum(dim=1).to(torch.long)
+        m_real = int(k_per_seq.sum().item())
+
+        if self.jepa_v3 is not None:
+            w0 = self.jepa_v3.w_pred_h[0]
+            assert isinstance(w0, nn.Linear)
+            zero_jepa = w0.weight.float().sum() * 0.0
+        else:
+            zero_jepa = st_enc.new_zeros((), dtype=torch.float32)
+        zero_jepa_met = {"jepa_loss": 0.0, "jepa_pairs": 0.0}
+
+        if m_real == 0:
+            delta_bc = torch.zeros((bsz, seq_len, h, d_s), device=dev, dtype=wd)
+            empty_u = torch.empty((1, 0, h, d_s), device=dev, dtype=wd)
+            empty_k = torch.empty((1, 0, h), device=dev, dtype=wd)
+            empty_b = torch.empty((0,), device=dev, dtype=torch.long)
+            states_zero = (
+                [
+                    [
+                        KleinGDNState(
+                            m_mat=torch.zeros(
+                                (bsz, h, d_s, self.cfg.d_key_macro), device=dev, dtype=wd
+                            ),
+                            step=0,
+                            comoving=False,
+                        )
+                        for _ in self.macro_blocks
+                    ]
+                ]
+                if need_states
+                else None
+            )
+            return (
+                delta_bc,
+                empty_u,
+                empty_u,
+                empty_u,
+                empty_k,
+                empty_b,
+                1,
+                zero_jepa,
+                zero_jepa_met,
+                states_zero,
+            )
+
+        active_b = (k_per_seq > 0).nonzero(as_tuple=False).squeeze(-1)
+        k_act = k_per_seq.index_select(0, active_b)
+        n_active = int(active_b.numel())
+
+        st_enc_u = st_enc[z_bool].to(wd).unsqueeze(0)  # [1, M_real, H, d_s], attaché à st_enc
+        m_pad = _choose_bucket(m_real, self.cfg.buckets)
+        pad = m_pad - m_real
+        cu_active = torch.cat(
+            (torch.zeros((1,), device=dev, dtype=torch.long), k_act.cumsum(dim=0)), dim=0
+        )
+        seq_ids_act = torch.arange(n_active, device=dev, dtype=torch.long)
+        seq_id_real = torch.repeat_interleave(seq_ids_act, k_act)
+        pos_real = torch.arange(m_real, device=dev, dtype=torch.long) - cu_active[seq_id_real]
+        batch_idx = torch.repeat_interleave(active_b, k_act)
+        cu_seqlens = (
+            torch.cat((cu_active, torch.tensor([m_pad], device=dev, dtype=torch.long)), dim=0)
+            if pad > 0
+            else cu_active
+        )
+        last_idea_idx = cu_active[1:] - 1
+
+        c_write_attached = (
+            1.0 + aux.log_p[z_bool].to(wd) - aux.log_p[z_bool].detach().to(wd)
+        ).unsqueeze(0)
+        c_write_detached = torch.ones((1, m_real), device=dev, dtype=wd)
+        gamma = self.gamma_macro.to(wd).view(1, 1, h, 1)
+        sqrt_ds = math.sqrt(float(d_s))
+
+        u_cur = st_enc_u
+        kappa_cur = torch.full((1, m_real, h), sqrt_ds, device=dev, dtype=wd)
+        h_cur = st_enc_u
+        v_final = torch.zeros_like(st_enc_u)
+        r_eff = 1
+        states_by_r: list[list[KleinGDNState]] | None = [] if need_states else None
+        grad_enabled = torch.is_grad_enabled()
+
+        for r in range(1, r_target + 1):
+            use_no_grad = grad_enabled and (not adaptive_stop) and (r < r_target)
+            is_single_train_step = (r_target == 1) and grad_enabled and (not adaptive_stop)
+            c_write_r = c_write_attached if is_single_train_step else c_write_detached
+
+            with torch.no_grad() if use_no_grad else contextlib.nullcontext():
+                st_in = u_cur.detach() if (grad_enabled and r >= 2) else u_cur
+                x0_macro = st_in if self.cfg.use_x0_skip else None
+                st_cur = st_in
+                v_mem_norms_r: list[Tensor] = []
+                states_r: list[KleinGDNState] | None = [] if need_states else None
+
+                for blk in self.macro_blocks:
+                    assert isinstance(blk, MacroKleinGDNBlock)
+                    st_cur, s_act, v_norm = blk.forward_rbw_varlen(
+                        st_cur,
+                        x0=x0_macro,
+                        pos_real=pos_real,
+                        c_write=c_write_r,
+                        cu_seqlens=cu_seqlens,
+                        n_active=n_active,
+                        m_pad=m_pad,
+                        output_final_state=need_states,
+                        return_v_mem_norm=True,
+                    )
+                    v_mem_norms_r.append(v_norm)
+                    if states_r is not None:
+                        assert s_act is not None
+                        s_full = torch.zeros(
+                            (bsz, h, d_s, self.cfg.d_key_macro), device=dev, dtype=s_act.dtype
+                        ).index_copy(0, active_b, s_act)
+                        states_r.append(
+                            KleinGDNState(
+                                m_mat=s_full,
+                                step=int(k_per_seq.max().item()),
+                                comoving=False,
+                            )
+                        )
+
+                h_r = st_cur.to(wd)
+                v_mem_norm_r = torch.stack(v_mem_norms_r, dim=0).mean(dim=0)
+                v_r = gamma * (h_r - (h_r * st_enc_u).sum(dim=-1, keepdim=True) * st_enc_u)
+                u_next = exp_sphere_cinf(st_enc_u, v_r)
+                kappa_next = sqrt_ds * (1.0 + v_mem_norm_r.to(wd))
+
+            if states_by_r is not None and states_r is not None:
+                states_by_r.append(states_r)
+
+            if adaptive_stop:
+                u_prev_l = u_cur[0, last_idea_idx]
+                u_next_l = u_next[0, last_idea_idx]
+                k_prev_l = kappa_cur[0, last_idea_idx]
+                k_next_l = kappa_next[0, last_idea_idx]
+                df_seq = 0.5 * (
+                    (k_next_l + k_prev_l) * (1.0 - (u_next_l * u_prev_l).sum(dim=-1))
+                ).mean(dim=-1)
+                delta_f_r = float(df_seq.max().item())
+                u_cur, kappa_cur, h_cur, v_final, r_eff = u_next, kappa_next, h_r, v_r, r
+                if delta_f_r < math.log(1.0 + 1.0 / float(r)):
+                    break
+            else:
+                u_cur, kappa_cur, h_cur, v_final, r_eff = u_next, kappa_next, h_r, v_r, r
+
+        if operator_bank is not None and operator_bank.entries:
+            u_op = operator_bank.apply(u_cur[0]).unsqueeze(0)
+            delta_k = log_sphere_cinf(st_enc_u[0], u_op[0])
+            u_final = u_op
+        else:
+            delta_k = v_final[0]
+            u_final = u_cur
+
+        zero_row = torch.zeros((1, h, d_s), device=dev, dtype=wd)
+        delta_table = torch.cat((zero_row, delta_k), dim=0)
+        delta_bc = self._zoh_gather_delta(z_use, delta_table)
+
+        if self.jepa_v3 is not None and r_eff >= 2:
+            jepa_loss, jepa_metrics = self.jepa_v3.forward_loss(h_cur, st_enc_u, batch_idx, denom_t)
+        else:
+            jepa_loss, jepa_metrics = zero_jepa, zero_jepa_met
+
+        return (
+            delta_bc,
+            u_final,
+            h_cur,
+            st_enc_u,
+            kappa_cur,
+            batch_idx,
+            r_eff,
+            jepa_loss,
+            jepa_metrics,
+            states_by_r,
+        )
+
+    def forward_looped_v3(
+        self,
+        token_ids: Tensor,
+        *,
+        r_steps: int | None = None,
+        force_z: Tensor | None = None,
+        non_pad_mask: Tensor | None = None,
+        operator_bank: SphericalOperatorBank | None = None,
+        adaptive_stop: bool = False,
+        return_states: bool = False,
+    ) -> dict[str, object]:
+        """Passe complète `Meta-Klein-GDN v3` (`R` boucles RBW + `exp_sphere_cinf` + `jepa_v3`)."""
+        r_target = self.cfg.r_max_v3 if r_steps is None else int(r_steps)
+        if r_target < 1:
+            raise ValueError(f"r_steps doit être >= 1 (reçu {r_target})")
+        x0 = self._resolve_init(token_ids, None)
+        st_enc = self._run_enc(x0)
+        aux = self.router(st_enc, force_z=force_z)
+        need_states = bool(return_states)
+        (
+            delta_bc,
+            u_macro,
+            h_macro,
+            s_enc_ideas,
+            kappa,
+            batch_idx,
+            r_eff,
+            jepa_loss,
+            jepa_metrics,
+            states_by_r,
+        ) = self._run_macro_looped_v3_core(
+            st_enc,
+            aux,
+            r_steps=r_target,
+            non_pad_mask=non_pad_mask,
+            operator_bank=operator_bank,
+            adaptive_stop=adaptive_stop,
+            need_states=need_states,
+        )
+        st_dec_in = exp_sphere_cinf(st_enc, delta_bc)
+        st_dec = self._run_dec(st_dec_in, x0)
+        hidden = self._hidden_from_state(st_dec)
+        logits: Tensor = self.head(hidden)
+        return {
+            "logits": logits,
+            "hidden": hidden,
+            "aux": aux,
+            "st_enc": st_enc,
+            "st_dec_in": st_dec_in,
+            "u_macro": u_macro,
+            "h_macro": h_macro,
+            "s_enc_ideas": s_enc_ideas,
+            "kappa": kappa,
+            "batch_idx": batch_idx,
+            "r_eff": r_eff,
+            "jepa_loss": jepa_loss,
+            "jepa_metrics": jepa_metrics,
+            "states_by_r": states_by_r,
+        }
+
+    @torch.compiler.disable  # type: ignore[untyped-decorator]
+    def _run_macro_prose_v3_core(
+        self,
+        st_enc: Tensor,
+        aux: MetaRouterAux,
+        *,
+        r_steps: int,
+    ) -> tuple[Tensor, Tensor, Tensor]:
+        """Pont `@torch.compiler.disable` pour `forward_prose_v3_trunk` (retourne `jepa_pairs_t` en tenseur, `xg=0`)."""
+        delta_bc, _, _, _, _, _, _, jepa_loss, jepa_metrics, _ = self._run_macro_looped_v3_core(
+            st_enc,
+            aux,
+            r_steps=r_steps,
+            adaptive_stop=False,
+            need_states=False,
+        )
+        jepa_pairs_t = st_enc.new_tensor(jepa_metrics["jepa_pairs"], dtype=torch.float32)
+        return delta_bc, jepa_loss, jepa_pairs_t
+
+    def forward_prose_v3_trunk(
+        self,
+        token_ids: Tensor,
+        *,
+        r_steps: int = 1,
+    ) -> tuple[Tensor, MetaRouterAux, Tensor, Tensor]:
+        """Tronc compilable pour prose `M3` retournant `(hidden, aux, jepa_loss, jepa_pairs_t)`."""
+        x0 = self._resolve_init(token_ids, None)
+        st_enc = self._run_enc(x0)
+        aux = self.router(st_enc)
+        delta_bc, jepa_loss, jepa_pairs_t = self._run_macro_prose_v3_core(
+            st_enc, aux, r_steps=r_steps
+        )
+        st_dec_in = exp_sphere_cinf(st_enc, delta_bc)
+        st_dec = self._run_dec(st_dec_in, x0)
+        hidden = self._hidden_from_state(st_dec)
+        return hidden, aux, jepa_loss, jepa_pairs_t
+
+    def init_looped_decode_states_v3(
+        self,
+        batch_size: int,
+        device: torch.device,
+        dtype: torch.dtype = torch.float32,
+        r_eff: int = 1,
+    ) -> LoopedDecodeStateV3:
+        """Initialise l'état incrémental `O(1)` co-mobile exact à `r_eff` boucles RBW."""
+        r_use = max(1, int(r_eff))
+        s_dtype = torch.float64 if dtype == torch.float64 else torch.float32
+        enc_states: list[KleinGDNState] = []
+        for blk in self.enc_blocks:
+            assert isinstance(blk, KleinGDNBlock)
+            enc_states.append(blk.mem.init_state(batch_size, device, s_dtype))
+        macro_states_by_r: list[list[KleinGDNState]] = []
+        for _ in range(r_use):
+            states_r: list[KleinGDNState] = []
+            for blk in self.macro_blocks:
+                assert isinstance(blk, MacroKleinGDNBlock)
+                states_r.append(blk.mem.init_state(batch_size, device, s_dtype))
+            macro_states_by_r.append(states_r)
+        dec_states: list[KleinGDNState] = []
+        for blk in self.dec_blocks:
+            assert isinstance(blk, KleinGDNBlock)
+            dec_states.append(blk.mem.init_state(batch_size, device, s_dtype))
+        return LoopedDecodeStateV3(
+            enc_states=enc_states,
+            macro_states_by_r=macro_states_by_r,
+            dec_states=dec_states,
+            prev_h_enc=torch.zeros((batch_size, self.d_model), device=device, dtype=s_dtype),
+            last_delta_m=torch.zeros(
+                (batch_size, self.n_spheres, self.d_sphere), device=device, dtype=s_dtype
+            ),
+            last_st_macro=torch.zeros(
+                (batch_size, self.n_spheres, self.d_sphere), device=device, dtype=s_dtype
+            ),
+            last_kappa=torch.full(
+                (batch_size, self.n_spheres),
+                math.sqrt(float(self.d_sphere)),
+                device=device,
+                dtype=s_dtype,
+            ),
+            last_z_t=torch.zeros((batch_size,), device=device, dtype=torch.bool),
+            router_phase=torch.zeros((batch_size,), device=device, dtype=s_dtype),
+            r_eff=r_use,
+            macro_steps_total=0,
+            tokens_total=0,
+            last_st_macro_raw=torch.zeros(
+                (batch_size, self.n_spheres, self.d_sphere), device=device, dtype=s_dtype
+            ),
+        )
+
+    @torch.no_grad()
+    def step_decode_looped_v3(
+        self,
+        token_ids: Tensor | None = None,
+        state: LoopedDecodeStateV3 | None = None,
+        *,
+        inputs_embeds: Tensor | None = None,
+        operator_bank: SphericalOperatorBank | None = None,
+    ) -> tuple[Tensor, Tensor, LoopedDecodeStateV3]:
+        """Pas incrémental `O(1)` co-mobile exact à `r_eff` états RBW indépendants."""
+        if state is None:
+            raise ValueError("state est requis pour step_decode_looped_v3")
+        if (token_ids is None) == (inputs_embeds is None):
+            raise ValueError("Passer exactement un argument parmi token_ids et inputs_embeds")
+
+        if inputs_embeds is not None:
+            is_single = inputs_embeds.ndim == 2
+            emb_seq = inputs_embeds.unsqueeze(1) if is_single else inputs_embeds
+            if int(emb_seq.shape[1]) != 1:
+                raise ValueError(
+                    f"step_decode_looped_v3 attend T=1 (reçu {tuple(inputs_embeds.shape)})"
+                )
+            x0_t = self._init_embeds(emb_seq)[:, 0]
+        else:
+            assert token_ids is not None
+            is_single = token_ids.ndim == 1
+            ids = token_ids.unsqueeze(1) if is_single else token_ids
+            if int(ids.shape[1]) != 1:
+                raise ValueError(
+                    f"step_decode_looped_v3 attend T=1 (reçu {tuple(token_ids.shape)})"
+                )
+            x0_t = self._init_state(ids)[:, 0]
+
+        bsz = int(x0_t.shape[0])
+        wd = _work_dtype(state.last_delta_m)
+        x0_use = x0_t if self.cfg.use_x0_skip else None
+
+        st_enc_t = x0_t
+        nxt_enc_states: list[KleinGDNState] = []
+        for blk, pre_st in zip(self.enc_blocks, state.enc_states, strict=True):
+            assert isinstance(blk, KleinGDNBlock)
+            st_enc_t, nxt_st = blk.step_decode_block(st_enc_t, x0_use, pre_st)
+            nxt_enc_states.append(nxt_st)
+
+        z_t, h_enc_t, phase_next = self.router.step_decode(
+            st_enc_t, state.prev_h_enc, state.router_phase
+        )
+        z_t_bool = z_t.bool()
+        n_fired = int(z_t_bool.sum().item())
+
+        prev_raw = (
+            state.last_st_macro_raw if state.last_st_macro_raw is not None else state.last_st_macro
+        )
+        if n_fired == 0:
+            nxt_macro_states_by_r = state.macro_states_by_r
+            nxt_delta_m = state.last_delta_m
+            nxt_st_macro = state.last_st_macro
+            nxt_st_macro_raw = prev_raw
+            nxt_kappa = state.last_kappa
+        else:
+            st_enc_act = st_enc_t[z_t_bool].to(wd)
+            u_cur = st_enc_act
+            gamma = self.gamma_macro.to(wd).view(1, self.n_spheres, 1)
+            sqrt_ds = math.sqrt(float(self.d_sphere))
+            v_r = torch.zeros_like(st_enc_act)
+            kappa_act = torch.full((n_fired, self.n_spheres), sqrt_ds, device=x0_t.device, dtype=wd)
+            nxt_macro_states_by_r = []
+
+            for r_idx in range(state.r_eff):
+                h_cur = u_cur
+                x0_m = h_cur if self.cfg.use_x0_skip else None
+                nxt_macro_r: list[KleinGDNState] = []
+                v_mem_norms_r: list[Tensor] = []
+                for blk, pre_st in zip(
+                    self.macro_blocks, state.macro_states_by_r[r_idx], strict=True
+                ):
+                    assert isinstance(blk, MacroKleinGDNBlock)
+                    h_cur, m_next, v_norm = blk.step_decode_rbw(
+                        h_cur, x0_m, pre_st.m_mat[z_t_bool], return_v_mem_norm=True
+                    )
+                    m_full = pre_st.m_mat.clone()
+                    m_full[z_t_bool] = m_next.to(m_full.dtype)
+                    nxt_macro_r.append(
+                        KleinGDNState(m_mat=m_full, step=pre_st.step + 1, comoving=True)
+                    )
+                    v_mem_norms_r.append(v_norm)
+                nxt_macro_states_by_r.append(nxt_macro_r)
+                v_mem_mean = torch.stack(v_mem_norms_r, dim=0).mean(dim=0).to(wd)
+                h_f = h_cur.to(wd)
+                v_r = gamma * (h_f - (h_f * st_enc_act).sum(dim=-1, keepdim=True) * st_enc_act)
+                u_cur = exp_sphere_cinf(st_enc_act, v_r)
+                kappa_act = sqrt_ds * (1.0 + v_mem_mean)
+
+            nxt_st_macro_raw = prev_raw.clone()
+            nxt_st_macro_raw[z_t_bool] = u_cur.to(nxt_st_macro_raw.dtype)
+
+            if operator_bank is not None and operator_bank.entries:
+                u_final_act = operator_bank.apply(u_cur)
+                delta_act = log_sphere_cinf(st_enc_act, u_final_act)
+            else:
+                u_final_act = u_cur
+                delta_act = v_r
+
+            nxt_st_macro = state.last_st_macro.clone()
+            nxt_st_macro[z_t_bool] = u_final_act.to(nxt_st_macro.dtype)
+            nxt_delta_m = state.last_delta_m.clone()
+            nxt_delta_m[z_t_bool] = delta_act.to(nxt_delta_m.dtype)
+            nxt_kappa = state.last_kappa.clone()
+            nxt_kappa[z_t_bool] = kappa_act.to(nxt_kappa.dtype)
+
+        st_dec_t = exp_sphere_cinf(st_enc_t.to(wd), nxt_delta_m)
+        nxt_dec_states: list[KleinGDNState] = []
+        for blk, pre_st in zip(self.dec_blocks, state.dec_states, strict=True):
+            assert isinstance(blk, KleinGDNBlock)
+            st_dec_t, nxt_st = blk.step_decode_block(st_dec_t, x0_use, pre_st)
+            nxt_dec_states.append(nxt_st)
+
+        h = self._hidden_from_state(st_dec_t.unsqueeze(1))
+        logits: Tensor = self.head(h)
+        nxt_state = LoopedDecodeStateV3(
+            enc_states=nxt_enc_states,
+            macro_states_by_r=nxt_macro_states_by_r,
+            dec_states=nxt_dec_states,
+            prev_h_enc=h_enc_t.to(state.prev_h_enc.dtype),
+            last_delta_m=nxt_delta_m,
+            last_st_macro=nxt_st_macro,
+            last_kappa=nxt_kappa,
+            last_z_t=z_t_bool,
+            router_phase=phase_next.to(state.router_phase.dtype),
+            r_eff=state.r_eff,
+            macro_steps_total=state.macro_steps_total + n_fired,
+            tokens_total=state.tokens_total + bsz,
+            last_st_macro_raw=nxt_st_macro_raw,
+        )
+        if is_single:
+            return logits[:, 0, :], h[:, 0, :], nxt_state
+        return logits, h, nxt_state
+
+    @torch.no_grad()
+    def prefill_looped_v3_states(
+        self,
+        token_ids: Tensor,
+        *,
+        r_steps: int | None = None,
+        operator_bank: SphericalOperatorBank | None = None,
+        adaptive_stop: bool = False,
+        state_dtype: torch.dtype = torch.float32,
+    ) -> tuple[Tensor, Tensor, LoopedDecodeStateV3]:
+        """Préremplissage parallèle exact `O(T/C)` retournant `(logits, hidden, LoopedDecodeStateV3)`."""
+        was_tr = self.training
+        self.eval()
+        try:
+            r_target = self.cfg.r_max_v3 if r_steps is None else max(1, int(r_steps))
+            x0 = self._resolve_init(token_ids, None)
+            bsz, seq_len = int(x0.shape[0]), int(x0.shape[1])
+            dev = x0.device
+            s_dtype = torch.float64 if state_dtype == torch.float64 else torch.float32
+            wd = _work_dtype(x0)
+            x0_use = x0 if self.cfg.use_x0_skip else None
+
+            st_enc = x0
+            enc_states: list[KleinGDNState] = []
+            for blk in self.enc_blocks:
+                assert isinstance(blk, KleinGDNBlock)
+                st_enc, ms_enc = blk.forward_with_state(st_enc, x0=x0_use, need_final_state=True)
+                assert ms_enc is not None
+                cm_enc = blk.mem.prefill_to_comoving(ms_enc)
+                enc_states.append(
+                    KleinGDNState(m_mat=cm_enc.m_mat.to(s_dtype), step=cm_enc.step, comoving=True)
+                )
+            st_enc = st_enc.float()
+
+            aux = self.router(st_enc)
+            phi = torch.cumsum(aux.p_t.to(wd), dim=1)
+            router_phase = (phi[:, -1] - torch.floor(phi[:, -1])).to(s_dtype)
+            prev_h_enc = st_enc[:, -1].reshape(bsz, self.d_model).to(s_dtype)
+
+            (
+                delta_bc,
+                u_final,
+                _,
+                _,
+                kappa_cur,
+                _,
+                r_eff,
+                _,
+                _,
+                states_by_r_lab,
+            ) = self._run_macro_looped_v3_core(
+                st_enc,
+                aux,
+                r_steps=r_target,
+                non_pad_mask=None,
+                operator_bank=operator_bank,
+                adaptive_stop=adaptive_stop,
+                need_states=True,
+            )
+            assert states_by_r_lab is not None
+
+            z_bool = aux.z_t.bool()
+            k_per_seq = z_bool.sum(dim=1).to(torch.long)
+            active_b = (k_per_seq > 0).nonzero(as_tuple=False).squeeze(-1)
+            k_act = k_per_seq.index_select(0, active_b)
+            n_fired_tot = int(k_per_seq.sum().item())
+
+            macro_states_by_r: list[list[KleinGDNState]] = []
+            for states_r in states_by_r_lab:
+                comov_r: list[KleinGDNState] = []
+                for blk, ms_m in zip(self.macro_blocks, states_r, strict=True):
+                    assert isinstance(blk, MacroKleinGDNBlock)
+                    m_full = ms_m.m_mat.to(wd).clone()
+                    if int(active_b.numel()) > 0 and blk.mem.d_rot > 0:
+                        pos_last = (k_act - 1).clamp_min(0).to(wd)
+                        cos_p, sin_p = blk.mem._rot_cos_sin(pos_last, wd)  # [1, n_act, H, n_pairs]
+                        m_act_rot = _rotate_state_right(
+                            m_full.index_select(0, active_b),
+                            cos_p[0].unsqueeze(2),
+                            sin_p[0].unsqueeze(2),
+                        )
+                        m_full = m_full.index_copy(0, active_b, m_act_rot)
+                    comov_r.append(
+                        KleinGDNState(m_mat=m_full.to(s_dtype), step=ms_m.step, comoving=True)
+                    )
+                macro_states_by_r.append(comov_r)
+
+            st_dec_in = exp_sphere_cinf(st_enc, delta_bc)
+            st_dec = st_dec_in
+            dec_states: list[KleinGDNState] = []
+            for blk in self.dec_blocks:
+                assert isinstance(blk, KleinGDNBlock)
+                st_dec, ms_dec = blk.forward_with_state(st_dec, x0=x0_use, need_final_state=True)
+                assert ms_dec is not None
+                cm_dec = blk.mem.prefill_to_comoving(ms_dec)
+                dec_states.append(
+                    KleinGDNState(m_mat=cm_dec.m_mat.to(s_dtype), step=cm_dec.step, comoving=True)
+                )
+            st_dec = st_dec.float()
+            hidden = self._hidden_from_state(st_dec)
+            logits: Tensor = self.head(hidden)
+
+            last_st_macro = torch.zeros(
+                (bsz, self.n_spheres, self.d_sphere), device=dev, dtype=s_dtype
+            )
+            last_kappa = torch.full(
+                (bsz, self.n_spheres),
+                math.sqrt(float(self.d_sphere)),
+                device=dev,
+                dtype=s_dtype,
+            )
+            if int(active_b.numel()) > 0 and int(u_final.shape[1]) > 0:
+                last_idx = k_act.cumsum(dim=0) - 1
+                last_st_macro = last_st_macro.index_copy(
+                    0, active_b, u_final[0].index_select(0, last_idx).to(s_dtype)
+                )
+                last_kappa = last_kappa.index_copy(
+                    0, active_b, kappa_cur[0].index_select(0, last_idx).to(s_dtype)
+                )
+
+            st_out = LoopedDecodeStateV3(
+                enc_states=enc_states,
+                macro_states_by_r=macro_states_by_r,
+                dec_states=dec_states,
+                prev_h_enc=prev_h_enc,
+                last_delta_m=delta_bc[:, -1].to(s_dtype),
+                last_st_macro=last_st_macro,
+                last_kappa=last_kappa,
+                last_z_t=z_bool[:, -1],
+                router_phase=router_phase,
+                r_eff=int(r_eff),
+                macro_steps_total=n_fired_tot,
+                tokens_total=bsz * seq_len,
+                last_st_macro_raw=last_st_macro.clone(),
+            )
+            return logits, hidden, st_out
+        finally:
+            self.train(was_tr)
+
+    @torch.no_grad()
+    def explore_latent_basins_v3(
+        self,
+        st_ctx: LoopedDecodeStateV3,
+        *,
+        operator_bank: SphericalOperatorBank | None = None,
+        k_particles: int = K_EXPLORE_V3,
+    ) -> tuple[list[Tensor], list[int]]:
+        """Génère `K` particules (MAP exact + opérateurs exacts Macro->Micro_dec + tangentes relaxées)."""
+        k_tgt = max(1, int(k_particles))
+        wd = _work_dtype(st_ctx.last_st_macro)
+        dev = st_ctx.last_st_macro.device
+        raw_cand = (
+            st_ctx.last_st_macro_raw[0].to(wd)
+            if st_ctx.last_st_macro_raw is not None
+            else st_ctx.last_st_macro[0].to(wd)
+        )
+        if float(raw_cand.norm().item()) < 1e-6:
+            raw_cand = normalize_spheres(
+                st_ctx.prev_h_enc[:1].to(wd), self.n_spheres, self.d_sphere
+            )[0]
+        u_base_raw = F.normalize(raw_cand, p=2.0, dim=-1, eps=1e-12)
+
+        map_cand = st_ctx.last_st_macro[0].to(wd)
+        if float(map_cand.norm().item()) < 1e-6:
+            u_map = u_base_raw
+        else:
+            u_map = F.normalize(map_cand, p=2.0, dim=-1, eps=1e-12)
+        kappa_0 = st_ctx.last_kappa[0].to(wd).clamp_min(1.0)
+
+        # Opérateurs sphériques gardés exactement dans l'espace Macro -> Micro_dec
+        # (particule 1 = composition simultanée apply(), suivie des images top-k individuelles).
+        op_particles: list[Tensor] = []
+        if operator_bank is not None and operator_bank.entries and k_tgt > 1:
+            u_comp = F.normalize(operator_bank.apply(u_base_raw).to(wd), p=2.0, dim=-1, eps=1e-12)
+            op_particles.append(u_comp)
+            if 1 + len(op_particles) < k_tgt:
+                for img in operator_bank.top_operator_images(
+                    u_base_raw, k_tgt - 1 - len(op_particles)
+                ):
+                    op_particles.append(F.normalize(img.to(wd), p=2.0, dim=-1, eps=1e-12))
+
+        tan_particles: list[Tensor] = []
+        if 1 + len(op_particles) < k_tgt:
+            gen = torch.Generator(device=dev).manual_seed(0)
+            tan_basis: list[Tensor] = []
+            amp = (2.0 / torch.sqrt(kappa_0)).unsqueeze(-1)
+            while 1 + len(op_particles) + len(tan_particles) < k_tgt:
+                raw = torch.randn(u_map.shape, device=dev, dtype=wd, generator=gen)
+                raw = raw - (raw * u_map).sum(dim=-1, keepdim=True) * u_map
+                for prev_d in tan_basis:
+                    raw = raw - (raw * prev_d).sum(dim=-1, keepdim=True) * prev_d
+                d_unit = F.normalize(raw, p=2.0, dim=-1, eps=1e-12)
+                tan_basis.append(d_unit)
+                tan_particles.append(exp_sphere_cinf(u_map, amp * d_unit))
+
+        relaxed_tan: list[Tensor] = []
+        if tan_particles:
+            u_tan_batch = torch.stack(tan_particles, dim=0)  # [K_tan, H, d_s]
+            k_tan = int(u_tan_batch.shape[0])
+            r_relax = min(len(st_ctx.macro_states_by_r), self.cfg.r_max_v3)
+            u_tan_cur = u_tan_batch
+            if r_relax > 0:
+                gamma = self.gamma_macro.to(wd).view(1, self.n_spheres, 1)
+                for r_idx in range(r_relax):
+                    h_cur = u_tan_cur
+                    x0_m = h_cur if self.cfg.use_x0_skip else None
+                    for blk, pre_st in zip(
+                        self.macro_blocks, st_ctx.macro_states_by_r[r_idx], strict=True
+                    ):
+                        assert isinstance(blk, MacroKleinGDNBlock)
+                        m_k = pre_st.m_mat[:1].expand(k_tan, -1, -1, -1)
+                        h_cur, _ = blk.step_decode_rbw(h_cur, x0_m, m_k)
+                    h_f = h_cur.to(wd)
+                    v_r = gamma * (
+                        h_f - (h_f * u_tan_batch).sum(dim=-1, keepdim=True) * u_tan_batch
+                    )
+                    u_tan_cur = exp_sphere_cinf(u_tan_batch, v_r)
+            relaxed_tan = [u_tan_cur[i] for i in range(k_tan)]
+
+        u_cur = torch.stack([u_map, *op_particles, *relaxed_tan], dim=0)
+        k_tot = int(u_cur.shape[0])
+
+        # Déduplication géodésique au plancher thermique vMF de 1 nat
+        survivors: list[tuple[int, Tensor]] = [(0, u_cur[0])]
+        for k_idx in range(1, k_tot):
+            u_k = u_cur[k_idx]
+            min_kl = min(
+                float((kappa_0 * (1.0 - (u_rep * u_k).sum(dim=-1))).mean().item())
+                for _, u_rep in survivors
+            )
+            if min_kl >= 1.0:
+                survivors.append((k_idx, u_k))
+
+        out_dtype = (
+            st_ctx.last_st_macro.dtype
+            if st_ctx.last_st_macro.dtype in (torch.float32, torch.float64)
+            else wd
+        )
+        if len(survivors) == 1:
+            return [survivors[0][1].to(out_dtype)], [survivors[0][0]]
+
+        u_first = survivors[0][1]
+        best_div = max(
+            survivors[1:],
+            key=lambda item: float((1.0 - (u_first * item[1]).sum(dim=-1)).mean().item()),
+        )
+        return [u_first.to(out_dtype), best_div[1].to(out_dtype)], [survivors[0][0], best_div[0]]

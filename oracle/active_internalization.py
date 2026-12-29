@@ -18,6 +18,7 @@ et les correctifs des revues pré-GPU (`reviews/active_internalization_pre_gpu_*
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Literal
 
@@ -25,6 +26,7 @@ import torch
 import torch.nn.functional as F
 from oracle.klein_gdn import (
     KleinGDNBlock,
+    exp_sphere,
     normalize_spheres,
 )
 from oracle.meta_klein_gdn import (
@@ -375,7 +377,7 @@ class OpenWorldEVOI:
             likelihood_decay = 0.25**extra_k if extra_k > 0 else 1.0
             for sig, members in grouped.items():
                 best_code, _ = max(members, key=lambda item: item[1])
-                c_cls = max(p for _, p in members)
+                c_cls = min(1.0, sum(p for _, p in members))
                 if extra_k > 0:
                     c_cls = min(1.0, max(0.0, 1.0 - (1.0 - c_cls) * likelihood_decay))
                 classes.append(HypothesisClass(rep_code=best_code, prob_id=c_cls, signature=sig))
@@ -407,6 +409,18 @@ class OpenWorldEVOI:
     def _risk_from_probs(self, q_classes: tuple[float, ...], q_bot: float, h0: float) -> float:
         q_max = max(q_classes) if q_classes else 0.0
         return float(h0) * min(self.gamma * (1.0 - q_max), 1.0 - q_bot)
+
+    def _repaired_q_max(
+        self, q_post_c: tuple[float, ...], q_post_other: float, r_a: float
+    ) -> float:
+        del r_a
+        return max(max(q_post_c, default=0.0), q_post_other)
+
+    def _ans_risk(self, q_max: float, h0: float) -> float:
+        return float(h0) * self.gamma * (1.0 - q_max)
+
+    def _abst_risk(self, q_bot: float, h0: float) -> float:
+        return float(h0) * (1.0 - q_bot)
 
     def terminal_risk(self, belief: OpenBelief, h0: float) -> float:
         """Calcule $\\mathcal{R}_{\\text{stop}}(q)$ exactement selon Éq. (4)."""
@@ -490,13 +504,15 @@ class OpenWorldEVOI:
 
                 eta_o = 0.0 if p_o_other <= 0.0 else max(0.0, 1.0 - min(1.0, p_beam / p_o_other))
                 r_stop_post = self._risk_from_probs(q_post_c, q_post_bot, h0)
-                q_max_post = max(max(q_post_c, default=0.0), q_post_other)
-                r_repaired = float(h0) * min(self.gamma * (1.0 - q_max_post), 1.0 - q_post_bot)
+                q_max_post = self._repaired_q_max(q_post_c, q_post_other, r_a)
+                r_repaired = self._risk_from_probs((q_max_post,), q_post_bot, h0)
                 r_post_o = (1.0 - r_a * eta_o) * r_stop_post + (r_a * eta_o) * r_repaired
                 expected_post += p_o * r_post_o
             return max(0.0, r_stop_prior - expected_post)
 
         # action.kind == "trace" : ne détecte jamais UNSAT (seules issues PASS / FAIL)
+        if m_prime == 0:
+            return 0.0
         if (action.target_code, action.inp) in belief.observed_traces:
             return 0.0
         already_passes = (
@@ -540,8 +556,8 @@ class OpenWorldEVOI:
 
             eta_o = 0.0 if p_o_other <= 0.0 else max(0.0, 1.0 - min(1.0, p_beam / p_o_other))
             r_stop_post = self._risk_from_probs(q_post_c, q_post_bot, h0)
-            q_max_post = max(max(q_post_c, default=0.0), q_post_other)
-            r_repaired = float(h0) * min(self.gamma * (1.0 - q_max_post), 1.0 - q_post_bot)
+            q_max_post = self._repaired_q_max(q_post_c, q_post_other, r_a)
+            r_repaired = self._risk_from_probs((q_max_post,), q_post_bot, h0)
             r_post_o = (1.0 - r_a * eta_o) * r_stop_post + (r_a * eta_o) * r_repaired
             expected_post += p_o * r_post_o
 
@@ -563,8 +579,8 @@ class OpenWorldEVOI:
             if belief.q_classes
             else -1
         )
-        ans_risk = float(h0) * self.gamma * (1.0 - q_max)
-        abst_risk = float(h0) * (1.0 - belief.q_bot)
+        ans_risk = self._ans_risk(q_max, h0)
+        abst_risk = self._abst_risk(belief.q_bot, h0)
 
         best_action: ActionCandidate | None = None
         best_evoi = 0.0
@@ -1625,3 +1641,336 @@ class InternalizationConsolidator(nn.Module):
             "m_step_loss": epoch_losses[-1],
             "expanded": expanded_flag,
         }
+
+
+# ============================================================================
+# 6. Consolidation & EVOI v3 (`ConcaveDecisionEVOI` & `VariationalMStepConsolidator`)
+# ============================================================================
+class ConcaveDecisionEVOI(OpenWorldEVOI):
+    """EVOI décisionnel bayésien concave (Blackwell-monotone & invariant à `h0`/`L`, Tour 2 §2.2.7)."""
+
+    def _repaired_q_max(
+        self, q_post_c: tuple[float, ...], q_post_other: float, r_a: float
+    ) -> float:
+        """Borne l'optimisme sur `y_other` par le taux de réparation empirique `r_a` (`EVOI >= 0`)."""
+        return max(max(q_post_c, default=0.0), r_a * q_post_other)
+
+    def _risk_from_probs(self, q_classes: tuple[float, ...], q_bot: float, h0: float) -> float:
+        del h0
+        q_max = max(q_classes) if q_classes else 0.0
+        return 2.0 * self.gamma * (1.0 - max(q_max, float(q_bot)))
+
+    def _ans_risk(self, q_max: float, h0: float) -> float:
+        del h0
+        return 2.0 * self.gamma * (1.0 - float(q_max))
+
+    def _abst_risk(self, q_bot: float, h0: float) -> float:
+        del h0
+        return 2.0 * self.gamma * (1.0 - float(q_bot))
+
+    def evoi_from_posterior(
+        self,
+        q_1: float,
+        p_bot: float,
+        outcomes: Sequence[tuple[float, float, float]],
+    ) -> float:
+        """Calcule `2*gamma*(E_o[max(q_1', p_bot')] - max(q_1, p_bot))` sur une loi `(p_o, q_1', p_bot')`."""
+        prior_best = max(float(q_1), float(p_bot))
+        exp_post = sum(float(p_o) * max(float(q_o), float(pb_o)) for p_o, q_o, pb_o in outcomes)
+        val = 2.0 * self.gamma * (exp_post - prior_best)
+        return 0.0 if -1e-12 < val < 0.0 else val
+
+    def decide_from_posterior(
+        self,
+        q_1: float,
+        p_bot: float,
+        actions: Sequence[tuple[str, float, Sequence[tuple[float, float, float]]]],
+    ) -> tuple[str, float]:
+        """Politique exacte : `Act(a*)` si `max_a (EVOI(a) - C_act(a)) > 0`, sinon `Ans`/`Abst`."""
+        best_name = ""
+        best_net = 0.0
+        for name, cost, outcomes in actions:
+            evoi = self.evoi_from_posterior(q_1, p_bot, outcomes)
+            net = evoi - self.lambda_c * float(cost)
+            if net > best_net:
+                best_net = net
+                best_name = name
+        if best_name and best_net > 0.0:
+            return best_name, best_net
+        return ("Ans" if float(q_1) >= float(p_bot) else "Abst"), best_net
+
+
+def _clone_frozen_ref_model(
+    model: MetaKleinGDNLM | ModdedNanoGPTBaseline,
+    dev: torch.device,
+) -> nn.Module:
+    """Clone un modèle de référence gelé via `state_dict` (compatible `torch.compile`)."""
+    orig = getattr(model, "_orig_mod", None)
+    src = orig if isinstance(orig, (MetaKleinGDNLM, ModdedNanoGPTBaseline)) else model
+    if isinstance(src, MetaKleinGDNLM):
+        ref: nn.Module = MetaKleinGDNLM(src.cfg).to(device=dev, dtype=src.emb.weight.dtype)
+    else:
+        ref = ModdedNanoGPTBaseline(
+            vocab_size=src.cfg.vocab_size,
+            d_model=src.cfg.d_model,
+            n_heads=src.cfg.n_heads,
+            n_layers=src.cfg.n_layers,
+            d_ff=src.cfg.d_ff,
+            max_seq_len=src.cfg.max_seq_len,
+        ).to(device=dev, dtype=src.core.emb.weight.dtype)
+    ref.load_state_dict(src.state_dict())
+    ref.eval()
+    for p in ref.parameters():
+        p.requires_grad_(False)
+    return ref
+
+
+class VariationalMStepConsolidator(nn.Module):
+    """Consolidateur variationnel KL-ancré v3 (Tour 2 §2.2.6) sans Fisher-Rao ni AnytimeLoop."""
+
+    def __init__(
+        self,
+        model: MetaKleinGDNLM | ModdedNanoGPTBaseline,
+        support_model: SphericalVMFSupport,
+        *,
+        omega: float = 0.5,
+        freeze_micro_dec: bool = False,
+        use_sam_omega: bool = True,
+        lambda_c: float = LAMBDA_C,
+        gamma: float = GAMMA,
+    ) -> None:
+        super().__init__()
+        self.model = model
+        self.support_model = support_model
+        self.omega = float(omega)
+        self.freeze_micro_dec = bool(freeze_micro_dec)
+        self.use_sam_omega = bool(use_sam_omega)
+        self.lambda_c = float(lambda_c)
+        self.gamma = float(gamma)
+
+        d_flat = model.n_spheres * model.d_sphere
+        dev = (
+            model.emb.weight.device
+            if isinstance(model, MetaKleinGDNLM)
+            else model.core.emb.weight.device
+        )
+        self.verifier_head = nn.Linear(d_flat, 1, bias=True).to(dev)
+        self.bot_head = nn.Linear(d_flat, 1, bias=True).to(dev)
+        nn.init.zeros_(self.verifier_head.weight)
+        nn.init.zeros_(self.verifier_head.bias)
+        nn.init.zeros_(self.bot_head.weight)
+        nn.init.constant_(self.bot_head.bias, -2.0)
+        self.pi_bot: float = 0.15
+
+    def calibrate_heads(
+        self,
+        records: list[CalibrationRecord],
+        *,
+        steps: int = 80,
+        pi_bot_empirical: float | None = None,
+    ) -> None:
+        """Recalibre `(verifier_head, bot_head)` à fréquence empirique réelle."""
+        self.pi_bot = calibrate_logistic_heads(
+            self.verifier_head,
+            self.bot_head,
+            records,
+            steps=steps,
+            pi_bot_empirical=pi_bot_empirical,
+        )
+
+    def compute_m_step_batch_loss(
+        self,
+        input_ids: Tensor,
+        targets: Tensor,
+        ref_logits: Tensor,
+    ) -> tuple[Tensor, dict[str, float]]:
+        """Calcule `J_M = mean_bt(ell_omega + sg(p_ref(y*)) * D_KL(sg(p_ref) || p_theta)) + loss_jepa`."""
+        valid = targets != -100
+        n_valid = valid.sum().clamp_min(1)
+        safe_targets = torch.where(valid, targets, 0)
+
+        if isinstance(self.model, MetaKleinGDNLM):
+            with torch.no_grad():
+                x0 = self.model._resolve_init(input_ids, None)
+                st_enc = self.model._run_enc(x0)
+                aux = self.model.router(st_enc)
+            delta_bc = self.model._run_macro_to_delta_bc(st_enc, aux.z_t, aux.log_p)
+            st_dec_in = exp_sphere(st_enc, delta_bc)
+            st_dec = self.model._run_dec(st_dec_in, x0)
+            logits = self.model._readout_logits(st_dec)
+            if self.model.cfg.use_macro_jepa:
+                loss_jepa, jepa_m = self.model.compute_macro_jepa_loss(
+                    st_enc, aux.z_t, aux.log_p, non_pad_mask=(input_ids != 0)
+                )
+            else:
+                loss_jepa = torch.zeros((), device=logits.device, dtype=torch.float32)
+                jepa_m = {}
+        else:
+            logits = self.model(input_ids)
+            loss_jepa = torch.zeros((), device=logits.device, dtype=torch.float32)
+            jepa_m = {}
+        vocab_sz = int(logits.shape[-1])
+
+        log_probs_theta = F.log_softmax(logits.float(), dim=-1)
+        log_p_target = log_probs_theta.gather(-1, safe_targets.unsqueeze(-1)).squeeze(-1)
+
+        if self.use_sam_omega:
+            from oracle.exact_copy_sam import decoupled_omega_loss, exact_sam_batch_q
+
+            q_target = exact_sam_batch_q(input_ids, safe_targets, vocab_sz).to(
+                device=logits.device, dtype=torch.float32
+            )
+            log_q_target = torch.log(q_target.clamp_min(1e-12))
+            loss_tok, omega_m = decoupled_omega_loss(
+                log_p_target, log_q_target, omega=self.omega, mask=valid
+            )
+        else:
+            loss_tok = (-log_p_target * valid.float()).sum() / n_valid
+            omega_m = {}
+
+        log_p_ref = F.log_softmax(ref_logits.detach().float(), dim=-1)
+        p_ref = log_p_ref.exp()
+        p_ref_target = p_ref.gather(-1, safe_targets.unsqueeze(-1)).squeeze(-1)
+        d_kl = (p_ref * (log_p_ref - log_probs_theta)).sum(dim=-1)
+        loss_kl = ((p_ref_target * d_kl) * valid.float()).sum() / n_valid
+
+        total = loss_tok.float() + loss_kl + loss_jepa.float()
+        metrics: dict[str, float] = {
+            "loss_tok": float(loss_tok.detach().item()),
+            "loss_kl_anchor": float(loss_kl.detach().item()),
+            "loss_jepa": float(loss_jepa.detach().item()),
+            "m_step_loss": float(total.detach().item()),
+        }
+        valid_f = valid.float()
+        n_valid_f = valid_f.sum().clamp_min(1.0)
+        for k, v in omega_m.items():
+            metrics[f"omega_{k}_mean"] = float(
+                ((v.detach().float() * valid_f).sum() / n_valid_f).item()
+            )
+        for k, fv in jepa_m.items():
+            metrics[f"jepa_{k}"] = float(fv)
+        return total, metrics
+
+    def m_step(
+        self,
+        verified_buffer: list[ConsolidationSample],
+        replay_buffer: list[ConsolidationSample],
+        *,
+        calibration_records: list[CalibrationRecord] | None = None,
+        epochs: int = 2,
+        batch_size: int = 16,
+        lr: float = 4e-4,
+        use_bf16: bool = False,
+        pi_bot_empirical: float | None = None,
+        refit_support: bool = True,
+    ) -> dict[str, float]:
+        """Exécute le `M-step` variationnel en gelant `Micro_enc` + routeur (et `Micro_dec` si demandé)."""
+        combined = [*verified_buffer, *replay_buffer]
+        n_total = len(combined)
+        if n_total == 0:
+            return {"m_step_loss": 0.0}
+
+        dev = (
+            self.model.emb.weight.device
+            if isinstance(self.model, MetaKleinGDNLM)
+            else self.model.core.emb.weight.device
+        )
+        ref_model = _clone_frozen_ref_model(self.model, dev)
+
+        orig_req_grad = {name: p.requires_grad for name, p in self.model.named_parameters()}
+        was_training = self.model.training
+        was_router_training = (
+            self.model.router.training if isinstance(self.model, MetaKleinGDNLM) else False
+        )
+        was_enc_training = (
+            [b.training for b in self.model.enc_blocks]
+            if isinstance(self.model, MetaKleinGDNLM)
+            else []
+        )
+        was_dec_training = (
+            [b.training for b in self.model.dec_blocks]
+            if isinstance(self.model, MetaKleinGDNLM)
+            else []
+        )
+
+        last_loss = 0.0
+        last_met: dict[str, float] = {}
+        try:
+            if isinstance(self.model, MetaKleinGDNLM):
+                for p in self.model.emb.parameters():
+                    p.requires_grad_(False)
+                for p in self.model.enc_blocks.parameters():
+                    p.requires_grad_(False)
+                for p in self.model.router.parameters():
+                    p.requires_grad_(False)
+                if self.freeze_micro_dec:
+                    for p in self.model.dec_blocks.parameters():
+                        p.requires_grad_(False)
+                    for p in self.model.head.parameters():
+                        p.requires_grad_(False)
+                    self.model.raw_tau_out.requires_grad_(False)
+
+            trainable = [p for p in self.model.parameters() if p.requires_grad]
+            if trainable:
+                opt = torch.optim.AdamW(trainable, lr=lr, weight_decay=1e-2)
+                self.model.train()
+                if isinstance(self.model, MetaKleinGDNLM):
+                    self.model.enc_blocks.eval()
+                    self.model.router.eval()
+                    if self.freeze_micro_dec:
+                        self.model.dec_blocks.eval()
+
+                n_ep = max(1, int(epochs))
+                for _ in range(n_ep):
+                    perm = torch.randperm(n_total).tolist()
+                    ep_sum = 0.0
+                    ep_cnt = 0
+                    for start in range(0, n_total, batch_size):
+                        idxs = perm[start : start + batch_size]
+                        z_ids, z_tgts, _, _ = _pad_stack_samples([combined[i] for i in idxs], dev)
+                        with (
+                            torch.no_grad(),
+                            torch.amp.autocast(
+                                "cuda",
+                                dtype=torch.bfloat16,
+                                enabled=(use_bf16 and dev.type == "cuda"),
+                            ),
+                        ):
+                            ref_logits = ref_model(z_ids)
+
+                        opt.zero_grad(set_to_none=True)
+                        with torch.amp.autocast(
+                            "cuda",
+                            dtype=torch.bfloat16,
+                            enabled=(use_bf16 and dev.type == "cuda"),
+                        ):
+                            loss, met = self.compute_m_step_batch_loss(z_ids, z_tgts, ref_logits)
+                        if loss.requires_grad:
+                            torch.autograd.backward(loss)
+                            torch.nn.utils.clip_grad_norm_(trainable, 1.0)
+                            opt.step()
+                        ep_sum += met["m_step_loss"]
+                        ep_cnt += 1
+                        last_met = met
+                    last_loss = ep_sum / float(max(1, ep_cnt))
+        finally:
+            for name, p in self.model.named_parameters():
+                p.requires_grad_(orig_req_grad[name])
+            self.model.train(was_training)
+            if isinstance(self.model, MetaKleinGDNLM):
+                self.model.router.train(was_router_training)
+                for blk, flag in zip(self.model.enc_blocks, was_enc_training, strict=True):
+                    blk.train(flag)
+                for blk, flag in zip(self.model.dec_blocks, was_dec_training, strict=True):
+                    blk.train(flag)
+            del ref_model
+
+        if refit_support:
+            z_ver_tensor = extract_model_sphere_states(
+                self.model, combined, batch_size=batch_size, use_bf16=use_bf16
+            )
+            self.support_model.fit(z_ver_tensor)
+        if calibration_records:
+            self.calibrate_heads(calibration_records, pi_bot_empirical=pi_bot_empirical)
+
+        return {**last_met, "m_step_loss": last_loss}

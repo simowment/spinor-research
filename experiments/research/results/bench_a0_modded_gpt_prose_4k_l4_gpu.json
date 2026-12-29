@@ -1,0 +1,265 @@
+{
+  "experiment_id": "BW_VMF_CRP_VS_GPT_UNIFIED_PROSE_4K_N2_GPU",
+  "meta": {
+    "gpu_name": "NVIDIA L4",
+    "vram_total_gb": 22.03,
+    "torch_version": "2.14.1+cu130",
+    "triton_available": true,
+    "fla_available": true,
+    "bw_triton_available": true,
+    "bw_cuda_ext_available": true,
+    "bw_cuda_ext_loaded": false,
+    "bw_cuda_ext_error": null,
+    "chunked_triton_parity": null,
+    "chunk_parallel_parity": null,
+    "klein_gdn_parity": null,
+    "meta_klein_gdn_parity": null,
+    "meta_klein_v4_parity": null,
+    "smoke_cpu": false,
+    "seed": 0,
+    "seq_len": 4096,
+    "chunk_size": 64,
+    "prec_update_every": 1,
+    "max_tokens": 0,
+    "eff_tokens_per_step": 65536,
+    "micro_batch_size": 4,
+    "wall_s": 240.0,
+    "vocab_size": 8192,
+    "rare_vocab": 1638,
+    "train_tokens": 24414322,
+    "val_tokens": 144217,
+    "diabla_pairs": 801,
+    "total_elapsed_s": 314.78
+  },
+  "arms": {
+    "A0_modded_gpt_sota": {
+      "arm": "A0_modded_gpt_sota",
+      "n_params": 35521296,
+      "steps": 355,
+      "tokens_seen": 23265280,
+      "tok_per_s": 96840.2,
+      "actual_train_s": 240.244,
+      "compile_s": 42.16,
+      "peak_vram_mb": 4138.9,
+      "extra_dynamo_graphs": 0,
+      "last_loss": 3.5188,
+      "meta_train_metrics": null,
+      "bw_diag": null,
+      "curve": [
+        {
+          "t_s": 60.451,
+          "step": 91,
+          "tokens": 5963776,
+          "bpc": 1.7776,
+          "drift": null
+        },
+        {
+          "t_s": 120.223,
+          "step": 178,
+          "tokens": 11665408,
+          "bpc": 1.5836,
+          "drift": null
+        },
+        {
+          "t_s": 180.423,
+          "step": 267,
+          "tokens": 17498112,
+          "bpc": 1.4719,
+          "drift": null
+        },
+        {
+          "t_s": 240.244,
+          "step": 355,
+          "tokens": 23265280,
+          "bpc": 1.3923,
+          "drift": null
+        }
+      ],
+      "fineweb_4k": {
+        "n_windows": 16,
+        "val_bpc_raw": 1.3666,
+        "bpc_early": 1.6272,
+        "bpc_late": 1.3625,
+        "delta_long": 0.2647,
+        "repeat_rare": {
+          "first_rare_bpc": 1.5626,
+          "repeat_rare_bpc": 1.7325,
+          "freq_bpc": 1.3582,
+          "repeat_gain_bpc": -0.1699,
+          "n_first_rare": 1094,
+          "n_repeat_rare": 522
+        },
+        "e2_ep_latent": {
+          "val_bpc": 1.3339,
+          "gain_bpc": 0.0328,
+          "mean_lam": 0.0249,
+          "max_kraft_err": 5.4e-07
+        },
+        "example_good": {
+          "bpc": 1.0765,
+          "prompt": "ent productif et budgétaire de la France, avec trois grands principes d’action.\nLe premier, c’est le retour progressif à",
+          "expected": " l’équilibre des comptes publics. Non pas pour je ne",
+          "predicted": " la’économie budg marchés,,\n,, l crois"
+        },
+        "example_bad": {
+          "bpc": 1.6225,
+          "prompt": " ciné, le people et la sexo. Découvrez des astuces beauté et maquillage, des conseils, des news exclusives sur vos stars",
+          "expected": " préférés. Les dernières infos mode à ne pas ra",
+          "predicted": ".érés.\n photos actuos,, la pas manquer"
+        },
+        "max_sphere_norm_drift": null,
+        "nll_by_chunk_pos": {
+          "pos0": 3.5277,
+          "pos1_3": 3.6591,
+          "pos4_15": 3.6689,
+          "pos16_63": 3.6607
+        }
+      },
+      "diabla_p2": {
+        "n_pairs": 120,
+        "noisy_bpc": 1.77,
+        "norm_bpc": 1.7169,
+        "example_good": {
+          "bpc": 0.8037,
+          "noisy": "Mais ce n'est pas ce que je voulais dire",
+          "norm": "Mais ce n'est pas ce que je voulais dire.",
+          "pred_top1": ", n'est pas le que je suis faire"
+        },
+        "example_bad": {
+          "bpc": 9.1704,
+          "noisy": "oui!",
+          "norm": "Oui!",
+          "pred_top1": "oui"
+        }
+      },
+      "needle_4k": {
+        "k_eval": 1,
+        "dt": 1.0,
+        "n_windows": 16,
+        "delta_bits_first_tok_q1": 0.006,
+        "delta_bits_first_tok_q2": 0.0077,
+        "em_q1": 0.0,
+        "em_q2": 0.0,
+        "delta_bits_sum_tf_q1": -0.006,
+        "delta_bits_sum_tf_q2": -0.0112,
+        "example_good": {
+          "prompt": "Code secret : orchidée = 2277 ... Réponse :",
+          "expected": "2277",
+          "predicted_q1": " \" ans1",
+          "predicted_q2": "\n ans1",
+          "delta_bits_first_tok_q1": 0.1625,
+          "delta_bits_first_tok_q2": 0.0933,
+          "em_q1": false,
+          "em_q2": false
+        },
+        "example_bad": {
+          "prompt": "Code secret : falaise = 8300 ... Réponse :",
+          "expected": "8300",
+          "predicted_q1": " «/\n",
+          "predicted_q2": " «//",
+          "delta_bits_first_tok_q1": -0.1283,
+          "delta_bits_first_tok_q2": -0.0454,
+          "em_q1": false,
+          "em_q2": false
+        }
+      },
+      "w8a8": {
+        "n_windows": 8,
+        "n_quant_layers": 48,
+        "bpb_base": 1.3923,
+        "w8a8_delta_bpb": 0.0009,
+        "w8a8_ptok_delta_bpb": 0.0001,
+        "min_sqnr_per_tensor_db": 18.287,
+        "mean_sqnr_per_tensor_db": 34.766,
+        "weights_restored_ok": true
+      },
+      "inference_probe": {
+        "T4096": {
+          "ctx_len": 4096,
+          "mode": "real_kv_prefill",
+          "state_mb": 64.0,
+          "ms_per_tok": 9.852,
+          "peak_vram_mb": 668.7
+        },
+        "T8192": {
+          "ctx_len": 8192,
+          "mode": "real_kv_prefill",
+          "state_mb": 128.0,
+          "ms_per_tok": 9.854,
+          "peak_vram_mb": 798.4
+        }
+      },
+      "generations": {
+        "mean_d4": 0.8852,
+        "samples": {
+          "A_sky": {
+            "prompt": "Pourquoi le ciel est-il bleu en plein jour ? En physique,",
+            "output": " la terreur est une terreur, la terreur, la terreur, la mer et la mer, qui se traîne et la terreur, et la terreur, et la terreur, et la même la montagne, la Terreur, le vignoble et la nature humaine et la montagne",
+            "d4": 0.7541
+          },
+          "B_long": {
+            "prompt": "Au début du vingtième siècle, les chercheurs européens ont découvert que",
+            "output": " le vaccinateur de l’Obama en l’absence de SAS.\nL’objectif était de disposer de la méthodologie et de l’observation de la Gaîté du Vatican, qui a été donné à la Gaspésie française.\nL’ajout",
+            "d4": 0.9836
+          },
+          "C_geo": {
+            "prompt": "La capitale de la France est située sur les rives de la",
+            "output": " France, dont la France et la France, la France et la France, en France, en France, en France, en Europe.\nLe musée du Louvre de France est en forme de France, et de France, en France, en Allemagne, en France, en Europe, en France, en France",
+            "d4": 0.6721
+          },
+          "D_hist": {
+            "prompt": "Pendant la Révolution française de 1789, l'Assemblée nationale a adopté",
+            "output": " un texte portant sur la loi de finances (CEDA), le droit de vote et de l'Etat, le droit communal, pour les institutions internationales et les collectivités territoriales, en particulier dans les pays en développement.\nL'objectif de la loi",
+            "d4": 1.0
+          },
+          "E_typos": {
+            "prompt": "Pk le ciel é bleu kan il fé bo é ke le soleil brille ?",
+            "output": "\nSuivant le moulin et le visage de la bande dessine, le chocolat et le maillottes du soleil.\nDans l'étape, le moulin est un moulin de moulin pour l'hiver. Le vin blanc est un biscuit de melin",
+            "d4": 0.9836
+          },
+          "F_ignorance": {
+            "prompt": "Selon le traité inconnu du flurblop de Martinez publié en 1842,",
+            "output": " ce dernier point de vue sur la \"La seule limite de la Table\" des \"Profilaux\" du JAMA, et du moins une \"fortelle\" du JAMA, en l'état de la Table et de la Table gauche, en tenant compte du sujet de",
+            "d4": 0.918
+          }
+        }
+      },
+      "lowbit_probe": {
+        "n_tokens": 16384,
+        "group_size": 64,
+        "include_embeddings": false,
+        "bpb_base": 5.100157,
+        "delta_bpb": 0.028205,
+        "sqnr_logits_db": 23.0,
+        "max_crest_factor": 260.5559,
+        "max_excess_kurtosis": 3770.1758,
+        "geodesic_distortion_sphere": null,
+        "weights_restored_ok": true,
+        "W4A8": {
+          "bpb": 5.128362,
+          "delta_bpb": 0.028205,
+          "sqnr_logits_db": 23.0,
+          "geodesic_distortion_sphere": null
+        },
+        "W4A16": {
+          "bpb": 5.127421,
+          "delta_bpb": 0.027264,
+          "sqnr_logits_db": 23.02,
+          "geodesic_distortion_sphere": null
+        },
+        "W4_per_channel": {
+          "bpb": 5.140096,
+          "delta_bpb": 0.039939,
+          "sqnr_logits_db": 20.562,
+          "geodesic_distortion_sphere": null
+        },
+        "W3A16": {
+          "bpb": 5.276407,
+          "delta_bpb": 0.176251,
+          "sqnr_logits_db": 14.989,
+          "geodesic_distortion_sphere": null
+        }
+      }
+    }
+  }
+}

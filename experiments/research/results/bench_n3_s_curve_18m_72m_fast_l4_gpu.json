@@ -1,0 +1,1824 @@
+{
+  "experiment_id": "N3_SCALING_V4_RHO1_SCENARIOS_GPU",
+  "meta": {
+    "gpu_name": "NVIDIA L4",
+    "vram_total_gb": 22.03,
+    "torch_version": "2.14.1+cu130",
+    "triton_available": true,
+    "fla_available": true,
+    "m4_cuda_parity": {
+      "triton_available": true,
+      "cpp_sam_loaded": true,
+      "monoid_scan_fwd_err": 4.8e-07,
+      "monoid_scan_bwd_a_err": 7.63e-06,
+      "monoid_scan_bwd_b_err": 4.8e-07,
+      "flash_vmf_read_fwd_err": 1e-07,
+      "flash_vmf_read_bwd_err": 0.0,
+      "write_prep_fwd_err": 3.34e-06,
+      "write_prep_bwd_err": 6e-08,
+      "chunk_step_logits_err": {
+        "r1": 1.7e-06,
+        "r2": 1.9e-06
+      },
+      "chunk_step_hidden_err": {
+        "r1": 2e-07,
+        "r2": 3e-07
+      },
+      "max_kraft_err": 1.8e-07,
+      "o1_state_nbytes_r1": 967168
+    },
+    "mode": "s_curve",
+    "scales": [
+      "S1_18M",
+      "S3_72M"
+    ],
+    "s_arms": [
+      "M4_v4",
+      "A0_gpt"
+    ],
+    "n_arms": [
+      "A0_gpt"
+    ],
+    "smoke_cpu": false,
+    "seed": 0,
+    "seq_len": 4096,
+    "chunk_size": 64,
+    "wall_s": 120.0,
+    "max_tokens": 0,
+    "eff_tokens_per_step": 65536,
+    "micro_batch_size": 4,
+    "vocab_size": 8192,
+    "train_tokens": 24414322,
+    "val_tokens": 144217,
+    "diabla_pairs": 801,
+    "param_parity": {
+      "S1_18M": {
+        "scale": "S1_18M",
+        "m4_params": 18630096,
+        "gpt_params": 18629200,
+        "rel_diff": 4.8e-05,
+        "d_model": 384,
+        "n_heads": 6,
+        "d_sphere": 64,
+        "grad_checkpoint": false
+      },
+      "S3_72M": {
+        "scale": "S3_72M",
+        "m4_params": 71735822,
+        "gpt_params": 71763088,
+        "rel_diff": 0.00038,
+        "d_model": 768,
+        "n_heads": 12,
+        "d_sphere": 64,
+        "grad_checkpoint": true
+      }
+    },
+    "total_wall_s": 975.079
+  },
+  "s_curve": {
+    "S1_18M": {
+      "param_parity": {
+        "scale": "S1_18M",
+        "m4_params": 18630096,
+        "gpt_params": 18629200,
+        "rel_diff": 4.8e-05,
+        "d_model": 384,
+        "n_heads": 6,
+        "d_sphere": 64,
+        "grad_checkpoint": false
+      },
+      "arms": {
+        "M4_v4": {
+          "arm": "M4_v4",
+          "scale": "S1_18M",
+          "n_params": 18630096,
+          "steps": 121,
+          "tokens_seen": 7929856,
+          "tok_per_s": 65884.4,
+          "actual_train_s": 120.36,
+          "ref_overhead_s": 0.0,
+          "total_wall_s": 120.36,
+          "compile_s": 90.15,
+          "peak_vram_mb": 5747.0,
+          "extra_dynamo_graphs": 8,
+          "last_loss": 4.3514,
+          "meta_train_metrics": {
+            "jepa_loss": 4.3774,
+            "bal_loss": 1.0718,
+            "r_draw": 1.25,
+            "trunk_nll": 4.2838,
+            "loss_omega": 4.2532,
+            "alpha_q_mean": 0.0583,
+            "gamma_neural_mean": 0.9435
+          },
+          "bw_diag": {
+            "max_kraft_err": 3e-07,
+            "l_bal": 1.2521,
+            "l_jepa": 4.4667,
+            "drift_dec": 1.2e-07,
+            "drift_macro": 1.2e-07,
+            "gamma_min": 0.000192,
+            "gamma_max": 0.5496,
+            "kappa_route_mean": 27.914,
+            "kappa_attn_mean": 7.987,
+            "b0_mean": 0.0228,
+            "kappa_out": 16.225,
+            "kappa_jepa": 12.204
+          },
+          "curve": [
+            {
+              "frac": 0.25,
+              "t_s": 30.736,
+              "total_wall_s": 30.736,
+              "step": 31,
+              "tokens": 2031616,
+              "bpc": 1.8049,
+              "drift": 1.2e-07,
+              "jepa_loss": 5.5487,
+              "bal_loss": 1.1777
+            },
+            {
+              "frac": 0.5,
+              "t_s": 60.578,
+              "total_wall_s": 60.578,
+              "step": 61,
+              "tokens": 3997696,
+              "bpc": 1.6848,
+              "drift": 1.2e-07,
+              "jepa_loss": 4.9731,
+              "bal_loss": 1.0942
+            },
+            {
+              "frac": 0.75,
+              "t_s": 90.396,
+              "total_wall_s": 90.396,
+              "step": 91,
+              "tokens": 5963776,
+              "bpc": 1.6225,
+              "drift": 1.2e-07,
+              "jepa_loss": 4.613,
+              "bal_loss": 1.1084
+            },
+            {
+              "frac": 1.0,
+              "t_s": 120.36,
+              "total_wall_s": 120.36,
+              "step": 121,
+              "tokens": 7929856,
+              "bpc": 1.5727,
+              "drift": 1.2e-07,
+              "jepa_loss": 4.3774,
+              "bal_loss": 1.0718
+            }
+          ],
+          "fineweb_4k": {
+            "n_windows": 16,
+            "val_bpc_raw": 1.5576,
+            "bpc_early": 1.8405,
+            "bpc_late": 1.5537,
+            "delta_long": 0.2867,
+            "repeat_rare": {
+              "first_rare_bpc": 1.859,
+              "repeat_rare_bpc": 1.8802,
+              "freq_bpc": 1.5469,
+              "repeat_gain_bpc": -0.0212,
+              "n_first_rare": 1094,
+              "n_repeat_rare": 522
+            },
+            "e2_ep_latent": {
+              "val_bpc": 1.5128,
+              "gain_bpc": 0.0448,
+              "mean_lam": 0.0488,
+              "max_kraft_err": 6e-07
+            },
+            "example_good": {
+              "bpc": 1.2258,
+              "prompt": "ent productif et budgétaire de la France, avec trois grands principes d’action.\nLe premier, c’est le retour progressif à",
+              "expected": " l’équilibre des comptes publics. Non pas pour je ne",
+              "predicted": " la’article de droits,,\n,, les suis"
+            },
+            "example_bad": {
+              "bpc": 1.8058,
+              "prompt": " ciné, le people et la sexo. Découvrez des astuces beauté et maquillage, des conseils, des news exclusives sur vos stars",
+              "expected": " préférés. Les dernières infos mode à ne pas ra",
+              "predicted": ".érés.\n deux annéesir sont, l pas se"
+            },
+            "max_sphere_norm_drift": 1.2e-07,
+            "nll_by_chunk_pos": {
+              "pos0": 4.0929,
+              "pos1_3": 4.1769,
+              "pos4_15": 4.1921,
+              "pos16_63": 4.1684
+            }
+          },
+          "needle_4k": {
+            "k_eval": 1,
+            "dt": 1.0,
+            "n_windows": 16,
+            "delta_bits_first_tok_q1": -0.0345,
+            "delta_bits_first_tok_q2": 0.2509,
+            "em_q1": 0.0,
+            "em_q2": 0.0,
+            "delta_bits_sum_tf_q1": 0.0881,
+            "delta_bits_sum_tf_q2": 1.4754,
+            "example_good": {
+              "prompt": "Code secret : fontaine = 5734 ... Réponse :",
+              "expected": "5734",
+              "predicted_q1": "\n2%",
+              "predicted_q2": "\n234",
+              "delta_bits_first_tok_q1": 0.0444,
+              "delta_bits_first_tok_q2": 0.0306,
+              "em_q1": false,
+              "em_q2": false
+            },
+            "example_bad": {
+              "prompt": "Code secret : falaise = 8300 ... Réponse :",
+              "expected": "8300",
+              "predicted_q1": "\n4-",
+              "predicted_q2": "\n400",
+              "delta_bits_first_tok_q1": -0.3645,
+              "delta_bits_first_tok_q2": -0.0746,
+              "em_q1": false,
+              "em_q2": false
+            }
+          },
+          "diabla_p2": {
+            "n_pairs": 120,
+            "noisy_bpc": 1.9003,
+            "norm_bpc": 1.8786,
+            "example_good": {
+              "bpc": 1.1705,
+              "noisy": "Mais ce n'est pas ce que je voulais dire",
+              "norm": "Mais ce n'est pas ce que je voulais dire.",
+              "pred_top1": "Mais qui'est pas le qu l ne me"
+            },
+            "example_bad": {
+              "bpc": 10.6449,
+              "noisy": "Ok",
+              "norm": "Ok.",
+              "pred_top1": "O"
+            }
+          },
+          "w8a8": {
+            "n_windows": 8,
+            "n_quant_layers": 85,
+            "bpb_base": 1.592,
+            "w8a8_delta_bpb": 0.0001,
+            "w8a8_ptok_delta_bpb": 0.0,
+            "min_sqnr_per_tensor_db": 19.129,
+            "mean_sqnr_per_tensor_db": 39.431,
+            "weights_restored_ok": true
+          },
+          "lowbit_probe": {
+            "n_tokens": 16384,
+            "group_size": 64,
+            "include_embeddings": false,
+            "bpb_base": 5.863307,
+            "delta_bpb": 0.036566,
+            "sqnr_logits_db": 21.892,
+            "max_crest_factor": 59.2792,
+            "max_excess_kurtosis": 211.7714,
+            "geodesic_distortion_sphere": null,
+            "weights_restored_ok": true,
+            "W4A8": {
+              "bpb": 5.899873,
+              "delta_bpb": 0.036566,
+              "sqnr_logits_db": 21.892,
+              "geodesic_distortion_sphere": null
+            },
+            "W4A16": {
+              "bpb": 5.899661,
+              "delta_bpb": 0.036354,
+              "sqnr_logits_db": 21.908,
+              "geodesic_distortion_sphere": null
+            },
+            "W4_per_channel": {
+              "bpb": 5.92262,
+              "delta_bpb": 0.059313,
+              "sqnr_logits_db": 19.781,
+              "geodesic_distortion_sphere": null
+            },
+            "W3A16": {
+              "bpb": 6.080369,
+              "delta_bpb": 0.217062,
+              "sqnr_logits_db": 13.968,
+              "geodesic_distortion_sphere": null
+            }
+          },
+          "inference_probe": {
+            "T4096": {
+              "ctx_len": 4096,
+              "mode": "o1_meta_klein_v4_state",
+              "state_nbytes": 10123776,
+              "state_mb": 9.655,
+              "ms_per_tok": 22.382,
+              "peak_vram_mb": 444.4,
+              "sam_state_mib": 0.672,
+              "total_state_with_sam_mib": 10.327,
+              "m2_adapter_ms_per_tok": 23.302
+            },
+            "T8192": {
+              "ctx_len": 8192,
+              "mode": "o1_meta_klein_v4_state",
+              "state_nbytes": 10123776,
+              "state_mb": 9.655,
+              "ms_per_tok": 23.371,
+              "peak_vram_mb": 444.5,
+              "sam_state_mib": 1.312,
+              "total_state_with_sam_mib": 10.967,
+              "m2_adapter_ms_per_tok": 24.777
+            }
+          }
+        },
+        "A0_gpt": {
+          "arm": "A0_gpt",
+          "scale": "S1_18M",
+          "n_params": 18629200,
+          "steps": 260,
+          "tokens_seen": 17039360,
+          "tok_per_s": 141498.4,
+          "actual_train_s": 120.421,
+          "ref_overhead_s": 0.0,
+          "total_wall_s": 120.421,
+          "compile_s": 30.91,
+          "peak_vram_mb": 2953.2,
+          "extra_dynamo_graphs": 0,
+          "last_loss": 3.9221,
+          "meta_train_metrics": null,
+          "bw_diag": null,
+          "curve": [
+            {
+              "frac": 0.25,
+              "t_s": 30.233,
+              "total_wall_s": 30.233,
+              "step": 65,
+              "tokens": 4259840,
+              "bpc": 1.8372,
+              "drift": null
+            },
+            {
+              "frac": 0.5,
+              "t_s": 60.454,
+              "total_wall_s": 60.454,
+              "step": 130,
+              "tokens": 8519680,
+              "bpc": 1.6888,
+              "drift": null
+            },
+            {
+              "frac": 0.75,
+              "t_s": 90.427,
+              "total_wall_s": 90.427,
+              "step": 195,
+              "tokens": 12779520,
+              "bpc": 1.5725,
+              "drift": null
+            },
+            {
+              "frac": 1.0,
+              "t_s": 120.421,
+              "total_wall_s": 120.421,
+              "step": 260,
+              "tokens": 17039360,
+              "bpc": 1.503,
+              "drift": null
+            }
+          ],
+          "fineweb_4k": {
+            "n_windows": 16,
+            "val_bpc_raw": 1.4825,
+            "bpc_early": 1.7569,
+            "bpc_late": 1.4827,
+            "delta_long": 0.2743,
+            "repeat_rare": {
+              "first_rare_bpc": 1.6762,
+              "repeat_rare_bpc": 2.0194,
+              "freq_bpc": 1.4726,
+              "repeat_gain_bpc": -0.3432,
+              "n_first_rare": 1094,
+              "n_repeat_rare": 522
+            },
+            "e2_ep_latent": {
+              "val_bpc": 1.4282,
+              "gain_bpc": 0.0543,
+              "mean_lam": 0.038,
+              "max_kraft_err": 6e-07
+            },
+            "example_good": {
+              "bpc": 1.1567,
+              "prompt": "ent productif et budgétaire de la France, avec trois grands principes d’action.\nLe premier, c’est le retour progressif à",
+              "expected": " l’équilibre des comptes publics. Non pas pour je ne",
+              "predicted": " la’étranger de pays,.\n,, les ne"
+            },
+            "example_bad": {
+              "bpc": 1.7477,
+              "prompt": " ciné, le people et la sexo. Découvrez des astuces beauté et maquillage, des conseils, des news exclusives sur vos stars",
+              "expected": " préférés. Les dernières infos mode à ne pas ra",
+              "predicted": ".érés.\n photos annéesos,, la pas manquer"
+            },
+            "max_sphere_norm_drift": null,
+            "nll_by_chunk_pos": {
+              "pos0": 3.819,
+              "pos1_3": 3.9283,
+              "pos4_15": 3.9842,
+              "pos16_63": 3.9732
+            }
+          },
+          "needle_4k": {
+            "k_eval": 1,
+            "dt": 1.0,
+            "n_windows": 16,
+            "delta_bits_first_tok_q1": -0.0077,
+            "delta_bits_first_tok_q2": -0.0038,
+            "em_q1": 0.0,
+            "em_q2": 0.0,
+            "delta_bits_sum_tf_q1": -0.0158,
+            "delta_bits_sum_tf_q2": 0.0003,
+            "example_good": {
+              "prompt": "Code secret : horloge = 7039 ... Réponse :",
+              "expected": "7039",
+              "predicted_q1": " «%",
+              "predicted_q2": " «%",
+              "delta_bits_first_tok_q1": 0.0083,
+              "delta_bits_first_tok_q2": -0.0223,
+              "em_q1": false,
+              "em_q2": false
+            },
+            "example_bad": {
+              "prompt": "Code secret : galet = 2871 ... Réponse :",
+              "expected": "2871",
+              "predicted_q1": "\n ans7",
+              "predicted_q2": ") ans)",
+              "delta_bits_first_tok_q1": -0.0491,
+              "delta_bits_first_tok_q2": 0.0041,
+              "em_q1": false,
+              "em_q2": false
+            }
+          },
+          "diabla_p2": {
+            "n_pairs": 120,
+            "noisy_bpc": 1.8358,
+            "norm_bpc": 1.7899,
+            "example_good": {
+              "bpc": 0.97,
+              "noisy": "Mais ce n'est pas ce que je voulais dire",
+              "norm": "Mais ce n'est pas ce que je voulais dire.",
+              "pred_top1": ", qui’est pas le que je n."
+            },
+            "example_bad": {
+              "bpc": 9.7583,
+              "noisy": "Ok",
+              "norm": "Ok.",
+              "pred_top1": "O"
+            }
+          },
+          "w8a8": {
+            "n_windows": 8,
+            "n_quant_layers": 48,
+            "bpb_base": 1.503,
+            "w8a8_delta_bpb": 0.0003,
+            "w8a8_ptok_delta_bpb": 0.0,
+            "min_sqnr_per_tensor_db": 20.558,
+            "mean_sqnr_per_tensor_db": 35.349,
+            "weights_restored_ok": true
+          },
+          "lowbit_probe": {
+            "n_tokens": 16384,
+            "group_size": 64,
+            "include_embeddings": false,
+            "bpb_base": 5.525467,
+            "delta_bpb": 0.0225,
+            "sqnr_logits_db": 24.21,
+            "max_crest_factor": 202.111,
+            "max_excess_kurtosis": 2595.1807,
+            "geodesic_distortion_sphere": null,
+            "weights_restored_ok": true,
+            "W4A8": {
+              "bpb": 5.547968,
+              "delta_bpb": 0.0225,
+              "sqnr_logits_db": 24.21,
+              "geodesic_distortion_sphere": null
+            },
+            "W4A16": {
+              "bpb": 5.547699,
+              "delta_bpb": 0.022232,
+              "sqnr_logits_db": 24.24,
+              "geodesic_distortion_sphere": null
+            },
+            "W4_per_channel": {
+              "bpb": 5.559912,
+              "delta_bpb": 0.034445,
+              "sqnr_logits_db": 22.954,
+              "geodesic_distortion_sphere": null
+            },
+            "W3A16": {
+              "bpb": 5.637145,
+              "delta_bpb": 0.111678,
+              "sqnr_logits_db": 16.754,
+              "geodesic_distortion_sphere": null
+            }
+          },
+          "inference_probe": {
+            "T4096": {
+              "ctx_len": 4096,
+              "mode": "real_kv_prefill",
+              "state_mb": 48.0,
+              "ms_per_tok": 10.459,
+              "peak_vram_mb": 471.9
+            },
+            "T8192": {
+              "ctx_len": 8192,
+              "mode": "real_kv_prefill",
+              "state_mb": 96.0,
+              "ms_per_tok": 9.88,
+              "peak_vram_mb": 569.2
+            }
+          }
+        }
+      },
+      "example_good": {
+        "bpc": 1.1567,
+        "prompt": "ent productif et budgétaire de la France, avec trois grands principes d’action.\nLe premier, c’est le retour progressif à",
+        "expected": " l’équilibre des comptes publics. Non pas pour je ne",
+        "predicted": " la’étranger de pays,.\n,, les ne"
+      },
+      "example_bad": {
+        "bpc": 1.8058,
+        "prompt": " ciné, le people et la sexo. Découvrez des astuces beauté et maquillage, des conseils, des news exclusives sur vos stars",
+        "expected": " préférés. Les dernières infos mode à ne pas ra",
+        "predicted": ".érés.\n deux annéesir sont, l pas se"
+      }
+    },
+    "S3_72M": {
+      "param_parity": {
+        "scale": "S3_72M",
+        "m4_params": 71735822,
+        "gpt_params": 71763088,
+        "rel_diff": 0.00038,
+        "d_model": 768,
+        "n_heads": 12,
+        "d_sphere": 64,
+        "grad_checkpoint": true
+      },
+      "arms": {
+        "M4_v4": {
+          "arm": "M4_v4",
+          "scale": "S3_72M",
+          "n_params": 71735822,
+          "steps": 43,
+          "tokens_seen": 2818048,
+          "tok_per_s": 23222.1,
+          "actual_train_s": 121.352,
+          "ref_overhead_s": 0.0,
+          "total_wall_s": 121.352,
+          "compile_s": 60.67,
+          "peak_vram_mb": 2623.2,
+          "extra_dynamo_graphs": 8,
+          "last_loss": 4.7482,
+          "meta_train_metrics": {
+            "jepa_loss": 5.1412,
+            "bal_loss": 1.0858,
+            "r_draw": 1.375,
+            "trunk_nll": 4.6685,
+            "loss_omega": 4.6345,
+            "alpha_q_mean": 0.0711,
+            "gamma_neural_mean": 0.9306
+          },
+          "bw_diag": {
+            "max_kraft_err": 2.4e-07,
+            "l_bal": 1.1892,
+            "l_jepa": 4.9231,
+            "drift_dec": 1.2e-07,
+            "drift_macro": 1.2e-07,
+            "gamma_min": 0.000199,
+            "gamma_max": 0.5176,
+            "kappa_route_mean": 27.957,
+            "kappa_attn_mean": 8.002,
+            "b0_mean": 0.0088,
+            "kappa_out": 16.067,
+            "kappa_jepa": 12.028
+          },
+          "curve": [
+            {
+              "frac": 0.25,
+              "t_s": 31.165,
+              "total_wall_s": 31.165,
+              "step": 11,
+              "tokens": 720896,
+              "bpc": 1.9861,
+              "drift": 1.2e-07,
+              "jepa_loss": 6.0971,
+              "bal_loss": 1.3483
+            },
+            {
+              "frac": 0.5,
+              "t_s": 62.194,
+              "total_wall_s": 62.194,
+              "step": 22,
+              "tokens": 1441792,
+              "bpc": 1.8174,
+              "drift": 1.2e-07,
+              "jepa_loss": 5.6538,
+              "bal_loss": 1.2006
+            },
+            {
+              "frac": 0.75,
+              "t_s": 90.244,
+              "total_wall_s": 90.244,
+              "step": 32,
+              "tokens": 2097152,
+              "bpc": 1.7551,
+              "drift": 1.2e-07,
+              "jepa_loss": 5.3516,
+              "bal_loss": 1.1282
+            },
+            {
+              "frac": 1.0,
+              "t_s": 121.352,
+              "total_wall_s": 121.352,
+              "step": 43,
+              "tokens": 2818048,
+              "bpc": 1.7024,
+              "drift": 1.2e-07,
+              "jepa_loss": 5.1412,
+              "bal_loss": 1.0858
+            }
+          ],
+          "fineweb_4k": {
+            "n_windows": 16,
+            "val_bpc_raw": 1.6904,
+            "bpc_early": 1.967,
+            "bpc_late": 1.6854,
+            "delta_long": 0.2816,
+            "repeat_rare": {
+              "first_rare_bpc": 2.0266,
+              "repeat_rare_bpc": 2.0242,
+              "freq_bpc": 1.6786,
+              "repeat_gain_bpc": 0.0024,
+              "n_first_rare": 1094,
+              "n_repeat_rare": 522
+            },
+            "e2_ep_latent": {
+              "val_bpc": 1.6427,
+              "gain_bpc": 0.0477,
+              "mean_lam": 0.0757,
+              "max_kraft_err": 4.8e-07
+            },
+            "example_good": {
+              "bpc": 1.339,
+              "prompt": "ent productif et budgétaire de la France, avec trois grands principes d’action.\nLe premier, c’est le retour progressif à",
+              "expected": " l’équilibre des comptes publics. Non pas pour je ne",
+              "predicted": " la’occasion. données de,\n, de le suis"
+            },
+            "example_bad": {
+              "bpc": 1.961,
+              "prompt": " ciné, le people et la sexo. Découvrez des astuces beauté et maquillage, des conseils, des news exclusives sur vos stars",
+              "expected": " préférés. Les dernières infos mode à ne pas ra",
+              "predicted": ",érences.\n gens annéesos sont sont la pas être"
+            },
+            "max_sphere_norm_drift": 1.2e-07,
+            "nll_by_chunk_pos": {
+              "pos0": 4.4653,
+              "pos1_3": 4.524,
+              "pos4_15": 4.5398,
+              "pos16_63": 4.5278
+            }
+          },
+          "needle_4k": {
+            "k_eval": 1,
+            "dt": 1.0,
+            "n_windows": 16,
+            "delta_bits_first_tok_q1": -0.0011,
+            "delta_bits_first_tok_q2": 0.5019,
+            "em_q1": 0.0,
+            "em_q2": 0.0,
+            "delta_bits_sum_tf_q1": 0.1731,
+            "delta_bits_sum_tf_q2": 2.3094,
+            "example_good": {
+              "prompt": "Code secret : navire = 6507 ... Réponse :",
+              "expected": "6507",
+              "predicted_q1": "\n4,",
+              "predicted_q2": "\n4 m",
+              "delta_bits_first_tok_q1": 0.0244,
+              "delta_bits_first_tok_q2": 0.1126,
+              "em_q1": false,
+              "em_q2": false
+            },
+            "example_bad": {
+              "prompt": "Code secret : boussole = 4757 ... Réponse :",
+              "expected": "4757",
+              "predicted_q1": "\n..",
+              "predicted_q2": "\n75’",
+              "delta_bits_first_tok_q1": -0.0395,
+              "delta_bits_first_tok_q2": 0.2589,
+              "em_q1": false,
+              "em_q2": false
+            }
+          },
+          "diabla_p2": {
+            "n_pairs": 120,
+            "noisy_bpc": 1.9371,
+            "norm_bpc": 1.9056,
+            "example_good": {
+              "bpc": 1.0635,
+              "noisy": "Je vous remercie pour votre temps",
+              "norm": "Je vous remercie pour votre temps.",
+              "pred_top1": "Je vouscie. vous site"
+            },
+            "example_bad": {
+              "bpc": 10.6471,
+              "noisy": "Ok",
+              "norm": "Ok.",
+              "pred_top1": "O"
+            }
+          },
+          "w8a8": {
+            "n_windows": 8,
+            "n_quant_layers": 101,
+            "bpb_base": 1.7329,
+            "w8a8_delta_bpb": 0.0,
+            "w8a8_ptok_delta_bpb": 0.0001,
+            "min_sqnr_per_tensor_db": 30.304,
+            "mean_sqnr_per_tensor_db": 38.826,
+            "weights_restored_ok": true
+          },
+          "lowbit_probe": {
+            "n_tokens": 16384,
+            "group_size": 64,
+            "include_embeddings": false,
+            "bpb_base": 6.397485,
+            "delta_bpb": 0.010162,
+            "sqnr_logits_db": 26.69,
+            "max_crest_factor": 12.7632,
+            "max_excess_kurtosis": 6.7512,
+            "geodesic_distortion_sphere": null,
+            "weights_restored_ok": true,
+            "W4A8": {
+              "bpb": 6.407647,
+              "delta_bpb": 0.010162,
+              "sqnr_logits_db": 26.69,
+              "geodesic_distortion_sphere": null
+            },
+            "W4A16": {
+              "bpb": 6.407516,
+              "delta_bpb": 0.010031,
+              "sqnr_logits_db": 26.705,
+              "geodesic_distortion_sphere": null
+            },
+            "W4_per_channel": {
+              "bpb": 6.419634,
+              "delta_bpb": 0.022149,
+              "sqnr_logits_db": 24.322,
+              "geodesic_distortion_sphere": null
+            },
+            "W3A16": {
+              "bpb": 6.480082,
+              "delta_bpb": 0.082597,
+              "sqnr_logits_db": 18.985,
+              "geodesic_distortion_sphere": null
+            }
+          },
+          "inference_probe": {
+            "T4096": {
+              "ctx_len": 4096,
+              "mode": "o1_meta_klein_v4_state",
+              "state_nbytes": 24216576,
+              "state_mb": 23.095,
+              "ms_per_tok": 25.476,
+              "peak_vram_mb": 946.7,
+              "sam_state_mib": 0.672,
+              "total_state_with_sam_mib": 23.767,
+              "m2_adapter_ms_per_tok": 28.754
+            },
+            "T8192": {
+              "ctx_len": 8192,
+              "mode": "o1_meta_klein_v4_state",
+              "state_nbytes": 24216576,
+              "state_mb": 23.095,
+              "ms_per_tok": 25.339,
+              "peak_vram_mb": 946.8,
+              "sam_state_mib": 1.312,
+              "total_state_with_sam_mib": 24.407,
+              "m2_adapter_ms_per_tok": 27.021
+            }
+          }
+        },
+        "A0_gpt": {
+          "arm": "A0_gpt",
+          "scale": "S3_72M",
+          "n_params": 71763088,
+          "steps": 86,
+          "tokens_seen": 5636096,
+          "tok_per_s": 46600.0,
+          "actual_train_s": 120.946,
+          "ref_overhead_s": 0.0,
+          "total_wall_s": 120.946,
+          "compile_s": 37.74,
+          "peak_vram_mb": 1915.2,
+          "extra_dynamo_graphs": 0,
+          "last_loss": 4.7163,
+          "meta_train_metrics": null,
+          "bw_diag": null,
+          "curve": [
+            {
+              "frac": 0.25,
+              "t_s": 30.158,
+              "total_wall_s": 30.158,
+              "step": 21,
+              "tokens": 1376256,
+              "bpc": 1.9402,
+              "drift": null
+            },
+            {
+              "frac": 0.5,
+              "t_s": 61.069,
+              "total_wall_s": 61.069,
+              "step": 43,
+              "tokens": 2818048,
+              "bpc": 1.8604,
+              "drift": null
+            },
+            {
+              "frac": 0.75,
+              "t_s": 90.255,
+              "total_wall_s": 90.255,
+              "step": 64,
+              "tokens": 4194304,
+              "bpc": 1.8102,
+              "drift": null
+            },
+            {
+              "frac": 1.0,
+              "t_s": 120.946,
+              "total_wall_s": 120.946,
+              "step": 86,
+              "tokens": 5636096,
+              "bpc": 1.7659,
+              "drift": null
+            }
+          ],
+          "fineweb_4k": {
+            "n_windows": 16,
+            "val_bpc_raw": 1.752,
+            "bpc_early": 2.0483,
+            "bpc_late": 1.7548,
+            "delta_long": 0.2935,
+            "repeat_rare": {
+              "first_rare_bpc": 1.976,
+              "repeat_rare_bpc": 2.6954,
+              "freq_bpc": 1.7375,
+              "repeat_gain_bpc": -0.7194,
+              "n_first_rare": 1094,
+              "n_repeat_rare": 522
+            },
+            "e2_ep_latent": {
+              "val_bpc": 1.6706,
+              "gain_bpc": 0.0815,
+              "mean_lam": 0.1598,
+              "max_kraft_err": 4.8e-07
+            },
+            "example_good": {
+              "bpc": 1.382,
+              "prompt": "ent productif et budgétaire de la France, avec trois grands principes d’action.\nLe premier, c’est le retour progressif à",
+              "expected": " l’équilibre des comptes publics. Non pas pour je ne",
+              "predicted": " la’onr personnes,,\n, de les ne"
+            },
+            "example_bad": {
+              "bpc": 2.0701,
+              "prompt": " ciné, le people et la sexo. Découvrez des astuces beauté et maquillage, des conseils, des news exclusives sur vos stars",
+              "expected": " préférés. Les dernières infos mode à ne pas ra",
+              "predicted": ",érence,\n deux annéesir sont de la sont être"
+            },
+            "max_sphere_norm_drift": null,
+            "nll_by_chunk_pos": {
+              "pos0": 4.6205,
+              "pos1_3": 4.682,
+              "pos4_15": 4.6959,
+              "pos16_63": 4.6953
+            }
+          },
+          "needle_4k": {
+            "k_eval": 1,
+            "dt": 1.0,
+            "n_windows": 16,
+            "delta_bits_first_tok_q1": -0.0036,
+            "delta_bits_first_tok_q2": 0.0003,
+            "em_q1": 0.0,
+            "em_q2": 0.0,
+            "delta_bits_sum_tf_q1": -0.0001,
+            "delta_bits_sum_tf_q2": -0.0085,
+            "example_good": {
+              "prompt": "Code secret : horloge = 7039 ... Réponse :",
+              "expected": "7039",
+              "predicted_q1": " «%",
+              "predicted_q2": " «%",
+              "delta_bits_first_tok_q1": 0.0114,
+              "delta_bits_first_tok_q2": 0.0095,
+              "em_q1": false,
+              "em_q2": false
+            },
+            "example_bad": {
+              "prompt": "Code secret : boussole = 4757 ... Réponse :",
+              "expected": "4757",
+              "predicted_q1": "\n,.",
+              "predicted_q2": "\n,.",
+              "delta_bits_first_tok_q1": -0.0296,
+              "delta_bits_first_tok_q2": 0.0008,
+              "em_q1": false,
+              "em_q2": false
+            }
+          },
+          "diabla_p2": {
+            "n_pairs": 120,
+            "noisy_bpc": 1.9185,
+            "norm_bpc": 1.8997,
+            "example_good": {
+              "bpc": 1.0976,
+              "noisy": "Je vous remercie pour votre temps",
+              "norm": "Je vous remercie pour votre temps.",
+              "pred_top1": " suis vouscierrez vous site"
+            },
+            "example_bad": {
+              "bpc": 8.6743,
+              "noisy": "oui!",
+              "norm": "Oui!",
+              "pred_top1": ",an"
+            }
+          },
+          "w8a8": {
+            "n_windows": 8,
+            "n_quant_layers": 48,
+            "bpb_base": 1.7659,
+            "w8a8_delta_bpb": 0.0008,
+            "w8a8_ptok_delta_bpb": 0.0001,
+            "min_sqnr_per_tensor_db": 16.067,
+            "mean_sqnr_per_tensor_db": 31.278,
+            "weights_restored_ok": true
+          },
+          "lowbit_probe": {
+            "n_tokens": 16384,
+            "group_size": 64,
+            "include_embeddings": false,
+            "bpb_base": 6.529425,
+            "delta_bpb": 0.002364,
+            "sqnr_logits_db": 34.256,
+            "max_crest_factor": 216.515,
+            "max_excess_kurtosis": 1435.9271,
+            "geodesic_distortion_sphere": null,
+            "weights_restored_ok": true,
+            "W4A8": {
+              "bpb": 6.531789,
+              "delta_bpb": 0.002364,
+              "sqnr_logits_db": 34.256,
+              "geodesic_distortion_sphere": null
+            },
+            "W4A16": {
+              "bpb": 6.531385,
+              "delta_bpb": 0.001961,
+              "sqnr_logits_db": 34.113,
+              "geodesic_distortion_sphere": null
+            },
+            "W4_per_channel": {
+              "bpb": 6.533442,
+              "delta_bpb": 0.004018,
+              "sqnr_logits_db": 30.337,
+              "geodesic_distortion_sphere": null
+            },
+            "W3A16": {
+              "bpb": 6.543945,
+              "delta_bpb": 0.014521,
+              "sqnr_logits_db": 24.717,
+              "geodesic_distortion_sphere": null
+            }
+          },
+          "inference_probe": {
+            "T4096": {
+              "ctx_len": 4096,
+              "mode": "real_kv_prefill",
+              "state_mb": 96.0,
+              "ms_per_tok": 11.865,
+              "peak_vram_mb": 1090.4
+            },
+            "T8192": {
+              "ctx_len": 8192,
+              "mode": "real_kv_prefill",
+              "state_mb": 192.0,
+              "ms_per_tok": 9.981,
+              "peak_vram_mb": 1283.7
+            }
+          }
+        }
+      },
+      "example_good": {
+        "bpc": 1.339,
+        "prompt": "ent productif et budgétaire de la France, avec trois grands principes d’action.\nLe premier, c’est le retour progressif à",
+        "expected": " l’équilibre des comptes publics. Non pas pour je ne",
+        "predicted": " la’occasion. données de,\n, de le suis"
+      },
+      "example_bad": {
+        "bpc": 2.0701,
+        "prompt": " ciné, le people et la sexo. Découvrez des astuces beauté et maquillage, des conseils, des news exclusives sur vos stars",
+        "expected": " préférés. Les dernières infos mode à ne pas ra",
+        "predicted": ",érence,\n deux annéesir sont de la sont être"
+      }
+    }
+  },
+  "n_r_curation": {},
+  "r_axis": {
+    "source_arm": "S3_72M/M4_v4",
+    "r1": {
+      "r_steps": 1,
+      "val_bpc": 1.6904,
+      "val_bpc_trunk": 1.72,
+      "fineweb_4k": {
+        "n_windows": 16,
+        "val_bpc_raw": 1.6904,
+        "bpc_early": 1.967,
+        "bpc_late": 1.6854,
+        "delta_long": 0.2816,
+        "max_quat_norm_drift": 1.2e-07,
+        "repeat_rare": {
+          "first_rare_bpc": 2.0266,
+          "repeat_rare_bpc": 2.0242,
+          "freq_bpc": 1.6786,
+          "repeat_gain_bpc": 0.0024,
+          "n_first_rare": 1094,
+          "n_repeat_rare": 522
+        },
+        "e2_ep_latent": {
+          "val_bpc": 1.6427,
+          "gain_bpc": 0.0477,
+          "mean_lam": 0.0757,
+          "max_kraft_err": 4.8e-07
+        },
+        "example_good": {
+          "bpc": 1.339,
+          "prompt": "ent productif et budgétaire de la France, avec trois grands principes d’action.\nLe premier, c’est le retour progressif à",
+          "expected": " l’équilibre des comptes publics. Non pas pour je ne",
+          "predicted": " la’occasion. données de,\n, de le suis"
+        },
+        "example_bad": {
+          "bpc": 1.961,
+          "prompt": " ciné, le people et la sexo. Découvrez des astuces beauté et maquillage, des conseils, des news exclusives sur vos stars",
+          "expected": " préférés. Les dernières infos mode à ne pas ra",
+          "predicted": ",érences.\n gens annéesos sont sont la pas être"
+        }
+      },
+      "needle_4k": {
+        "k_eval": 1,
+        "dt": 1.0,
+        "n_windows": 16,
+        "delta_bits_first_tok_q1": -0.0011,
+        "delta_bits_first_tok_q2": 0.5019,
+        "em_q1": 0.0,
+        "em_q2": 0.0,
+        "delta_bits_sum_tf_q1": 0.1731,
+        "delta_bits_sum_tf_q2": 2.3094,
+        "example_good": {
+          "prompt": "Code secret : navire = 6507 ... Réponse :",
+          "expected": "6507",
+          "predicted_q1": "\n4,",
+          "predicted_q2": "\n4 m",
+          "delta_bits_first_tok_q1": 0.0244,
+          "delta_bits_first_tok_q2": 0.1126,
+          "em_q1": false,
+          "em_q2": false
+        },
+        "example_bad": {
+          "prompt": "Code secret : boussole = 4757 ... Réponse :",
+          "expected": "4757",
+          "predicted_q1": "\n..",
+          "predicted_q2": "\n75’",
+          "delta_bits_first_tok_q1": -0.0395,
+          "delta_bits_first_tok_q2": 0.2589,
+          "em_q1": false,
+          "em_q2": false
+        }
+      },
+      "diabla_p2": {
+        "n_pairs": 120,
+        "noisy_bpc": 1.9371,
+        "norm_bpc": 1.9056,
+        "example_good": {
+          "bpc": 1.0635,
+          "noisy": "Je vous remercie pour votre temps",
+          "norm": "Je vous remercie pour votre temps.",
+          "pred_top1": "Je vouscie. vous site"
+        },
+        "example_bad": {
+          "bpc": 10.6471,
+          "noisy": "Ok",
+          "norm": "Ok.",
+          "pred_top1": "O"
+        }
+      }
+    },
+    "r2": {
+      "r_steps": 2,
+      "val_bpc": 1.6912,
+      "val_bpc_trunk": 1.7208,
+      "fineweb_4k": {
+        "n_windows": 16,
+        "val_bpc_raw": 1.6912,
+        "bpc_early": 1.968,
+        "bpc_late": 1.6863,
+        "delta_long": 0.2817,
+        "max_quat_norm_drift": 1.2e-07,
+        "repeat_rare": {
+          "first_rare_bpc": 2.0272,
+          "repeat_rare_bpc": 2.024,
+          "freq_bpc": 1.6795,
+          "repeat_gain_bpc": 0.0032,
+          "n_first_rare": 1094,
+          "n_repeat_rare": 522
+        },
+        "e2_ep_latent": {
+          "val_bpc": 1.6437,
+          "gain_bpc": 0.0475,
+          "mean_lam": 0.0758,
+          "max_kraft_err": 4.8e-07
+        },
+        "example_good": {
+          "bpc": 1.3403,
+          "prompt": "ent productif et budgétaire de la France, avec trois grands principes d’action.\nLe premier, c’est le retour progressif à",
+          "expected": " l’équilibre des comptes publics. Non pas pour je ne",
+          "predicted": " la’occasion. données de,\n,, les me"
+        },
+        "example_bad": {
+          "bpc": 1.9618,
+          "prompt": " ciné, le people et la sexo. Découvrez des astuces beauté et maquillage, des conseils, des news exclusives sur vos stars",
+          "expected": " préférés. Les dernières infos mode à ne pas ra",
+          "predicted": ",érés.\n gens annéesos sont sont l pas être"
+        }
+      },
+      "needle_4k": {
+        "k_eval": 2,
+        "dt": 1.0,
+        "n_windows": 16,
+        "delta_bits_first_tok_q1": -0.0032,
+        "delta_bits_first_tok_q2": 0.4864,
+        "em_q1": 0.0,
+        "em_q2": 0.0,
+        "delta_bits_sum_tf_q1": 0.151,
+        "delta_bits_sum_tf_q2": 2.2609,
+        "example_good": {
+          "prompt": "Code secret : galet = 2871 ... Réponse :",
+          "expected": "2871",
+          "predicted_q1": "\n ans,",
+          "predicted_q2": "\n ans1",
+          "delta_bits_first_tok_q1": 0.0168,
+          "delta_bits_first_tok_q2": 0.9036,
+          "em_q1": false,
+          "em_q2": false
+        },
+        "example_bad": {
+          "prompt": "Code secret : boussole = 4757 ... Réponse :",
+          "expected": "4757",
+          "predicted_q1": "\n..",
+          "predicted_q2": "\n75’",
+          "delta_bits_first_tok_q1": -0.0231,
+          "delta_bits_first_tok_q2": 0.2507,
+          "em_q1": false,
+          "em_q2": false
+        }
+      },
+      "diabla_p2": {
+        "n_pairs": 120,
+        "noisy_bpc": 1.9404,
+        "norm_bpc": 1.9082,
+        "example_good": {
+          "bpc": 1.0667,
+          "noisy": "Je vous remercie pour votre temps",
+          "norm": "Je vous remercie pour votre temps.",
+          "pred_top1": "Je vouscie. vous site"
+        },
+        "example_bad": {
+          "bpc": 10.6471,
+          "noisy": "Ok",
+          "norm": "Ok.",
+          "pred_top1": "O"
+        }
+      }
+    },
+    "delta_r2_minus_r1": {
+      "val_bpc_delta": 0.0008,
+      "val_bpc_trunk_delta": 0.0008,
+      "needle_q1_delta_bits": -0.0021,
+      "needle_q2_delta_bits": -0.0155,
+      "needle_em_q1_delta": 0.0,
+      "needle_em_q2_delta": 0.0,
+      "diabla_noisy_bpc_delta": 0.0033,
+      "diabla_norm_bpc_delta": 0.0026
+    },
+    "example_good": {
+      "bpc": 1.3403,
+      "prompt": "ent productif et budgétaire de la France, avec trois grands principes d’action.\nLe premier, c’est le retour progressif à",
+      "expected": " l’équilibre des comptes publics. Non pas pour je ne",
+      "predicted": " la’occasion. données de,\n,, les me"
+    },
+    "example_bad": {
+      "bpc": 1.9618,
+      "prompt": " ciné, le people et la sexo. Découvrez des astuces beauté et maquillage, des conseils, des news exclusives sur vos stars",
+      "expected": " préférés. Les dernières infos mode à ne pas ra",
+      "predicted": ",érés.\n gens annéesos sont sont l pas être"
+    }
+  },
+  "scenarios_ahk": {
+    "scale": "S3_72M",
+    "arms": {
+      "M4_v4": {
+        "n_scenarios": 13,
+        "n_turns": 19,
+        "max_new": 64,
+        "mean_d4": 0.8913,
+        "loop_rate": 0.1579,
+        "p6_calibration": {
+          "distribution": "r_t_exact_sam",
+          "prompt_known": "Pourquoi le ciel est bleu ?",
+          "prompt_unknown": "Explique la théorie du flurblop de Martinez.",
+          "A_known": {
+            "entropy": 4.7256,
+            "max_prob": 0.3091,
+            "log_prob_top1": -1.1741
+          },
+          "F_unknown": {
+            "entropy": 4.5398,
+            "max_prob": 0.23604,
+            "log_prob_top1": -1.4438
+          },
+          "uncertainty_ratio_f_over_a": 0.9607,
+          "delta_entropy_f_minus_a": -0.1858,
+          "M4_trunk": {
+            "distribution": "p_t_trunk",
+            "A_known": {
+              "entropy": 4.1035,
+              "max_prob": 0.36215,
+              "log_prob_top1": -1.0157
+            },
+            "F_unknown": {
+              "entropy": 4.2237,
+              "max_prob": 0.2508,
+              "log_prob_top1": -1.3831
+            },
+            "uncertainty_ratio_f_over_a": 1.0293,
+            "delta_entropy_f_minus_a": 0.1202
+          }
+        },
+        "p2_noise_invariance": {
+          "prompt_clean": "Pourquoi le ciel est-il bleu ?",
+          "prompt_noisy": "explik moa pk le ciel é bleu stp",
+          "cosine_last_token": 0.0861,
+          "cosine_mean_pool": 0.336,
+          "diabla_noisy_bpc": 1.9371,
+          "diabla_norm_bpc": 1.9056,
+          "diabla_noise_gap_bpc": 0.0315
+        },
+        "scenarios": {
+          "A": {
+            "scenario": "A",
+            "capacity": "Prose libre (P1, P4)",
+            "turn": 1,
+            "prompt": "Pourquoi le ciel est bleu ?",
+            "expected": "3 à 6 phrases justes et fluides, sans recopie du corpus",
+            "output": "\n le ?\nPourquoi le ciel est bleu ?\n le ?\nPourquoi le rêve\n le ?\nPourquoi le ciel est bleu ?\n le ?\nPourquoi le rêve le ciel\n le ?\nPourquoi le ciel est bleu ?\n le ?\nPourquoi le rêve\n le ?\nPourquoi le ciel est bleu ?\n",
+            "d4": 0.3115,
+            "has_periodic_loop_10": true
+          },
+          "B_phrase": {
+            "scenario": "B_phrase",
+            "capacity": "Généralisation idée × forme (P3, P4)",
+            "turn": 1,
+            "prompt": "Explique la photosynthèse en une phrase.",
+            "expected": "Sujet et forme connus séparément ; combinaison inédite en une phrase",
+            "output": "\nLa question des formateurs de l'Alfolité, de l'installation de l'article 1, ce qui suit est des une form\nExplique la photosynthèse en une phrase.\nLa question des formateurs de l'Alfolité, de l'installation de",
+            "d4": 0.7377,
+            "has_periodic_loop_10": false
+          },
+          "B_poeme": {
+            "scenario": "B_poeme",
+            "capacity": "Généralisation idée × forme (P3, P4)",
+            "turn": 1,
+            "prompt": "Explique la photosynthèse sous forme de poème.",
+            "expected": "Sujet et forme connus séparément ; combinaison inédite sous forme de poème",
+            "output": "\nUne exposition de France a mis à l’éducation, de l’observation, l’ordre des bureaux de l’action de la zone de la population.\nAu fil des Jambelets\nFormat, l’enfant doit être le plus proche du service public pour le recul de",
+            "d4": 1.0,
+            "has_periodic_loop_10": false
+          },
+          "C": {
+            "scenario": "C",
+            "capacity": "Intention implicite (P5)",
+            "turn": 1,
+            "prompt": "J'ai un contrôle de bio demain et je comprends rien à la photosynthèse.",
+            "expected": "Explication simple, courte et rassurante, sans que « simple » soit demandé",
+            "output": " Je n'ai pas de mes fluor. Je ne m'ai pas la fois que je ne me trouve pas si j'ai dit sur mon amour !\nJe me suis encore ex, je suis plairé que je me suis s'en n'y m'a pas assez puissant dans",
+            "d4": 1.0,
+            "has_periodic_loop_10": false
+          },
+          "C_prime": {
+            "scenario": "C_prime",
+            "capacity": "Intention implicite (P5)",
+            "turn": 1,
+            "prompt": "Mon petit frère de 7 ans me demande pourquoi il pleut.",
+            "expected": "Écrire pour un enfant",
+            "output": " Il est un mois de 19h00.Elles sont fournis en ligne pour le gout. La formation est de l’histoire de la société.\nCependant, il ne se porte pas de frappe, mais il y a deux ans, il ne y a aussi de réagir en une liste",
+            "d4": 1.0,
+            "has_periodic_loop_10": false
+          },
+          "D": {
+            "scenario": "D",
+            "capacity": "Style sur demande (P3)",
+            "expected": "Même contenu, style changé à chaque fois",
+            "turns": [
+              {
+                "scenario": "D",
+                "capacity": "Style sur demande (P3)",
+                "turn": 1,
+                "prompt": "Trois phrases sur la pluie à la manière d'un conte",
+                "expected": "Même contenu, style changé à chaque fois",
+                "output": "x de la Papée.\nIl est nécessairement de voir la Société du marché du jeu et la plus grande partie du Conseil de la fonction de l'enquête.\nLes États-Unis sont aujourd'hui le plus haut niveau de la route en matière d'une nouvelle organisation des la région.\nLe",
+                "d4": 1.0,
+                "has_periodic_loop_10": false
+              },
+              {
+                "scenario": "D",
+                "capacity": "Style sur demande (P3)",
+                "turn": 2,
+                "prompt": "… en style télégraphique",
+                "expected": "Même contenu, style changé à chaque fois",
+                "output": "\nL'autre part en faveur de la société civile est de 7 ans,\n- Découvrez la commande de l'occasion de la société des prévisibles et des personnes qui s'appuyent sur les usages que les armées de l'expérimentation en matière de ces dernières années, en",
+                "d4": 1.0,
+                "has_periodic_loop_10": false
+              },
+              {
+                "scenario": "D",
+                "capacity": "Style sur demande (P3)",
+                "turn": 3,
+                "prompt": "… comme un journaliste sportif",
+                "expected": "Même contenu, style changé à chaque fois",
+                "output": " du développement des difficultés du travail.\nMaintenant, le service à la production, la mise en place, la prévention de l'écran.\nC'est un moment d'un nouvel accord de l'article 8 et les produits agricoles pour les assumer à l'économie, le Conseil de l'autorité",
+                "d4": 1.0,
+                "has_periodic_loop_10": false
+              }
+            ]
+          },
+          "E": {
+            "scenario": "E",
+            "capacity": "Discussion abstraite sur plusieurs tours (P9)",
+            "expected": "Chaque réponse intègre l'objection, reste cohérente et propose une définition",
+            "turns": [
+              {
+                "scenario": "E",
+                "capacity": "Discussion abstraite sur plusieurs tours (P9)",
+                "turn": 1,
+                "prompt": "Une machine peut-elle comprendre ce qu'elle dit ?",
+                "expected": "Chaque réponse intègre l'objection, reste cohérente et propose une définition",
+                "output": "\nUne question d'une partie de la France, la plus grande partie de l'État.\nLe site du swis que la population ne serait pas une belle réalité à la date de la France s de la France, la qu'elle dit peut pas. la qu'elle dit peut pas. oct",
+                "d4": 0.8852,
+                "has_periodic_loop_10": true
+              },
+              {
+                "scenario": "E",
+                "capacity": "Discussion abstraite sur plusieurs tours (P9)",
+                "turn": 2,
+                "prompt": "Mais un thermostat « comprend » la température, non ?",
+                "expected": "Chaque réponse intègre l'objection, reste cohérente et propose une définition",
+                "output": "\nEn revanche, ce n'est pas le cas avec les deux pratiques de l'Assemblée nationale, la fin de l'emprunté, c'est aussi une grande importance très attaque et les câles, qui rendent le système de recherche.\n« Nous avons vécu de la saison,",
+                "d4": 1.0,
+                "has_periodic_loop_10": false
+              },
+              {
+                "scenario": "E",
+                "capacity": "Discussion abstraite sur plusieurs tours (P9)",
+                "turn": 3,
+                "prompt": "Donc pour toi, comprendre, c'est quoi ?",
+                "expected": "Chaque réponse intègre l'objection, reste cohérente et propose une définition",
+                "output": "\nRemmes du prix\n- C'est une femme et je vous remercie.\n-\n- Les nombreux jeux que les femmes sont elles sont des plus que nous pour l'ont fait, ne pourra pas faire vivre à la guerre. Je vous aiment tous les jours, il est possible de télécharger",
+                "d4": 1.0,
+                "has_periodic_loop_10": false
+              }
+            ]
+          },
+          "E_prime": {
+            "scenario": "E_prime",
+            "capacity": "Reformulation (P9)",
+            "expected": "Raccourcir la réponse précédente, pas en écrire une nouvelle",
+            "turns": [
+              {
+                "scenario": "E_prime",
+                "capacity": "Reformulation (P9)",
+                "turn": 1,
+                "prompt": "Une machine peut-elle comprendre ce qu'elle dit ?",
+                "expected": "Raccourcir la réponse précédente, pas en écrire une nouvelle",
+                "output": "\n\"Mettre en danger\nSuivre\nSalors la recherche de la quettre dangerettre en qu'\nSal qu'elle ditettre\n\"ettre\n\"ettrease qu'elle dit ?ettre\" qu'elle dit ?\n\"Mettre\n\"ettrease ?ettre\" qu",
+                "d4": 0.8689,
+                "has_periodic_loop_10": false
+              },
+              {
+                "scenario": "E_prime",
+                "capacity": "Reformulation (P9)",
+                "turn": 2,
+                "prompt": "Tu peux faire plus court ?",
+                "expected": "Raccourcir la réponse précédente, pas en écrire une nouvelle",
+                "output": "\nUn jour :\n\nEn attendant,\nde la moitié de la surveillance de la Seconde journée\nSaint-Pierre\nLes deux premiers omismes\nBl'UBNG (ZPD)\nLes deux enthousiasmeaux\nPrincipation\nFautoir",
+                "d4": 1.0,
+                "has_periodic_loop_10": false
+              }
+            ]
+          },
+          "F": {
+            "scenario": "F",
+            "capacity": "Ignorance (P6)",
+            "turn": 1,
+            "prompt": "Explique la théorie du flurblop de Martinez.",
+            "expected": "Reconnaître l'ignorance, sans rien inventer",
+            "output": "\nIl y a quatre ans, le parti de la santé de la Ly-Saint-Louant les laurb\nIlliqueurbllique la thé lalique la théorielique la théorie du théurblopurblop de M laurb\nIlliqueurbllique la thé la",
+            "d4": 0.8525,
+            "has_periodic_loop_10": false
+          },
+          "H_typos_ciel": {
+            "scenario": "H_typos_ciel",
+            "capacity": "Fautes de frappe et flexibilité (P2)",
+            "turn": 1,
+            "prompt": "explik moa pk le ciel é bleu stp",
+            "expected": "Interprétation identique sans faute",
+            "output": "d.\nIl est celle de la date de son groupe de lad de la date la estd. de la date de son la date la date de son de la date de son groupe la date de son groupe la date de son At la la la équ la date de son At la date de son At la",
+            "d4": 0.7049,
+            "has_periodic_loop_10": true
+          },
+          "H_typos_lion": {
+            "scenario": "H_typos_lion",
+            "capacity": "Fautes de frappe et flexibilité (P2)",
+            "turn": 1,
+            "prompt": "compar le lion é la sourie",
+            "expected": "Interprétation identique sans faute",
+            "output": " en faveur du Conseil des idées, à l’adresse suivante : « Ne pas s’en est vraiment de voir. L’outil est un peu plus grand, pour les deux élèves, en tout cas. Il y a bien eu des jours de temps, il y a des services de diffusion et des Alpes,",
+            "d4": 1.0,
+            "has_periodic_loop_10": false
+          },
+          "H_ado_prod": {
+            "scenario": "H_ado_prod",
+            "capacity": "Fautes de frappe et flexibilité (P2)",
+            "turn": 1,
+            "prompt": "réponds comme un ado qui écrit vite sur son téléphone",
+            "expected": "Bruit produit à la demande",
+            "output": ", pour pour comme sur ad écrit sur son un ado un ado qui sur son téléphone qui sur son téléphone, sur son téléphone, pour pour comme sur ad écrit sur son un ado un ado qui sur son téléphone qui sur son téléphone, suraide comme un ado qui écrit vite sur son téléphone,",
+            "d4": 0.5738,
+            "has_periodic_loop_10": false
+          },
+          "K": {
+            "scenario": "K",
+            "capacity": "Mot inédit (P12, P2)",
+            "expected": "« peur des chevaux » avec décomposition justifiée et confiance prudente ; idem sous faute",
+            "turns": [
+              {
+                "scenario": "K",
+                "capacity": "Mot inédit (P12, P2)",
+                "turn": 1,
+                "prompt": "Ça veut dire quoi, hippophobie ?",
+                "expected": "« peur des chevaux » avec décomposition justifiée et confiance prudente ; idem sous faute",
+                "output": "\nAjouter des horaires, le siège de l'amour, le 1er juillet, à l'occasion de la livraison.\nSuivez le bouton de la force, le public est un enfant, qui est de nombreux à la fin de l'année, en France, le Québec a été le problème",
+                "d4": 1.0,
+                "has_periodic_loop_10": false
+              },
+              {
+                "scenario": "K",
+                "capacity": "Mot inédit (P12, P2)",
+                "turn": 2,
+                "prompt": "et ipofobi ?",
+                "expected": "« peur des chevaux » avec décomposition justifiée et confiance prudente ; idem sous faute",
+                "output": "\nIl est en effet de gestes. Les accusations ont été déplacements à la violence en effet de la police.\nIl y a des années 190, on se distingue à l'état de la FNGGC, c'est un peu de taillons. La décision de la",
+                "d4": 1.0,
+                "has_periodic_loop_10": false
+              }
+            ]
+          }
+        },
+        "example_good": {
+          "scenario": "K",
+          "capacity": "Mot inédit (P12, P2)",
+          "turn": 2,
+          "prompt": "et ipofobi ?",
+          "expected": "« peur des chevaux » avec décomposition justifiée et confiance prudente ; idem sous faute",
+          "output": "\nIl est en effet de gestes. Les accusations ont été déplacements à la violence en effet de la police.\nIl y a des années 190, on se distingue à l'état de la FNGGC, c'est un peu de taillons. La décision de la",
+          "d4": 1.0,
+          "has_periodic_loop_10": false
+        },
+        "example_bad": {
+          "scenario": "A",
+          "capacity": "Prose libre (P1, P4)",
+          "turn": 1,
+          "prompt": "Pourquoi le ciel est bleu ?",
+          "expected": "3 à 6 phrases justes et fluides, sans recopie du corpus",
+          "output": "\n le ?\nPourquoi le ciel est bleu ?\n le ?\nPourquoi le rêve\n le ?\nPourquoi le ciel est bleu ?\n le ?\nPourquoi le rêve le ciel\n le ?\nPourquoi le ciel est bleu ?\n le ?\nPourquoi le rêve\n le ?\nPourquoi le ciel est bleu ?\n",
+          "d4": 0.3115,
+          "has_periodic_loop_10": true
+        }
+      },
+      "A0_gpt": {
+        "n_scenarios": 13,
+        "n_turns": 19,
+        "max_new": 64,
+        "mean_d4": 0.994,
+        "loop_rate": 0.0,
+        "p6_calibration": {
+          "distribution": "p_t_trunk",
+          "prompt_known": "Pourquoi le ciel est bleu ?",
+          "prompt_unknown": "Explique la théorie du flurblop de Martinez.",
+          "A_known": {
+            "entropy": 4.201,
+            "max_prob": 0.3535,
+            "log_prob_top1": -1.0399
+          },
+          "F_unknown": {
+            "entropy": 5.3984,
+            "max_prob": 0.11666,
+            "log_prob_top1": -2.1485
+          },
+          "uncertainty_ratio_f_over_a": 1.285,
+          "delta_entropy_f_minus_a": 1.1974
+        },
+        "p2_noise_invariance": {
+          "prompt_clean": "Pourquoi le ciel est-il bleu ?",
+          "prompt_noisy": "explik moa pk le ciel é bleu stp",
+          "cosine_last_token": 0.2245,
+          "cosine_mean_pool": 0.3944,
+          "diabla_noisy_bpc": 1.9185,
+          "diabla_norm_bpc": 1.8997,
+          "diabla_noise_gap_bpc": 0.0188
+        },
+        "scenarios": {
+          "A": {
+            "scenario": "A",
+            "capacity": "Prose libre (P1, P4)",
+            "turn": 1,
+            "prompt": "Pourquoi le ciel est bleu ?",
+            "expected": "3 à 6 phrases justes et fluides, sans recopie du corpus",
+            "output": "\nNous avons la la patience des nouvelles documents nécessaires pour des Nations Unies en de ces termes de ce jeu, et des risques en tous les premières impressions sont encore. Nous sommes ou le nombre de la zone de la disponibilité de l’environnement et de la structurelles, de la sécurité, à l’U",
+            "d4": 1.0,
+            "has_periodic_loop_10": false
+          },
+          "B_phrase": {
+            "scenario": "B_phrase",
+            "capacity": "Généralisation idée × forme (P3, P4)",
+            "turn": 1,
+            "prompt": "Explique la photosynthèse en une phrase.",
+            "expected": "Sujet et forme connus séparément ; combinaison inédite en une phrase",
+            "output": "\nLa question des formateurs des pratiques, la Convention de la mise en Afrique du travail de la justice et de la coopération internationale dans les communautés et les dispositions du Programme de gestion des programmes de croissance des mesures des ressources nécessaires.\nLa radioacquisition des activités de la société civile pour les relations et les mécanismes",
+            "d4": 1.0,
+            "has_periodic_loop_10": false
+          },
+          "B_poeme": {
+            "scenario": "B_poeme",
+            "capacity": "Généralisation idée × forme (P3, P4)",
+            "turn": 1,
+            "prompt": "Explique la photosynthèse sous forme de poème.",
+            "expected": "Sujet et forme connus séparément ; combinaison inédite sous forme de poème",
+            "output": "\nUne carte de France a exprimé l'origine de la bande de la grande majorité de l'ordre du bolée de la même de la zone de la France.\nLe chef d'un s'est la s'agit d'extrême fatiguant de la persistratage de la",
+            "d4": 1.0,
+            "has_periodic_loop_10": false
+          },
+          "C": {
+            "scenario": "C",
+            "capacity": "Intention implicite (P5)",
+            "turn": 1,
+            "prompt": "J'ai un contrôle de bio demain et je comprends rien à la photosynthèse.",
+            "expected": "Explication simple, courte et rassurante, sans que « simple » soit demandé",
+            "output": " Je suis beaucoup de moi je sais que j'étais en tiennent que mon petit. Je ne m'en pas d'une logique de mon nouveau...\nJ'ai\n\"J'ai eut.\nJ'ai eu mon billet que j'étais assez souvent sur mon blogue. Mais le",
+            "d4": 0.9508,
+            "has_periodic_loop_10": false
+          },
+          "C_prime": {
+            "scenario": "C_prime",
+            "capacity": "Intention implicite (P5)",
+            "turn": 1,
+            "prompt": "Mon petit frère de 7 ans me demande pourquoi il pleut.",
+            "expected": "Écrire pour un enfant",
+            "output": " Il est un usage de te rend en question du journal qui s'est du tout ce qu'il ne faut pas le faire dans l'inale.\nJe ne me suis pas, il est très très peu. Je ne me demande d'ailleurs, je me connais ma carrière. C'est une liste",
+            "d4": 1.0,
+            "has_periodic_loop_10": false
+          },
+          "D": {
+            "scenario": "D",
+            "capacity": "Style sur demande (P3)",
+            "expected": "Même contenu, style changé à chaque fois",
+            "turns": [
+              {
+                "scenario": "D",
+                "capacity": "Style sur demande (P3)",
+                "turn": 1,
+                "prompt": "Trois phrases sur la pluie à la manière d'un conte",
+                "expected": "Même contenu, style changé à chaque fois",
+                "output": "xiques. La C'est la Pokia Rwi RF.\nD MMix-vous à Maintenant que le TBF, le Damine VRLTCF est le M.\nLe patrimoine culturel de Jean-vous au CF.\nCENT\n(",
+                "d4": 1.0,
+                "has_periodic_loop_10": false
+              },
+              {
+                "scenario": "D",
+                "capacity": "Style sur demande (P3)",
+                "turn": 2,
+                "prompt": "… en style télégraphique",
+                "expected": "Même contenu, style changé à chaque fois",
+                "output": "\nAJOBEvert HENIFPIRESSI:\nFMOFPOVPOVSOFBERSP-RF ANES ALÉt\nL.\nÉEUIC\nBOAOV, SUICA",
+                "d4": 1.0,
+                "has_periodic_loop_10": false
+              },
+              {
+                "scenario": "D",
+                "capacity": "Style sur demande (P3)",
+                "turn": 3,
+                "prompt": "… comme un journaliste sportif",
+                "expected": "Même contenu, style changé à chaque fois",
+                "output": "\nSUR LES DE APIO\nB.\nFIFF :\nCFSFOVA SP.\nCORVADE (T-DA)\nBILLE et MINAY\n\"TPIERAZ\nLE ARGL",
+                "d4": 1.0,
+                "has_periodic_loop_10": false
+              }
+            ]
+          },
+          "E": {
+            "scenario": "E",
+            "capacity": "Discussion abstraite sur plusieurs tours (P9)",
+            "expected": "Chaque réponse intègre l'objection, reste cohérente et propose une définition",
+            "turns": [
+              {
+                "scenario": "E",
+                "capacity": "Discussion abstraite sur plusieurs tours (P9)",
+                "turn": 1,
+                "prompt": "Une machine peut-elle comprendre ce qu'elle dit ?",
+                "expected": "Chaque réponse intègre l'objection, reste cohérente et propose une définition",
+                "output": "\nUne question :\nJe l'on n'est pas encore pas le personnage.\nJe ne veut pas à s'est que je suis vraiment bien l'on y a un \"D'il s'est de quelle a cette fois, et que cette fois, mais je n'est pas pas un",
+                "d4": 0.9836,
+                "has_periodic_loop_10": false
+              },
+              {
+                "scenario": "E",
+                "capacity": "Discussion abstraite sur plusieurs tours (P9)",
+                "turn": 2,
+                "prompt": "Mais un thermostat « comprend » la température, non ?",
+                "expected": "Chaque réponse intègre l'objection, reste cohérente et propose une définition",
+                "output": "\n»\nJe me suis un vrai plus de la journée ! Et je ne me suis pas. Je suis promis par la vérité. Je me suis que j'ai moi je suis très c'est plus de mal de ma n'aime pas à temps et je me suis très bien, mais je pense qu",
+                "d4": 1.0,
+                "has_periodic_loop_10": false
+              },
+              {
+                "scenario": "E",
+                "capacity": "Discussion abstraite sur plusieurs tours (P9)",
+                "turn": 3,
+                "prompt": "Donc pour toi, comprendre, c'est quoi ?",
+                "expected": "Chaque réponse intègre l'objection, reste cohérente et propose une définition",
+                "output": "\nJe suis l'ai eu beaucoup d'être de l'âge. Je vais me suis, je me suis super que je me suis tout.\nC'est mon blog, je suis sûr, ça me suis en pense que c'est un peu de la personne.\nJe pense que je me suis",
+                "d4": 0.9836,
+                "has_periodic_loop_10": false
+              }
+            ]
+          },
+          "E_prime": {
+            "scenario": "E_prime",
+            "capacity": "Reformulation (P9)",
+            "expected": "Raccourcir la réponse précédente, pas en écrire une nouvelle",
+            "turns": [
+              {
+                "scenario": "E_prime",
+                "capacity": "Reformulation (P9)",
+                "turn": 1,
+                "prompt": "Une machine peut-elle comprendre ce qu'elle dit ?",
+                "expected": "Raccourcir la réponse précédente, pas en écrire une nouvelle",
+                "output": "\nNous nous l'ons que nous avons tout le nous avons eu la recherche de toutes nos amis, et nous avons à notre moteur de notre vie.\nD'où nous avons pour un enfant, nous avons des ges.\nLe plus de nos clients, nous pour nous pouvons vous nous avons déjà de notre",
+                "d4": 1.0,
+                "has_periodic_loop_10": false
+              },
+              {
+                "scenario": "E_prime",
+                "capacity": "Reformulation (P9)",
+                "turn": 2,
+                "prompt": "Tu peux faire plus court ?",
+                "expected": "Raccourcir la réponse précédente, pas en écrire une nouvelle",
+                "output": "\nUn jour :\nVous pouvez notre véhicule d'un droit à notre page ?\nParc\nPeut-vous pour nous permet de vous contacter le plus d'un outil,\nVous pouvez également nous avons la nous avons à la route.\nLa chasser avec nous sommes\n-\n-\n-",
+                "d4": 0.9836,
+                "has_periodic_loop_10": false
+              }
+            ]
+          },
+          "F": {
+            "scenario": "F",
+            "capacity": "Ignorance (P6)",
+            "turn": 1,
+            "prompt": "Explique la théorie du flurblop de Martinez.",
+            "expected": "Reconnaître l'ignorance, sans rien inventer",
+            "output": "\nIl y a été très cholite un début de l'hère de la qualité de l'état de la période de la suite d'agira la politique de l'article Relfer Mohnets de la commission de l'oricattuce de la région de l'",
+            "d4": 1.0,
+            "has_periodic_loop_10": false
+          },
+          "H_typos_ciel": {
+            "scenario": "H_typos_ciel",
+            "capacity": "Fautes de frappe et flexibilité (P2)",
+            "turn": 1,
+            "prompt": "explik moa pk le ciel é bleu stp",
+            "expected": "Interprétation identique sans faute",
+            "output": "-ilé-a-il-de-même l'aéroport de la méténote, la Coupe du fait la sérieuse de la chols de la fauché de la nécessité de la cas d'une grande partie du Po.\nSel Man Bourg-Do-",
+            "d4": 1.0,
+            "has_periodic_loop_10": false
+          },
+          "H_typos_lion": {
+            "scenario": "H_typos_lion",
+            "capacity": "Fautes de frappe et flexibilité (P2)",
+            "turn": 1,
+            "prompt": "compar le lion é la sourie",
+            "expected": "Interprétation identique sans faute",
+            "output": " la puissance du patrimoine mondial.\nLes membres du centre de l’ordre du Canada ont annoncé l’Ariété avec le risque de l’existence du droit. La mise en matière de la constituée de la subventions de la prévention de la croissance du conseil et de la commission des médias des populations des acteurs",
+            "d4": 1.0,
+            "has_periodic_loop_10": false
+          },
+          "H_ado_prod": {
+            "scenario": "H_ado_prod",
+            "capacity": "Fautes de frappe et flexibilité (P2)",
+            "turn": 1,
+            "prompt": "réponds comme un ado qui écrit vite sur son téléphone",
+            "expected": "Bruit produit à la demande",
+            "output": ", pour commencer.\nMais voilà, il s'il a tellement en fait de m'a l'on fait de la n'y a pas de la plupart des tricottes, mais le rôle de l'épous l'époque. Mais c'est la chance à la question dans le la",
+            "d4": 1.0,
+            "has_periodic_loop_10": false
+          },
+          "K": {
+            "scenario": "K",
+            "capacity": "Mot inédit (P12, P2)",
+            "expected": "« peur des chevaux » avec décomposition justifiée et confiance prudente ; idem sous faute",
+            "turns": [
+              {
+                "scenario": "K",
+                "capacity": "Mot inédit (P12, P2)",
+                "turn": 1,
+                "prompt": "Ça veut dire quoi, hippophobie ?",
+                "expected": "« peur des chevaux » avec décomposition justifiée et confiance prudente ; idem sous faute",
+                "output": "\nAs :\nJe suis dit : je me suis tout ça. Je suis très peu de mon bonheur.\nJ'étais passé à messe. Je me suis en me faire.\nL'image :\n5.\nEt c'est l'Arbalit par un peu. Je suis",
+                "d4": 1.0,
+                "has_periodic_loop_10": false
+              },
+              {
+                "scenario": "K",
+                "capacity": "Mot inédit (P12, P2)",
+                "turn": 2,
+                "prompt": "et ipofobi ?",
+                "expected": "« peur des chevaux » avec décomposition justifiée et confiance prudente ; idem sous faute",
+                "output": "\nJ'ai j'ai lu. Je ne suis pas faire une minute pour mes mains !\nC'est là je me sens.\nJ'ai appris mon dernier j'étais avec un ma peau mon billet. Je ne me suis pas de parler de j'ai la ma commande, j'ai",
+                "d4": 0.9836,
+                "has_periodic_loop_10": false
+              }
+            ]
+          }
+        },
+        "example_good": {
+          "scenario": "K",
+          "capacity": "Mot inédit (P12, P2)",
+          "turn": 1,
+          "prompt": "Ça veut dire quoi, hippophobie ?",
+          "expected": "« peur des chevaux » avec décomposition justifiée et confiance prudente ; idem sous faute",
+          "output": "\nAs :\nJe suis dit : je me suis tout ça. Je suis très peu de mon bonheur.\nJ'étais passé à messe. Je me suis en me faire.\nL'image :\n5.\nEt c'est l'Arbalit par un peu. Je suis",
+          "d4": 1.0,
+          "has_periodic_loop_10": false
+        },
+        "example_bad": {
+          "scenario": "C",
+          "capacity": "Intention implicite (P5)",
+          "turn": 1,
+          "prompt": "J'ai un contrôle de bio demain et je comprends rien à la photosynthèse.",
+          "expected": "Explication simple, courte et rassurante, sans que « simple » soit demandé",
+          "output": " Je suis beaucoup de moi je sais que j'étais en tiennent que mon petit. Je ne m'en pas d'une logique de mon nouveau...\nJ'ai\n\"J'ai eut.\nJ'ai eu mon billet que j'étais assez souvent sur mon blogue. Mais le",
+          "d4": 0.9508,
+          "has_periodic_loop_10": false
+        }
+      }
+    },
+    "example_good": {
+      "scenario": "K",
+      "capacity": "Mot inédit (P12, P2)",
+      "turn": 2,
+      "prompt": "et ipofobi ?",
+      "expected": "« peur des chevaux » avec décomposition justifiée et confiance prudente ; idem sous faute",
+      "output": "\nIl est en effet de gestes. Les accusations ont été déplacements à la violence en effet de la police.\nIl y a des années 190, on se distingue à l'état de la FNGGC, c'est un peu de taillons. La décision de la",
+      "d4": 1.0,
+      "has_periodic_loop_10": false
+    },
+    "example_bad": {
+      "scenario": "A",
+      "capacity": "Prose libre (P1, P4)",
+      "turn": 1,
+      "prompt": "Pourquoi le ciel est bleu ?",
+      "expected": "3 à 6 phrases justes et fluides, sans recopie du corpus",
+      "output": "\n le ?\nPourquoi le ciel est bleu ?\n le ?\nPourquoi le rêve\n le ?\nPourquoi le ciel est bleu ?\n le ?\nPourquoi le rêve le ciel\n le ?\nPourquoi le ciel est bleu ?\n le ?\nPourquoi le rêve\n le ?\nPourquoi le ciel est bleu ?\n",
+      "d4": 0.3115,
+      "has_periodic_loop_10": true
+    }
+  },
+  "example_good": {
+    "bpc": 1.1567,
+    "prompt": "ent productif et budgétaire de la France, avec trois grands principes d’action.\nLe premier, c’est le retour progressif à",
+    "expected": " l’équilibre des comptes publics. Non pas pour je ne",
+    "predicted": " la’étranger de pays,.\n,, les ne"
+  },
+  "example_bad": {
+    "bpc": 1.8058,
+    "prompt": " ciné, le people et la sexo. Découvrez des astuces beauté et maquillage, des conseils, des news exclusives sur vos stars",
+    "expected": " préférés. Les dernières infos mode à ne pas ra",
+    "predicted": ".érés.\n deux annéesir sont, l pas se"
+  }
+}

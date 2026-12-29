@@ -1,0 +1,18 @@
+{
+  "enc_1layer_proj_qkv_fwd_ms": 5.723,
+  "enc_1layer_route_write_fwd_ms": 1.845,
+  "enc_1layer_write_prep_triton_fwd_ms": 0.589,
+  "enc_1layer_b_state_gemm_fwd_ms": 2.78,
+  "enc_1layer_monoid_scan_triton_fwd_ms": 0.623,
+  "enc_1layer_flash_read_triton_fwd_ms": 0.911,
+  "enc_1layer_flash_read_triton_fwdbwd_ms": 7.239,
+  "enc_1layer_write_prep_triton_fwdbwd_ms": 1.958,
+  "enc_1layer_monoid_scan_triton_fwdbwd_ms": 2.059,
+  "enc_1layer_full_block_fwdbwd_ms": 85.332,
+  "full_model_r1_eager_fwdbwd_ms": 704.948,
+  "full_model_r2_eager_fwdbwd_ms": 762.983,
+  "full_model_r1_compffn_fwdbwd_ms": 334.373,
+  "full_model_r2_compffn_fwdbwd_ms": 365.004,
+  "r1_kt_s_implied": 49.0,
+  "r2_kt_s_implied": 44.89
+}

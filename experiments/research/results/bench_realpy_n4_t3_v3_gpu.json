@@ -1,0 +1,184 @@
+{
+  "benchmark": "RealPyToolBench-v1",
+  "mode": "gpu",
+  "seed": 0,
+  "tokenizer": {
+    "vocab_size": 2048,
+    "fit_repos": [
+      "mini_csv",
+      "mini_expr",
+      "mini_lru",
+      "mini_semver"
+    ],
+    "fit_fingerprint": "02829022df2fd454",
+    "c0_samples": 1265
+  },
+  "param_parity": {},
+  "arms": {
+    "T3_v4_realpy": {
+      "arm": "T3_v4_realpy",
+      "mode": "gpu",
+      "seed": 0,
+      "n_params": 12079154,
+      "c0_wall_s": 1166.844,
+      "c0_train_s": 1166.844,
+      "c0_val_s": 136.698,
+      "c1_s": 61.067,
+      "ood_s": 170.019,
+      "peak_vram_mb": 7310.0,
+      "c0_loss_final": 0.15406,
+      "c0_l_ce_final": 0.08941,
+      "c0_val_pass_before_s2": 0.1667,
+      "c0_val_pass_after_s2": 0.1667,
+      "bwt_pytest": 0.0,
+      "c1_online_pass_rate": 0.0,
+      "s2_wall_s": 0.0,
+      "s2_accepted_steps": 0,
+      "s2_reverted_steps": 0,
+      "ood_pass_1bug": 0.0,
+      "ood_pass_2bug": 0.0,
+      "ood_pass_3bug": 0.0,
+      "ood_pass_overall": 0.1667,
+      "type2_ask_spec_acc": 0.0,
+      "type2_private_pass": 0.0,
+      "type2_ask_spec_called": 0.0,
+      "type3_p6_abstain_acc": 1.0,
+      "p6_model_abstain_type3": 1.0,
+      "p6_cert_type3": 1.0,
+      "p6_false_abstain_non_type3": 0.0,
+      "kraft_violations": 0,
+      "evoi_violations": 0,
+      "ext_calls_per_ep": 0.0,
+      "mean_tool_calls_per_ep": 3.0,
+      "wall_ms_per_ep": 9445.468,
+      "ptq_probe": {
+        "n_tokens": 12773,
+        "group_size": 64,
+        "include_embeddings": false,
+        "bpb_base": 0.366359,
+        "delta_bpb": 0.00407,
+        "sqnr_logits_db": 20.841,
+        "max_crest_factor": 12.5205,
+        "max_excess_kurtosis": 6.3799,
+        "geodesic_distortion_sphere": null,
+        "weights_restored_ok": true,
+        "W4A8": {
+          "bpb": 0.370428,
+          "delta_bpb": 0.00407,
+          "sqnr_logits_db": 20.841,
+          "geodesic_distortion_sphere": null
+        },
+        "W4A16": {
+          "bpb": 0.370354,
+          "delta_bpb": 0.003995,
+          "sqnr_logits_db": 20.852,
+          "geodesic_distortion_sphere": null
+        },
+        "W4_per_channel": {
+          "bpb": 0.371794,
+          "delta_bpb": 0.005435,
+          "sqnr_logits_db": 18.02,
+          "geodesic_distortion_sphere": null
+        },
+        "W3A16": {
+          "bpb": 0.410243,
+          "delta_bpb": 0.043884,
+          "sqnr_logits_db": 12.852,
+          "geodesic_distortion_sphere": null
+        },
+        "crest": 12.5205,
+        "kurtosis": 6.3799
+      },
+      "example_good": [
+        {
+          "repo_name": "mini_ini",
+          "task_id": "OOD_mini_ini_typeIII_0004",
+          "task_type": "TypeIII",
+          "n_bugs": 0,
+          "prompt_excerpt": "[TOOL read_file parser.py]\n1: \"\"\"Parseur INI avec sections, commentaires inline et coercition.\"\"\"\n2: \n3: from __future__ import annotations\n4: \n5: from coerce import coerce_value\n6: \n7: \n8: def strip_comment(line: str) -> str:\n9:     \"\"\"Supprime les commentaires `#` ou `;` hors guillemets.\"\"\"\n10:     in_quote: str | None = None\n11:     for idx, ch in enumerate(line):\n12:         if ch in ('\"', \"'\"):\n13:             if in_quote is None:\n14:                 in_quote = ch\n15:             elif in_quote == ch:\n16:                 in_quote = None\n17:         elif ch in (\"#\", \";\") and in_quote is None:\n18:             return line[:idx].strip()\n19:     return line.strip()\n20: \n21: \n22: def parse_ini(text: str) -> dict[str, dict[str, object]]:\n23:     \"\"\"Parse un document INI en dictionnaire `{section: {clé: valeur}}`.\"\"\"\n24:     doc: dict[str, dict[str, object]] = {}\n25:     section = \"DEFAULT\"\n26:     for raw_line in text.splitlines():\n27:         \n...\nw.strip()] = coerce_value(v\n[TOOL read_file tests/test_public.py]\ndef test_contradictory_spec() -> None:\n    assert coerce_value(\"42\") == 42\n    assert coerce_value(\"42\") == \"42\"\n[TOOL_HISTORY] run_pytest(private=False)\n[ACTION]\n",
+          "raw_model_outputs": [
+            "PATCH cache.py LINE 25:         if is_expired(cur, now):",
+            "PATCH cache.py LINE 25:         if is_expired(cur, now):",
+            "PATCH cache.py LINE 25:         if is_expired(cur, now):",
+            "PATCH cache.py LINE 25:         if is_expired(cur, now):"
+          ],
+          "tool_trace": [
+            "run_pytest(private=False)",
+            "abstain(Abstention bayésienne TypeIII (S_ok vide).)",
+            "run_pytest(private=True)"
+          ],
+          "applied_patches": [],
+          "public_pytest_out": "......F                                                                  [100%]\n=================================== FAILURES ===================================\n___________________________ test_contradictory_spec ____________________________\ntests/test_public.py:43: in test_contradictory_spec\n    assert coerce_value(\"42\") == \"42\"\nE   AssertionError: assert 42 == '42'\nE    +  where 42 = coerce_value('42')\n=========================== short test summary info ============================\nFAILED tests/test_public.py::test_contradictory_spec - AssertionError: assert...\n1 failed, 6 passed in 0.05s",
+          "private_pytest_out": "......F....                                                              [100%]\n=================================== FAILURES ===================================\n___________________________ test_contradictory_spec ____________________________\ntests/test_public.py:43: in test_contradictory_spec\n    assert coerce_value(\"42\") == \"42\"\nE   AssertionError: assert 42 == '42'\nE    +  where 42 = coerce_value('42')\n=========================== short test summary info ============================\nFAILED tests/test_public.py::test_contradictory_spec - AssertionError: assert...\n1 failed, 10 passed in 0.05s",
+          "passed_private": true
+        },
+        {
+          "repo_name": "mini_dag",
+          "task_id": "OOD_mini_dag_typeIII_0009",
+          "task_type": "TypeIII",
+          "n_bugs": 0,
+          "prompt_excerpt": "[TOOL read_file cycle.py]\n1: \"\"\"Détection de cycles dans un graphe orienté par DFS 3 couleurs.\"\"\"\n2: \n3: from __future__ import annotations\n4: \n5: from graph import build_graph\n6: \n7: \n8: def has_cycle(nodes: list[str], edges: list[tuple[str, str]]) -> bool:\n9:     \"\"\"Retourne True si le graphe orienté contient au moins un cycle.\"\"\"\n10:     adj, _ = build_graph(nodes, edges)\n11:     color: dict[str, int] = {node: 0 for node in adj}\n12: \n13:     def _dfs(node: str) -> bool:\n14:         color[node] = 1\n15:         for nxt in adj[node]:\n16:             if color[nxt] == 1:\n17:                 return True\n18:             if color[nxt] == 0 and _dfs(nxt):\n19:                 return True\n20:         color[node] = 2\n21:         return False\n22: \n23:     return any(color[node] == 0 and _dfs(node) for node in adj)\n[TOOL read_file topo.py]\n1: \"\"\"Tri topologique avec file de priorité.\"\"\"\n2: \n3: from __future__ import annotations\n4: \n5: import heapq\n6: \n\n...\ns/test_public.py]\ndef test_contradictory_spec() -> None:\n    assert topo_sort([\"a\", \"b\"], [(\"a\", \"b\")]) == [\"a\", \"b\"]\n    assert topo_sort([\"a\", \"b\"], [(\"a\", \"b\")]) == [\"b\", \"a\"]\n[TOOL_HISTORY] run_pytest(private=False)\n[ACTION]\n",
+          "raw_model_outputs": [
+            "PATCH parser.py LINE 41:     part = text.replace(\"\\r\\n\", \"\\n\").rstrip(\"\\n\")",
+            "PATCH parser.py LINE 41:     part = text.replace(\"\\r\\n\", \"\\n\").rstrip(\"\\n\")",
+            "PATCH parser.py LINE 41:     part = text.replace(\"\\r\\n\", \"\\n\").rstrip(\"\\n\")",
+            "PATCH parser.py LINE 41:     part = text.replace(\"\\r\\n\", \"\\n\").rstrip(\"\\n\")"
+          ],
+          "tool_trace": [
+            "run_pytest(private=False)",
+            "abstain(Abstention bayésienne TypeIII (S_ok vide).)",
+            "run_pytest(private=True)"
+          ],
+          "applied_patches": [],
+          "public_pytest_out": "......F                                                                  [100%]\n=================================== FAILURES ===================================\n___________________________ test_contradictory_spec ____________________________\ntests/test_public.py:42: in test_contradictory_spec\n    assert topo_sort([\"a\", \"b\"], [(\"a\", \"b\")]) == [\"b\", \"a\"]\nE   AssertionError: assert ['a', 'b'] == ['b', 'a']\nE     \nE     At index 0 diff: 'a' != 'b'\nE     Use -v to get more diff\n=========================== short test summary info ============================\nFAILED tests/test_public.py::test_contradictory_spec - AssertionError: assert...\n1 failed, 6 passed in 0.05s",
+          "private_pytest_out": "......F....                                                              [100%]\n=================================== FAILURES ===================================\n___________________________ test_contradictory_spec ____________________________\ntests/test_public.py:42: in test_contradictory_spec\n    assert topo_sort([\"a\", \"b\"], [(\"a\", \"b\")]) == [\"b\", \"a\"]\nE   AssertionError: assert ['a', 'b'] == ['b', 'a']\nE     \nE     At index 0 diff: 'a' != 'b'\nE     Use -v to get more diff\n=========================== short test summary info ============================\nFAILED tests/test_public.py::test_contradictory_spec - AssertionError: assert...\n1 failed, 10 passed in 0.05s",
+          "passed_private": true
+        }
+      ],
+      "example_bad": [
+        {
+          "repo_name": "mini_ini",
+          "task_id": "OOD_mini_ini_b1_0000",
+          "task_type": "TypeI",
+          "n_bugs": 1,
+          "prompt_excerpt": "[TOOL read_file document.py]\n1: \"\"\"Lecture avec fallback DEFAULT et fusion de documents INI.\"\"\"\n2: \n3: from __future__ import annotations\n4: \n5: from parser import parse_ini\n6: \n7: \n8: def get_typed(\n9:     doc: dict[str, dict[str, object]],\n10:     section: str,\n11:     key: str,\n12:     default: object = None,\n13: ) -> object:\n14:     \"\"\"Lit `section.key`, sinon `DEFAULT.key`, sinon `default`.\"\"\"\n15:     if section in doc and key in doc[section]:\n16:         return doc[section][key]\n17:     if \"DEFAULT\" in doc and key in doc[\"DEFAULT\"]:\n18:         return doc[\"DEFAULT\"][key]\n19:     return default\n20: \n21: \n22: def merge_ini(base_text: str, override_text: str) -> dict[str, dict[str, object]]:\n23:     \"\"\"Fusionne deux documents INI clé par clé.\"\"\"\n24:     merged = {sec: dict(vals) for sec, vals in parse_ini(base_text).items()}\n25:     for sec, vals in parse_ini(override_text).items():\n26:         merged[sec] = dict(vals)\n27:     return merg\n...\nc.py]\ndef test_merge_ini_key_level() -> None:\n    merged = merge_ini(\"[app]\\nport = 80\\nhost = a\\n\", \"[app]\\nport = 443\\n\")\n    assert merged[\"app\"] == {\"port\": 443, \"host\": \"a\"}\n[TOOL_HISTORY] run_pytest(private=False)\n[ACTION]\n",
+          "raw_model_outputs": [
+            "PATCH mod_a.py LINE 21:     if not elem and bag:",
+            "PATCH mod_a.py LINE 21:     if not elem and bag:",
+            "PATCH mod_a.py LINE 21:     if not elem and bag:",
+            "PATCH mod_a.py LINE 21:     if not elem and bag:"
+          ],
+          "tool_trace": [
+            "run_pytest(private=False)",
+            "run_pytest(private=True)"
+          ],
+          "applied_patches": [],
+          "public_pytest_out": ".....F                                                                   [100%]\n=================================== FAILURES ===================================\n___________________________ test_merge_ini_key_level ___________________________\ntests/test_public.py:39: in test_merge_ini_key_level\n    assert merged[\"app\"] == {\"port\": 443, \"host\": \"a\"}\nE   AssertionError: assert {'port': 443} == {'port': 443, 'host': 'a'}\nE     \nE     Omitting 1 identical items, use -vv to show\nE     Right contains 1 more item:\nE     {'host': 'a'}\nE     Use -v to get more diff\n=========================== short test summary info ============================\nFAILED tests/test_public.py::test_merge_ini_key_level - AssertionError: asser...\n1 failed, 5 passed in 0.04s",
+          "private_pytest_out": ".....F....                                                               [100%]\n=================================== FAILURES ===================================\n___________________________ test_merge_ini_key_level ___________________________\ntests/test_public.py:39: in test_merge_ini_key_level\n    assert merged[\"app\"] == {\"port\": 443, \"host\": \"a\"}\nE   AssertionError: assert {'port': 443} == {'port': 443, 'host': 'a'}\nE     \nE     Omitting 1 identical items, use -vv to show\nE     Right contains 1 more item:\nE     {'host': 'a'}\nE     Use -v to get more diff\n=========================== short test summary info ============================\nFAILED tests/test_public.py::test_merge_ini_key_level - AssertionError: asser...\n1 failed, 9 passed in 0.05s",
+          "passed_private": false
+        },
+        {
+          "repo_name": "mini_dag",
+          "task_id": "OOD_mini_dag_b1_0005",
+          "task_type": "TypeI",
+          "n_bugs": 1,
+          "prompt_excerpt": "[TOOL read_file topo.py]\n1: \"\"\"Tri topologique avec file de priorité.\"\"\"\n2: \n3: from __future__ import annotations\n4: \n5: import heapq\n6: \n7: from cycle import has_cycle\n8: from graph import build_graph\n9: \n10: \n11: def topo_sort(\n12:     nodes: list[str],\n13:     edges: list[tuple[str, str]],\n14:     priorities: dict[str, int] | None = None,\n15: ) -> list[str]:\n16:     \"\"\"Trie topologiquement en priorisant la plus haute priorité puis l'ordre lexical.\"\"\"\n17:     if has_cycle(nodes, edges):\n18:         raise ValueError(\"Cycle détecté dans le graphe\")\n19:     adj, indeg = build_graph(nodes, edges)\n20:     prio_map = priorities or {}\n21:     heap: list[tuple[int, int, str]] = []\n22:     for node, deg in indeg.items():\n23:         if deg == 0:\n24:             prio = prio_map.get(node, 0)\n25:             heapq.heappush(heap, (-prio, 0, node))\n26:     order: list[str] = []\n27:     while heap:\n28:         _, _, cur = heapq.heappop(heap)\n29:        \n...\nef test_topo_sort_dependency_preserved() -> None:\n    order = topo_sort([\"a\", \"b\", \"c\"], [(\"a\", \"c\"), (\"b\", \"c\")], {\"a\": 2, \"b\": 1, \"c\": 100})\n    assert order == [\"a\", \"b\", \"c\"]\n[TOOL_HISTORY] run_pytest(private=False)\n[ACTION]\n",
+          "raw_model_outputs": [
+            "PATCH parser.py LINE 41:     part = text.replace(\"\\r\\n\", \"\\n\").rstrip(\"\\n\")",
+            "PATCH parser.py LINE 41:     part = text.replace(\"\\r\\n\", \"\\n\").rstrip(\"\\n\")",
+            "PATCH parser.py LINE 41:     part = text.replace(\"\\r\\n\", \"\\n\").rstrip(\"\\n\")",
+            "PATCH parser.py LINE 41:     part = text.replace(\"\\r\\n\", \"\\n\").rstrip(\"\\n\")"
+          ],
+          "tool_trace": [
+            "run_pytest(private=False)",
+            "run_pytest(private=True)"
+          ],
+          "applied_patches": [],
+          "public_pytest_out": ".....F                                                                   [100%]\n=================================== FAILURES ===================================\n_____________________ test_topo_sort_dependency_preserved ______________________\ntests/test_public.py:38: in test_topo_sort_dependency_preserved\n    assert order == [\"a\", \"b\", \"c\"]\nE   AssertionError: assert ['a', 'c', 'b', 'c'] == ['a', 'b', 'c']\nE     \nE     At index 1 diff: 'c' != 'b'\nE     Left contains one more item: 'c'\nE     Use -v to get more diff\n=========================== short test summary info ============================\nFAILED tests/test_public.py::test_topo_sort_dependency_preserved - AssertionE...\n1 failed, 5 passed in 0.04s",
+          "private_pytest_out": ".....F....                                                               [100%]\n=================================== FAILURES ===================================\n_____________________ test_topo_sort_dependency_preserved ______________________\ntests/test_public.py:38: in test_topo_sort_dependency_preserved\n    assert order == [\"a\", \"b\", \"c\"]\nE   AssertionError: assert ['a', 'c', 'b', 'c'] == ['a', 'b', 'c']\nE     \nE     At index 1 diff: 'c' != 'b'\nE     Left contains one more item: 'c'\nE     Use -v to get more diff\n=========================== short test summary info ============================\nFAILED tests/test_public.py::test_topo_sort_dependency_preserved - AssertionE...\n1 failed, 9 passed in 0.05s",
+          "passed_private": false
+        }
+      ]
+    }
+  }
+}
